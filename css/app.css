@@ -395,3 +395,7 @@ textarea.type { width: 100%; resize: vertical; font: inherit; line-height: 1.5; 
 .graphic caption { font-weight: 600; padding: 4px 0 6px; }
 .graphic th, .graphic td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
 .graphic th { background: var(--soft); }
+
+/* 連點兩下不放大（聽發音常連點）；兩指放大還是可以 */
+html { touch-action: manipulation; }
+#newer { position: fixed; z-index: 50; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 12px 18px; border: 0; border-radius: 999px; background: #f5b82e; color: #26315a; font: inherit; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }

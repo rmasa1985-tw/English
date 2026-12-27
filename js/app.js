@@ -1238,6 +1238,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) mail
 fetch('./garden/index.html').then((r) => { hasGarden = r.ok; gardenIcon(); }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // 有新版：在背景下載好就跳出按鈕，點了才換。練習途中不打擾，等練完再出現
+  const sw = navigator.serviceWorker; let had = !!sw.controller, at = Date.now();
+  const look = () => { if (document.hidden || Date.now() - at < 6e5) return; at = Date.now(); sw.getRegistration().then((r) => r && r.update()).catch(() => {}); };
+  document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look);
+  const show = () => { if (S) { setTimeout(show, 3000); return; } if (document.getElementById('newer')) return; const b = document.createElement('button'); b.id = 'newer'; b.textContent = '有新版，點一下更新'; b.onclick = () => { save(); location.reload(); }; document.body.append(b); };
+  sw.addEventListener('controllerchange', () => { if (had) show(); had = true; });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 

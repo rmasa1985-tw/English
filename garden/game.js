@@ -366,7 +366,15 @@ const isNight = () => S.clock > .71 && S.clock < .97;
 
 // ── 畫面 ─────────────────────────────────────────────
 const view = $('view'), G = view.getContext('2d'); let VW = 0, VH = 0, css = 2, cam = { x: 0, y: 0, free: false };
-function resize() { const w = innerWidth, h = innerHeight, r = window.devicePixelRatio || 1, want = w < 600 ? 1.7 : w < 1100 ? 2.4 : 3; const phys = Math.max(1, Math.round(want * r)); css = phys / r; VW = Math.ceil(w / css); VH = Math.ceil(h / css); view.width = VW; view.height = VH; view.style.width = VW * css + 'px'; view.style.height = VH * css + 'px'; G.imageSmoothingEnabled = false; }
+// 地圖縮放：兩指、滑鼠滾輪或右邊的按鈕。只改地圖的倍率，選單大小不變。mag 是相對於原本大小的倍數，記在這台裝置
+const MAG = [.39, 2], ZK = 'seaside-zoom'; let mag = 1; try { mag = clamp(parseFloat(localStorage.getItem(ZK)) || 1, ...MAG); } catch {}
+function zoomTo(m, cx = innerWidth / 2, cy = innerHeight / 2) {            // cx、cy：縮放時固定不動的那一點
+  const X = cx / css - VW / 2 + cam.x, Y = cy / css - VH / 2 + cam.y, old = css; mag = clamp(m, ...MAG); resize(); if (css === old) return;
+  if (cam.free) { cam.x = X - cx / css + VW / 2; cam.y = Y - cy / css + VH / 2; camClamp(); } try { localStorage.setItem(ZK, mag.toFixed(3)); } catch {}
+}
+function zoomStep(d) { const old = css; let m = mag; do { m *= d > 0 ? 1.12 : 1 / 1.12; zoomTo(m); } while (css === old && m > MAG[0] && m < MAG[1]); if (css === old) toast(d > 0 ? '已經是最大了' : '已經是最小了'); }
+const zoomed = () => (window.visualViewport?.scale || 1) > 1.02;
+function resize() { if (zoomed() && VW) return; const w = innerWidth, h = innerHeight, r = window.devicePixelRatio || 1, want = w < 600 ? 1.7 : w < 1100 ? 2.4 : 3; const phys = clamp(Math.round(want * r * mag), Math.max(1, Math.ceil(want * r * MAG[0])), Math.ceil(want * r * MAG[1])); css = phys / r; VW = Math.ceil(w / css); VH = Math.ceil(h / css); view.width = VW; view.height = VH; view.style.width = VW * css + 'px'; view.style.height = VH * css + 'px'; G.imageSmoothingEnabled = false; }
 const EDGE = Object.values(PLOTS).reduce((e, q) => { const [X, Y] = iso(...q.mid); return [Math.min(e[0], X), Math.max(e[1], X), Math.min(e[2], Y), Math.max(e[3], Y)]; }, [1e9, -1e9, 1e9, -1e9]), camClamp = () => { cam.x = clamp(cam.x, EDGE[0] - 60, EDGE[1] + 60); cam.y = clamp(cam.y, EDGE[2] - 60, EDGE[3] + 60); };
 const put = (s, x, y, flip) => G.drawImage(flip ? s.f : s.c, Math.round(x) - (flip ? s.w - s.ax : s.ax), Math.round(y) - s.ay);
 // 大建築切成 6 格寬的直條，各自排前後，人走在旁邊才會擋得對
@@ -478,15 +486,26 @@ function fallow() {
 
 // ── 點、拖、鍵盤 ──────────────────────────────────────
 const toWorld = e => { const X = e.clientX / css - VW / 2 + Math.round(cam.x), Y = e.clientY / css - VH / 2 + Math.round(cam.y); return { X, Y, x: Math.floor((X / 16 + Y / 8) / 2), y: Math.floor((Y / 8 - X / 16) / 2) }; };
-let press = null;
-view.addEventListener('pointerdown', e => { if (e.button) return; view.setPointerCapture?.(e.pointerId); const w = toWorld(e); press = { ...w, sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, drag: false, farm: !!todo(key(w.x, w.y)) && !buildAt(w) }; me.kb = false; });
+let press = null, pinch = null; const fingers = new Map();
+const spread2 = () => { const [a, b] = [...fingers.values()]; return [Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+const lift = e => { fingers.delete(e.pointerId); if (pinch && fingers.size < 2) pinch = fingers.size ? { done: 1 } : null; };
+view.addEventListener('pointerdown', e => { if (e.button) return; view.setPointerCapture?.(e.pointerId); if (e.pointerType !== 'mouse') { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) { const [d, x, y] = spread2(); press = null; pinch = { d, m: mag, x, y }; cam.free = true; return; } if (fingers.size > 2 || pinch) return; } const w = toWorld(e); press = { ...w, sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, drag: false, farm: !!todo(key(w.x, w.y)) && !buildAt(w) }; me.kb = false; });
 view.addEventListener('pointermove', e => {
+  if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch) { if (pinch.done || fingers.size !== 2) return; const [d, x, y] = spread2(); cam.x -= (x - pinch.x) / css; cam.y -= (y - pinch.y) / css; pinch.x = x; pinch.y = y; camClamp(); zoomTo(pinch.m * d / pinch.d, x, y); return; }
   const w = toWorld(e); if (e.pointerType === 'mouse') hover = w; if (!press) return; if (Math.hypot(e.clientX - press.sx, e.clientY - press.sy) > 9) press.drag = true; if (!press.drag) return;
   if (press.farm && !building) { if (!press.first) { press.first = 1; push({ x: press.x, y: press.y }); } if (todo(key(w.x, w.y))) push({ x: w.x, y: w.y }, true); }   // 在田上滑過去，一次排好多格
   else { cam.free = true; cam.x = press.cx - (e.clientX - press.sx) / css; cam.y = press.cy - (e.clientY - press.sy) / css; camClamp(); }
 });
-view.addEventListener('pointerup', e => { const p = press; press = null; if (p && !p.drag) tap(p); if (e.pointerType !== 'mouse' && !building) hover = null; });
-view.addEventListener('pointerleave', () => { hover = null; });
+view.addEventListener('pointerup', e => { lift(e); const p = press; press = null; if (p && !p.drag) tap(p); if (e.pointerType !== 'mouse' && !building) hover = null; });
+view.addEventListener('pointerleave', () => { hover = null; }); view.addEventListener('pointercancel', e => { lift(e); press = null; });
+let wheel = 0; view.addEventListener('wheel', e => { e.preventDefault(); wheel += e.deltaY * (e.ctrlKey ? 4 : 1); if (Math.abs(wheel) < 60) return; zoomTo(mag * (wheel < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); wheel = 0; }, { passive: false });
+$('zIn').onclick = () => zoomStep(1); $('zOut').onclick = () => zoomStep(-1); $('zMe').onclick = () => { cam.free = false; [cam.x, cam.y] = iso(me.x, me.y); toast('找到了，你在畫面中間'); };
+// 遊戲畫面不能放大：放大後會看不到選單，也縮不回來。萬一還是放大了，就把手勢還給瀏覽器，讓人自己縮回去
+for (const t of ['gesturestart', 'gesturechange', 'touchmove']) document.addEventListener(t, e => { if (!zoomed() && e.cancelable && (t !== 'touchmove' || e.touches.length > 1)) e.preventDefault(); }, { passive: false });
+window.visualViewport?.addEventListener('resize', () => { const z = zoomed(); if (z !== document.documentElement.classList.contains('zoomed')) { document.documentElement.classList.toggle('zoomed', z); if (!z) resize(); } });
+// 有新版：在背景下載好就跳出按鈕，點了才換
+{ const sw = navigator.serviceWorker; if (sw) { let had = !!sw.controller, at = 0; const look2 = () => { if (document.hidden || Date.now() - at < 6e5) return; at = Date.now(); sw.getRegistration().then(r => r?.update()).catch(() => {}); }; look2(); document.addEventListener('visibilitychange', look2); addEventListener('pageshow', look2); sw.addEventListener('controllerchange', () => { if (had) $('newer').hidden = false; had = true; }); } $('newer').onclick = () => { local(); location.reload(); }; }
 function tap(w) {
   acted = true; if (building) return place(w.x, w.y, w); cam.free = false;
   const k = key(w.x, w.y), b = buildAt(w), [bx, by] = b ? unkey(b) : [], bi = b && ITEMS[S.items[b]], hid = p => b && p.x < bx + (bi.w || 1) && p.y < by + (bi.d || 1), go = () => push({ x: bx, y: by, b });      // hid：躲在這棟後面，看不到的動物
@@ -1060,7 +1079,7 @@ function boot(hot) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const gap = (performance.now() - last) / 1000; if (gap > 1) { grow(gap); care(Math.min(gap, CARE.away)); } last = performance.now(); } });
   addEventListener('resize', resize); requestAnimationFrame(loop);
 }
-window.garden = { askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
+window.garden = { toWorld, spot: (x, y) => { const [X, Y] = iso(x, y); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; }, zoomInfo: () => ({ css, VW, VH, mag }), askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
 window.claude?.hot?.snapshot(() => ({ save: pack() }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 }
