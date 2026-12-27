@@ -64,6 +64,10 @@ const PICKI = PICKS[1].s, GEMI = gemArt('round', '#8fd0f2');
 const HAY = artSprite(['..nn.nn..', '...nnn...', '..ooooo..', '.oooyooO.', '.ooyyyoO.', '.oyyyyyO.', '.ooyyyoO.', '.ooogooO.', '..ooooo..'], { o: '#e79a4c', O: '#bd7030', n: '#8a5d42', y: '#ffe07a', g: '#4f9a4a' });      // 飼料袋：橘色，袋上是玉米；肥料是米色
 const BACKPACK = artSprite(['...nnn...', '..n...n..', '.rrrrrrr.', 'rrRRRRRrr', 'rrrrrrrrr', 'nrnnnnnrn', 'nrrryrrrn', 'nroooooRn', 'nroooooRn', '.rrrrrrr.'], { r: '#d0683f', R: '#f09a6c', n: '#7d4a2c', o: '#b5532e', y: '#ffe07a' });
 const MAPI = artSprite(['.gg.bb.g.', 'gggbbbgg.', 'ggbbbbbgg', 'gbbrbbbbg', 'bbrrrbbbb', 'bbbrbbggb', 'ggbbbgggb', '.gbbbggg.'], { g: '#7bab54', b: '#62bfe0', r: '#e4574a' });
+// 礦工頭頭：在家鄉島閒晃，找他就能直接挖礦
+const BOSS = { name: '礦工頭頭', look: { sex: 0, skin: 1, eyes: 3, clothes: 7, color: 3, hair: 0, hairColor: 5, hat: 7, beard: 1 },
+  hi: ['來得正好！今天想挖哪一層？', '頭燈戴好，字拼對了，石頭就會開。', '別急，慢慢敲，好寶石不會跑。', '我聽得出來，下面有亮晶晶的東西。', '拼錯沒關係，石頭又不會笑你。'],
+  poor: ['空手可不行，先跟我買一支十字鎬吧。', '沒有十字鎬？我這裡有，便宜賣你。'], more: ['你上次還有一坑沒挖完，繼續吧！', '那條礦脈我幫你顧著，接著挖。'] };
 // 礦場入口：岩山、木框、鐵軌和一台裝寶石的礦車。和店面一樣佔 2×2 格
 const MINE = (() => {
   const p = new Pix(76, 86), W = ['#c99a6b', '#a9794f', '#8a5d42'], R = ['#6b7288', '#8a92a8', '#aab2c6', '#ccd3e2'];

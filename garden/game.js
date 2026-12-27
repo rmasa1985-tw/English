@@ -86,14 +86,19 @@ const TREESHADE = (() => { const c = document.createElement('canvas'); c.width =
 const solid = new Set(), fixed = [];
 const shadow = (g, x, y, rx, a = .2) => { g.fillStyle = `rgba(38,49,90,${a})`; const ry = rx * .45; for (let j = -Math.ceil(ry); j <= ry; j++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - (j / ry) ** 2)) * rx); g.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2, 1); } };
 shadow(TREESHADE.getContext('2d'), 14, 7, 12);
-let stands = [];                                                           // 馬沙和花花站的位置和店面
+let stands = [];                                                           // 馬沙和花花站的位置和店面，還有五座島的礦洞
+// 神秘礦洞：每座島一座，放在離小屋或碼頭最遠的角落。家鄉島選西北角。擺了東西的格子會避開
+const CAVE = {}; { const deepIn = (x, y) => shore(x + .5, y + .5) < -1.2 && !sand(x + .5, y + 1) && !sand(x + .5, y + .5) && !isPier(x + .5, y + .5);
+  for (const id in ISLE) { const [u, v] = id === 'home' ? [-12, -12] : ISLE[id].fish, near1 = id === 'home' ? 1 : -1; CAVE[id] = ISLE[id].plots.flatMap(c => PLOTS[c].tiles).filter(([x, y]) => [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1], [x + 1, y + 2]].every(([a, b]) => isleAt(a + .5, b + .5) === id && cidOf(a, b) && deepIn(a, b)) && Object.values(PLOTS).every(q => Math.hypot(q.sign[0] - x - 1, q.sign[1] - y - 1) > 2.4)).sort((a, b) => near1 * (Math.hypot(a[0] - u, a[1] - v) - Math.hypot(b[0] - u, b[1] - v))); } }
+const caveAt = id => CAVE[id].find(([x, y]) => stallTiles(x, y).every(([a, b]) => { const k = key(a, b); return !S.items[k] && !S.crops[k] && !S.pave[k] && !occ.has(k) && !inLot(a, b) && !walls.has(k); }));
 function plantWorld() {                                                    // 重排樹林、木牌、還沒開墾的地（每開墾一塊再叫一次）
   fixed.length = 0; solid.clear(); const isOpen = (x, y) => { const c = TILE.get(x + ',' + y); return !!c && !!S.open[c]; };
   const signs = Object.keys(PLOTS).filter(openable).map(c => PLOTS[c].sign);
+  const caves = Object.keys(ISLE).map(caveAt).filter(Boolean), byCave = (x, y) => caves.some(([a, b]) => x >= a - 1 && x < a + 6 && y >= b - 1 && y < b + 6 && x + y < a + b + 9);      // 洞口前面不長樹，才看得到
   const deep = (x, y, c) => { for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (isOpen(x - a, y - b)) return false; return !openable(c); };      // 後面 4 格內有開墾好的地，就只長矮草，免得擋住
   for (const q of Object.values(PLOTS)) { if (S.open[q.id]) continue; const T = THEME[q.isl], ready = openable(q.id);
     for (const [x, y] of q.tiles) {
-      const [X, Y] = iso(x + .5, y + .5), r = hash(x, y); if (shore(x + .5, y + .5) > -.3) continue; const beach = sand(x + .5, y + 1.6) || sand(x + .5, y + .5);
+      const [X, Y] = iso(x + .5, y + .5), r = hash(x, y); if (shore(x + .5, y + .5) > -.3) continue; const beach = sand(x + .5, y + 1.6) || sand(x + .5, y + .5); if (byCave(x, y)) continue;
       if (signs.some(([a, b]) => x + .5 > a - 1.2 && x + .5 < a + 2.6 && y + .5 > b - 1.2 && y + .5 < b + 2.6)) continue; if (r > (beach ? .3 : .8)) continue; const ox = (hash(y, x) - .5) * 8 | 0, i = r * 90 | 0, palmy = beach && q.isl === 'coco' && r < .16;
       if (beach && !palmy) { fixed.push({ s: WEED[2 + i % 2], x: X + ox, y: Y + 2, d: Y }); continue; }
       if (r < .62 && !ready && deep(x, y, q.id)) { const s = q.isl === 'home' ? TREES[noise(x * .3, y * .3) > .52 ? 3 + i % 2 : i % 3] : T.tree(i); fixed.push({ s, x: X + ox, y: Y + 2, d: Y, flip: r * 40 % 1 > .5, sh: 1 }); }
@@ -107,12 +112,13 @@ function plantWorld() {                                                    // �
 const stallTiles = (x, y) => [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1], [x + 1, y + 2]];
 function setStall() {
   stands = []; const free = (x, y) => stallTiles(x, y).every(([a, b]) => isleAt(a, b) === 'home' && buildable(a, b) && !walls.has(key(a, b)) && !solid.has(key(a, b)) && !S.items[key(a, b)] && !occ.has(key(a, b)) && !(a === DOOR[0] && b === DOOR[1]));
-  for (const [slot, who, N] of [['stall', 'trader', TRADER], ['stall2', 'flora', FLORA], ['stall3', 'mine', MINE]]) {
+  for (const [slot, who, N] of [['stall', 'trader', TRADER], ['stall2', 'flora', FLORA]]) {
     let at = /^-?\d+,-?\d+$/.test(S[slot]) ? unkey(S[slot]) : null; if (at && !free(...at)) at = null;
-    if (!at) { let m = 1e9; for (let y = -8; y < 20; y++) for (let x = -8; x < 40; x++) if (S.open[cidOf(x, y)] && Math.abs(x - 6) + Math.abs(y - 13) < 24 && x !== 5 && free(x, y)) { const d = who === 'mine' ? Math.hypot(x - 12, y - 5) : Math.hypot(x - 4, y - 13); if (d < m) { m = d; at = [x, y]; } } }
+    if (!at) { let m = 1e9; for (let y = -8; y < 20; y++) for (let x = -8; x < 40; x++) if (S.open[cidOf(x, y)] && Math.abs(x - 6) + Math.abs(y - 13) < 24 && x !== 5 && free(x, y)) { const d = Math.hypot(x - 4, y - 13); if (d < m) { m = d; at = [x, y]; } } }
     if (!at) continue; S[slot] = key(...at); const [x, y] = at; for (const [a, b] of stallTiles(x, y)) solid.add(key(a, b));
     const [X, Y] = iso(x, y); stands.push({ who, N, at, x: x + 1.5, y: y + 2.5, X, Y, d: iso(x + 1, y + 1)[1] });
   }
+  for (const id in ISLE) { const at = caveAt(id); if (!at) continue; const [x, y] = at, [X, Y] = iso(x, y); for (const [a, b] of stallTiles(x, y)) solid.add(key(a, b)); stands.push({ who: 'mine', isl: id, N: MINE, at, x: x + 1.5, y: y + 2.5, X, Y, d: iso(x + 1, y + 1)[1] }); }
 }
 // 換房子：重切直條、重算擋路的格子和影子
 let strips = [], houseShade = null; const walls = new Set();
@@ -276,7 +282,7 @@ const GOALS = [
   { a: 'place', k: 'coop', n: 1, text: '蓋一座養雞場', r: ['hay', 5] }, { a: 'make', k: 'coop', n: 2, text: '收 2 次雞蛋', r: ['snack', 5] }, { a: 'adopt', n: 1, text: '到馬沙寵物店領養一隻寵物', r: ['snack', 5] }, { a: 'fish', n: 5, text: '釣到 5 條魚', r: ['potion', 2] },
   { a: 'open', n: 5, text: '再開墾 5 塊地', r: ['potion', 2] }, { a: 'haggle', n: 1, text: '在商店答對一題，拿到折扣', r: ['snack', 5] }, { a: 'open', n: 6, text: '再開墾 6 塊地', r: ['potion', 2] }, { a: 'boat', n: 1, text: '打開地圖，買一艘小木舟', r: ['potion', 2] }, { a: 'sail', n: 1, text: '打開地圖，出海到椰林島', r: ['potion', 3] },
   { a: 'toy', n: 1, text: '拿玩具球陪寵物玩', r: ['soap', 3] }, { a: 'soap', n: 1, text: '幫髒髒的寵物洗澡', r: ['toy', 3] }, { a: 'brush', n: 3, text: '幫寵物刷毛 3 次', r: ['snack', 5] },
-  { a: 'mine', n: 1, text: '到「探險」的礦場，挖到一顆寶石', r: ['potion', 2] }, { a: 'mine', n: 5, text: '再挖到 5 顆寶石', r: ['hay', 10] }, { a: 'up', n: 1, text: '按「蓋花園」的「升級」，把一棟建築升到 2 級', r: ['hay', 10] },
+  { a: 'mine', n: 1, text: '找在家附近閒晃的礦工頭頭，挖到一顆寶石', r: ['potion', 2] }, { a: 'mine', n: 5, text: '再挖到 5 顆寶石', r: ['hay', 10] }, { a: 'up', n: 1, text: '按「蓋花園」的「升級」，把一棟建築升到 2 級', r: ['hay', 10] },
 ];
 function goal() { if (S.goal < GOALS.length) return GOALS[S.goal]; const ks = Object.keys(CROPS).slice(0, 7), k = ks[hash(S.goal, 5) * ks.length | 0], n = 4 + (hash(S.goal, 8) * 6 | 0); return { a: 'cut', k, n, text: `收成 ${n} 份${CROPS[k].name}`, r: ['feed', 3] }; }
 function hit(a, k) {
@@ -301,6 +307,18 @@ function movePal(p, dt) {
   const nx = p.x + dx / d * v, ny = p.y + dy / d * v; if (blocked(Math.floor(nx), Math.floor(ny)) && !blocked(Math.floor(p.x), Math.floor(p.y))) { p.to = null; p.way = null; return; }
   if (Math.abs(dx - dy) > .05) p.left = dx - dy < 0; if (p.a.dirs) p.dir = dirOf(dx, dy); p.x = nx; p.y = ny; p.hop += dt;
 }
+// 礦工頭頭：在家附近慢慢走，你靠近他就停下來等你
+const boss = { boss: 1, x: 7.5, y: 13.5, dir: 0, walk: 0, wait: 2, love: 0, jump: 0, a: { v: 1.1, hop: 0 }, zone: () => [boss.x, boss.y] };
+const offField = (x, y) => [[0, 0], [1, 0], [0, 1], [1, 1], [2, 2]].every(([a, b]) => S.items[key(x - a, y - b)] !== 'bed');      // 站在這裡不會擋到田
+function moveBoss(dt) {
+  if (blocked(Math.floor(boss.x), Math.floor(boss.y))) { [boss.x, boss.y] = freeSpot(7.5, 13.5); boss.to = boss.way = null; boss.wait = .5; }                   // 站的地方被蓋了東西，就換個位置
+  if (Math.hypot(me.x - boss.x, me.y - boss.y) < 2.6 && offField(Math.floor(boss.x), Math.floor(boss.y)) || task?.pal === boss || tasks[0]?.pal === boss) { boss.to = boss.way = null; boss.walk = 0; boss.dir = dirOf(me.x - boss.x, me.y - boss.y); return; }
+  if (!boss.to && !boss.way?.length && boss.wait < dt) {                    // 休息夠了，找個不擋田的地方走過去
+    boss.wait = rnd(2, 7); for (let i = 0; i < 24; i++) { const a = Math.floor(boss.x + rnd(-7, 8)), b = Math.floor(boss.y + rnd(-7, 8)); if (a < 1 || a > 21 || b < 6 || b > 20 || blocked(a, b) || !offField(a, b) || isPier(a + .5, b + .5)) continue; boss.way = route(boss.x, boss.y, (u, v) => u === a && v === b); if (boss.way?.length) break; }
+  }
+  const { x, y } = boss; movePal(boss, dt); if (Math.hypot(boss.x - x, boss.y - y) > 1e-4) { boss.dir = dirOf(boss.x - x, boss.y - y); boss.walk += dt * 7; } else boss.walk = 0;
+}
+function talkBoss() { me.dir = dirOf(boss.x - me.x, boss.y - me.y); boss.dir = dirOf(me.x - boss.x, me.y - boss.y); openMine(`${BOSS.name}：「${pick(S.mine ? BOSS.more : S.pick ? BOSS.hi : BOSS.poor)}」`); }
 // 照顧：好感度 0～100，乾淨和心情也是。只有在外面玩的會變髒、會難過，在家休息的不會
 const DAY = 86400, CARE = { dirt: 40 / DAY, sad: 35 / DAY, love: 5 / DAY, muddy: 60, blue: 30, base: 30, away: 7 * DAY };      // 一天多髒 40、心情掉 35；髒或難過各讓好感度一天掉 5；離開遊戲最多算 7 天
 const PETS = { snack: { name: '點心', s: SNACK, cost: 15, n: 5, say: '心情變好' }, toy: { name: '玩具球', s: TOY, cost: 20, n: 5, say: '玩得很開心' }, brush: { name: '刷子', s: BRUSH, cost: 10, n: 10, say: '刷掉泥巴' }, soap: { name: '清潔劑', s: SOAP, cost: 20, n: 5, say: '洗得香噴噴' } };
@@ -417,6 +435,7 @@ function draw() {
   if (S.boat) { const I = ISLE[isleAt(me.x, me.y)], [X, Y] = iso(...I.moor); list.push({ s: BOATS[S.boat].s, x: X, y: Y + Math.round(Math.sin(T * 1.4)), d: Y }); }
   for (const s of shells) { const [X, Y] = iso(s.x + .5, s.y + .5); list.push({ s: SHELL, x: X, y: Y + 2 + (Math.sin(T * 3 + s.x) > .9 ? -1 : 0), d: Y }); }
   for (const p of pals) { const [X, Y] = iso(p.x, p.y), h = p.jump > 0 ? Math.sin(p.jump / .5 * Math.PI) * 9 : p.hop ? Math.abs(Math.sin(p.hop * 9)) * p.a.hop : 0; if (vis(X, Y)) { shadow(G, X, Y, Math.max(5, p.a.s.w * .4 | 0), .22); const mu = muddy(p.k), q = p.a.dirs ? p.a.dirs[p.dir || 0] : p.a.s; list.push({ s: mu ? muddyArt(q) : q, x: X, y: Y + 1 - h, d: Y, flip: !p.a.dirs && p.left }); if (mu) list.push({ s: FLIES[(T * 6 | 0) & 1], x: X + Math.sin(T * 2 + p.x) * 5, y: Y - q.h - 1 - h, d: Y + .1 }); if (blue(p.k)) list.push({ s: TEAR, x: X + 6, y: Y - q.h + 4 + Math.round(T * 8 % 5) - h, d: Y + .1 }); } }
+  { const [X, Y] = iso(boss.x, boss.y); if (vis(X, Y)) { shadow(G, X, Y, 7, .25); list.push({ boss: 1, x: X, y: Y, d: Y }); } }
   { const [X, Y] = iso(me.x, me.y); shadow(G, X, Y, 7, .25); list.push({ me: 1, x: X, y: Y, d: Y }); }
   if (!isNight() && !rain) for (const f of flies) { const [X, Y] = iso(f.x, f.y); list.push({ s: FLY[(T * 9 + f.i | 0) % 2], x: X + Math.sin(T * 1.7 + f.t) * 7, y: Y - 13 + Math.sin(T * 2.6 + f.t) * 5, d: Y + 6 }); }
   list.sort((a, b) => a.d - b.d);                                          // STEP 5：由遠到近畫，走到後面就會被擋住
@@ -424,6 +443,7 @@ function draw() {
     if (o.strip !== undefined) G.drawImage(HOUSE.c, o.strip, 0, 6, HOUSE.pix.h, o.x, o.y, 6, HOUSE.pix.h);
     else if (o.cut !== undefined) G.drawImage(o.s.c, o.cut, 0, 6, o.s.h, o.x, o.y, 6, o.s.h);
     else if (o.me) { const moving = me.moving, f = moving ? 1 + (me.walk * 11 | 0) % 6 : 0, up = me.act > 0 && !moving ? Math.round(Math.sin(me.act * 9)) : 0; G.drawImage(look[me.dir][f], Math.round(o.x) - 11, Math.round(o.y) - 28 + (up > 0 ? 1 : 0)); if (me.act > 0 && me.tool) put(me.tool, me.tx - 4, me.ty - 18 + up, me.tx > o.x); }
+    else if (o.boss) { G.drawImage(person(BOSS.look)[boss.dir][boss.walk ? 1 + (boss.walk | 0) % 6 : 0], Math.round(o.x) - 11, Math.round(o.y) - 28); put(PICKI, o.x + 1, o.y - 31 + Math.round(Math.sin(T * 3) * 1.5)); }
     else if (o.man !== undefined) { G.drawImage(person(o.N.look)[o.man][0], Math.round(o.x) - 11, Math.round(o.y) - 28 + (Math.sin(T * 2) > .92 ? 1 : 0)); if (o.near || T % 6 < 3) put(o.N === FLORA ? SPROUT[2] : PAW, o.x + 1, o.y - 31 + Math.round(Math.sin(T * 3) * 1.5)); }
     else if (o.crop) { const c = o.crop, st = stage(c), sway = st > 2 && Math.sin(T * 1.6 + o.x) > .8 ? 1 : 0; put(CROPS[c.k].stages[st], o.x + sway, o.y); }
     else put(o.s, o.x, o.y, o.flip);
@@ -457,14 +477,14 @@ function step(dt) {
   if (vx || vy) { tasks = []; task = null; me.path = []; const n = Math.hypot(vx, vy), a = vx / n * spd, b = vy / n * spd; me.dir = dirOf(vx, vy); if (!blocked(Math.floor(me.x + a), Math.floor(me.y))) me.x += a; if (!blocked(Math.floor(me.x), Math.floor(me.y + b))) me.y += b; me.moving = true; }
   else if (me.act <= 0) {
     if (me.path.length) { const [x, y] = me.path[0], dx = x + .5 - me.x, dy = y + .5 - me.y, d = Math.hypot(dx, dy); if (blocked(x, y)) me.path = []; else if (d <= spd) { me.x += dx; me.y += dy; me.path.shift(); me.moving = me.path.length > 0; } else { me.x += dx / d * spd; me.y += dy / d * spd; me.dir = dirOf(dx, dy); me.moving = true; } }
-    else if (task) { const t = task; task = null; if (t.pal) { if (Math.hypot(t.pal.x - me.x, t.pal.y - me.y) < 2.2) pet(t.pal); else if ((t.n = (t.n || 0) + 1) < 6) tasks.unshift(t); } else if (t.shell) takeShell(t.shell); else if (t.door) { me.dir = 4; openHome(); } else if (t.fish) { me.dir = 0; openFish(); } else if (t.b) useBuild(t.b); else if (t.wild) explore(t.wild); else if (t.trade) { me.dir = dirOf(t.trade.x - me.x, t.trade.y - me.y); visit(t.trade); } else if (!t.go) useTile(t.x, t.y); }
+    else if (task) { const t = task; task = null; if (t.pal) { if (Math.hypot(t.pal.x - me.x, t.pal.y - me.y) < 2.2) t.pal === boss ? talkBoss() : pet(t.pal); else if ((t.n = (t.n || 0) + 1) < 6) tasks.unshift(t); } else if (t.shell) takeShell(t.shell); else if (t.door) { me.dir = 4; openHome(); } else if (t.fish) { me.dir = 0; openFish(); } else if (t.b) useBuild(t.b); else if (t.wild) explore(t.wild); else if (t.trade) { me.dir = dirOf(t.trade.x - me.x, t.trade.y - me.y); visit(t.trade); } else if (!t.go) useTile(t.x, t.y); }
     else if (tasks.length) { task = tasks.shift(); if (!doTask(task)) task = null; }
   }
   if (me.moving) me.walk += dt; else me.walk = 0;
   if ((idleT -= dt) < 0) { idleT = 5; fallow(); } careTick(dt);
   if ((tipT -= dt) < 0) { tipT = 1; staBar(); for (const c of Object.values(S.crops)) { const w = lack(c); if (w && !S.seen[w]) { S.seen[w] = 1; toast(w === 'feed' ? `${CROPS[c.k].name}想要肥料，點一下就會施肥` : `${CROPS[c.k].name}長蟲了，點一下噴農藥`); save(); break; } } }
   const near = shells.find(s => Math.hypot(s.x + .5 - me.x, s.y + .5 - me.y) < .7); if (near) takeShell(near);
-  for (const p of pals) movePal(p, dt);
+  for (const p of pals) movePal(p, dt); moveBoss(dt);
   for (const b of bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.g || 0) * dt; b.l -= dt; } bits = bits.filter(b => b.l > 0);
   for (const f of flies) { const fl = Object.keys(S.crops).filter(k => ripe(S.crops[k])); if (Math.random() < dt * .12) f.to = fl.length ? unkey(pick(fl)) : [me.x + rnd(-7, 7), me.y + rnd(-7, 7)]; if (f.to) { f.x += (f.to[0] + .5 - f.x) * dt * .5; f.y += (f.to[1] + .5 - f.y) * dt * .5; } }
   if ((shellT -= dt) < 0) { shellT = rnd(14, 30); if (shells.length < 6) { const h = isleAt(me.x, me.y), l = ISLE[h].plots.filter(c => S.open[c]).flatMap(c => PLOTS[c].tiles).filter(([x, y]) => { const d = shore(x + .5, y + .5); return d > -1.35 && !isPier(x + .5, y + .5) && !blocked(x, y); }), t = l.length && pick(l); if (t && !shells.some(s => s.x === t[0] && s.y === t[1])) shells.push({ x: t[0], y: t[1] }); } }
@@ -511,11 +531,12 @@ function tap(w) {
   const k = key(w.x, w.y), b = buildAt(w), [bx, by] = b ? unkey(b) : [], bi = b && ITEMS[S.items[b]], hid = p => b && p.x < bx + (bi.w || 1) && p.y < by + (bi.d || 1), go = () => push({ x: bx, y: by, b });      // hid：躲在這棟後面，看不到的動物
   if (b && ready(b) === 'take') return go();                                // 可以收的建築最優先
   if (!b && todo(k)) return push({ x: w.x, y: w.y });                      // 田裡以耕作優先。點到建築時，不管後面的田
+  { const [X, Y] = iso(boss.x, boss.y); if (!hid(boss) && Math.abs(X - w.X) < 12 && w.Y < Y + 5 && w.Y > Y - 36) return push({ pal: boss }); }
   const a = pals.filter(p => !hid(p)).map(p => { const [X, Y] = iso(p.x, p.y); return [Math.hypot(X - w.X, Y - (p.a.dirs ? 13 : 6) - w.Y) - (p.a.dirs ? 4 : 0), p]; }).sort((a, b) => a[0] - b[0])[0]; if (a && a[0] < 12) return push({ pal: a[1] }); if (b) return go();
   const c = S.crops[k]; if (c) { const left = CROPS[c.k].time - c.g; toast(`${CROPS[c.k].name}還要 ${span(left)}`); return; }
   const s = shells.find(s => { const [X, Y] = iso(s.x + .5, s.y + .5); return Math.hypot(X - w.X, Y - w.Y) < 12; }); if (s) return push({ x: s.x, y: s.y, shell: s });
   const [hx, hy] = iso(HX, HY), hp = HOUSE.pix.get(Math.floor(w.X - hx + HOUSE.ox), Math.floor(w.Y - hy + HOUSE.oy)); if (hp && iso(w.x, w.y)[1] < hy + (HOUSE.W + HOUSE.D) * 8) return push({ x: DOOR[0], y: DOOR[1], door: 1, go: 1 });
-  if (!b) for (const q of stands) if (Math.hypot(iso(q.x, q.y)[0] - w.X, iso(q.x, q.y)[1] - 12 - w.Y) < 15 || stallTiles(...q.at).some(([a, c]) => a === w.x && c === w.y) || w.X > q.X - 30 && w.X < q.X + 30 && w.Y > q.Y - 36 && w.Y < q.Y + 26) return push({ x: Math.floor(q.x), y: Math.floor(q.y), trade: q });
+  if (!b) for (const q of stands) if (Math.hypot(iso(q.x, q.y)[0] - w.X, iso(q.x, q.y)[1] - 12 - w.Y) < 15 || stallTiles(...q.at).some(([a, c]) => a === w.x && c === w.y) || w.X > q.X - 30 && w.X < q.X + 30 && w.Y > q.Y - 36 && w.Y < q.Y + 26) return q.who === 'mine' && !land(...q.at) && q.isl === isleAt(me.x, me.y) ? openable(cidOf(...q.at)) ? askWild(cidOf(...q.at)) : toast('神秘礦洞！開墾到這裡就走得進去。想先挖礦，就找家附近的礦工頭頭') : push({ x: Math.floor(q.x), y: Math.floor(q.y), trade: q });
   if (S.boat) { const [X, Y] = iso(...ISLE[isleAt(me.x, me.y)].moor); if (Math.abs(w.X - X) < 24 && w.Y < Y + 12 && w.Y > Y - 40) return openMap(); }
   if (wild(w.x, w.y)) return askWild(cidOf(w.x, w.y));
   if (!cidOf(w.x, w.y)) return goFish();
@@ -524,7 +545,7 @@ function tap(w) {
 const KEY = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd', ShiftLeft: 'shift', ShiftRight: 'shift' };
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return; const k = KEY[e.code]; if (k) { if (e.code.startsWith('Arrow') && e.target.closest?.('#tray')) return; keys.add(k); me.kb = true; hover = null; acted = true; e.preventDefault(); }
-  const btn = e.target.closest?.('button'); if (e.code === 'Space' && !btn?.matches(':focus-visible')) { btn?.blur(); e.preventDefault(); const f = facing(), p = pals.find(p => Math.hypot(p.x - me.x, p.y - me.y) < 1.6); const v = V8[me.dir], b = occ.get(key(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))); if (f) useTile(...f); else if (p) pet(p); else if (b) useBuild(b); else if (wild(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))) askWild(cidOf(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))); else if (stands.some(q => Math.hypot(me.x - q.x, me.y - q.y) < 1.8)) visit(stands.find(q => Math.hypot(me.x - q.x, me.y - q.y) < 1.8)); else if (Math.hypot(me.x - DOOR[0] - .5, me.y - DOOR[1] - .5) < 1.2) openHome(); }
+  const btn = e.target.closest?.('button'); if (e.code === 'Space' && !btn?.matches(':focus-visible')) { btn?.blur(); e.preventDefault(); const f = facing(), p = pals.find(p => Math.hypot(p.x - me.x, p.y - me.y) < 1.6); const v = V8[me.dir], b = occ.get(key(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))); if (f) useTile(...f); else if (Math.hypot(boss.x - me.x, boss.y - me.y) < 1.8) talkBoss(); else if (p) pet(p); else if (b) useBuild(b); else if (wild(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))) askWild(cidOf(Math.floor(me.x + v[0]), Math.floor(me.y + v[1]))); else if (stands.some(q => Math.hypot(me.x - q.x, me.y - q.y) < 1.8)) visit(stands.find(q => Math.hypot(me.x - q.x, me.y - q.y) < 1.8)); else if (Math.hypot(me.x - DOOR[0] - .5, me.y - DOOR[1] - .5) < 1.2) openHome(); }
   if (e.code === 'Escape' && building) setBuild(false);
 });
 addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
@@ -797,15 +818,15 @@ const mineOk = m => obj(m) && Number.isInteger(m.L) && !!MINES[m.L] && m.W > 0 &
 const cellsOf = w => [...w.w].map((ch, i) => [key(w.x + (w.d ? 0 : i), w.y + (w.d ? i : 0)), ch]), itemOf = w => eng?.C.ITEMS.find(i => i.id === w.id);
 const sayWord = w => { try { const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} };
 const tellMine = m => { $('mineMsg').textContent = m; };
-function goMine() { const q = stands.find(o => o.who === 'mine'); if (!q || isleAt(me.x, me.y) !== 'home') return openMine(); push({ x: Math.floor(q.x), y: Math.floor(q.y), trade: q }); }
+const goMine = () => openMine();                                          // 選單直接進洞：學英文不該被路程或開墾擋住。在地圖上點洞口，才會走過去
 const visit = q => q.who === 'mine' ? openMine() : openStore(q.who);
-function openMine() {
+function openMine(hi) {
   if ($('mine').open) return; mnEnd = null; giveUp = 0; $('mine').showModal(); mnT = now(); mineView();
-  if (!ENGLISH) return tellMine('挖礦要拼英文。請從「試玩-英文和花園」打開'); tellMine(S.pick ? '選一層礦坑，拼完字就挖得到寶石' : '先買一支十字鎬，才能進礦場');
+  if (!ENGLISH) return tellMine('挖礦要拼英文。請從「試玩-英文和花園」打開'); tellMine(typeof hi === 'string' ? hi : S.pick ? '選一層礦坑，拼完字就挖得到寶石' : '先買一支十字鎬，才能進礦洞');
   loadEng().then(() => { if (S.mine) { if (S.mine.words.some(w => !itemOf(w))) S.mine = null; mineView(); } }).catch(() => tellMine('題目讀不到，重新整理再試一次'));
 }
 function mineView() {                                                      // 三種畫面：選礦坑、填字、挖到了
-  const m = S.mine && eng ? S.mine : null; $('mine').classList.toggle('play', !!m); $('mineLobby').hidden = !!m; $('mineGame').hidden = !m; $('mineCoins').textContent = `${S.coins.toLocaleString()} 金幣`; $('mineT').textContent = m ? MINES[m.L].name : '礦場'; if (m) return puzzle();
+  const m = S.mine && eng ? S.mine : null; $('mine').classList.toggle('play', !!m); $('mineLobby').hidden = !!m; $('mineGame').hidden = !m; $('mineCoins').textContent = `${S.coins.toLocaleString()} 金幣`; $('mineT').textContent = m ? MINES[m.L].name : '神秘礦洞'; if (m) return puzzle();
   const n = PICKS[S.pick + 1], out = [], b = (id, t, f, off) => { const e = document.createElement('button'); e.id = id; e.className = 'wide'; e.textContent = t; e.disabled = !!off; e.onclick = f; return e; };
   if (mnEnd) {
     const { L, got, words, ease: r } = mnEnd; if (got && got.c && r < 1) out.push(line(`這層的字對你太簡單，寶石價錢只剩 ${Math.round(r * 100)}%。挖深一點賺得比較多`, 'tip'));
@@ -1079,7 +1100,7 @@ function boot(hot) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const gap = (performance.now() - last) / 1000; if (gap > 1) { grow(gap); care(Math.min(gap, CARE.away)); } last = performance.now(); } });
   addEventListener('resize', resize); requestAnimationFrame(loop);
 }
-window.garden = { toWorld, spot: (x, y) => { const [X, Y] = iso(x, y); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; }, zoomInfo: () => ({ css, VW, VH, mag }), askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
+window.garden = { boss, moveBoss, look: (x, y) => { cam.free = true; [cam.x, cam.y] = iso(x, y); }, toWorld, spot: (x, y) => { const [X, Y] = iso(x, y); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; }, zoomInfo: () => ({ css, VW, VH, mag }), askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
 window.claude?.hot?.snapshot(() => ({ save: pack() }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 }

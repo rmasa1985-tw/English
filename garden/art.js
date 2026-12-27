@@ -80,13 +80,13 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   const side = dir === 2, back = dir > 2, girl = look.sex === 1, style = look.clothes, skirt = girl && (style < 2 || style === 4), white = '#fbfcff', navy = '#33406f';
 
   // 第 1 層 膚色：腿、手、頭
-  const pants = skirt ? sk : style === 0 ? c1 : style === 1 ? navy : style === 4 ? navy : style === 5 ? '#33406a' : sk, shoe = style === 3 ? '#e4674f' : style === 5 ? '#6f97d0' : '#4a3b52';
-  const leg = (x, lift, dark) => { for (let y = 17; y <= 21 - lift; y++) row(y, x, x + 1, skirt ? dark ? sk2 : sk : style === 0 ? (dark ? c2 : c1) : style === 1 && y < 20 || style === 4 && y < 21 || style === 5 ? pants : dark ? sk2 : sk); row(22 - lift, x, x + 1 + (side ? 1 : 0), shoe); };
+  const pants = skirt ? sk : style === 0 ? c1 : style === 1 ? navy : style === 4 ? navy : style === 5 ? '#33406a' : style === 7 ? '#6b5442' : sk, shoe = style === 3 ? '#e4674f' : style === 5 ? '#6f97d0' : '#4a3b52';
+  const leg = (x, lift, dark) => { for (let y = 17; y <= 21 - lift; y++) row(y, x, x + 1, skirt ? dark ? sk2 : sk : style === 0 ? (dark ? c2 : c1) : style === 1 && y < 20 || style === 4 && y < 21 || style === 5 || style === 7 ? pants : dark ? sk2 : sk); row(22 - lift, x, x + 1 + (side ? 1 : 0), shoe); };
   if (side) { const s = step; leg(8 - s, s < 0 ? 0 : Math.abs(s) > 1 ? 1 : 0, 1); leg(8 + s, 0, 0); }
   else { leg(6, step > 0 ? step : 0, 0); leg(10, step < 0 ? -step : 0, 1); }
 
   // 第 3 層 衣服（先畫身體，頭會蓋在上面）
-  const bx = side ? 6 : 6, bw = side ? 10 : 11, shirt = style === 0 ? white : style === 5 ? '#6f93cf' : style === 6 ? '#eea6b6' : c1;
+  const bx = side ? 6 : 6, bw = side ? 10 : 11, shirt = style === 0 ? white : style === 5 ? '#6f93cf' : style === 6 ? '#eea6b6' : style === 7 ? '#8b97b5' : c1;
   for (let y = 13; y <= 18; y++) up(y, bx, bw, shirt);
   for (let y = 14; y <= 18; y++) dot(bw, y, style === 0 ? '#c9d6ee' : style === 5 ? '#5677b2' : style === 6 ? '#d98a9d' : c2);
   if (style === 0) { for (let y = 15; y <= 18; y++) up(y, bx + 1, bw - 1, c1); up(18, bx, bw, c2); if (!back) { dot(bx + 1, 14, c1); dot(bw - 1, 14, c1); dot(8, 16, '#f7dc7a'); } else { dot(7, 14, c1); dot(10, 14, c1); } }
@@ -96,8 +96,9 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   if (style === 4) { for (let y = 14; y <= 17; y += 2) up(y, bx, bw, white); up(18, bx, bw, navy); if (!back) dot(8, 14, '#e4674f'); }
   if (style === 5) { if (!back) for (let y = 14; y <= 17; y++) up(y, side ? 9 : 8, side ? 10 : 9, '#a4d2f0'); else up(14, 6, 11, '#a4d2f0'); up(18, bx, bw, '#5677b2'); }      // 商人馬沙：藍外套、淺藍帽 T
   if (style === 6) { for (let y = 17; y <= 18; y++) up(y, bx - 1, bw + 1, '#f6ead6'); row(19 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), '#f6ead6'); row(20 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), '#dcc9a8'); if (!back) { dot(side ? 10 : 8, 15, '#ffe07a'); dot(side ? 9 : 7, 16, '#7bab54'); dot(side ? 10 : 9, 16, '#7bab54'); } }      // 花花：粉紅背心繡小花、米色長裙
+  if (style === 7) { for (let y = 14; y <= 17; y++) { up(y, bx, bx + 1, '#ef8a3a'); up(y, bw - 1, bw, y > 14 ? '#c96a26' : '#ef8a3a'); if (back) up(y, bx, bw, '#ef8a3a'); } up(16, bx, bw, '#ffe27a'); up(18, bx, bw, '#4a3a30'); if (!back) dot(side ? 10 : 8, 18, '#f5c03f'); }      // 礦工頭頭：灰襯衫、橘色反光背心、皮帶
   if (skirt) { const a = style ? navy : c1, b = style ? '#26315a' : c2; up(18, bx - 1, bw + 1, a); row(19 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), a); row(20 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), b); }
-  const arm = (x, s) => { for (let y = 14; y <= 17; y++) dot(x + (y > 15 ? s : 0), y, y === 17 ? sk : style === 0 ? white : y === 16 && style === 1 ? sk : style === 5 ? '#6484c0' : style === 6 ? (y < 15 ? '#eea6b6' : sk) : y > 14 ? c2 : c1); };
+  const arm = (x, s) => { for (let y = 14; y <= 17; y++) dot(x + (y > 15 ? s : 0), y, y === 17 ? sk : style === 0 ? white : y === 16 && style === 1 ? sk : style === 5 ? '#6484c0' : style === 6 ? (y < 15 ? '#eea6b6' : sk) : style === 7 ? (y < 16 ? '#8b97b5' : '#6f7b99') : y > 14 ? c2 : c1); };
   if (side) arm(8, -Math.sign(step)); else { arm(5, 0); arm(12, 0); if (step) { dot(5, step > 0 ? 18 : 17, sk); dot(12, step < 0 ? 18 : 17, sk); } }
 
   // 頭（膚色層的一部分）
@@ -135,6 +136,8 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
 
   if (st === 8) { for (let y = 9; y <= 17; y++) { const w = (y >> 1) & 1; if (dir < 2 || dir > 2) { up(y, 2 + w, 3 + w, y > 14 ? h3 : w ? h2 : h1); up(y, 14 - w, 15 - w, y > 14 ? h3 : h1); } else up(y, 2 + w, 5 + w, y > 14 ? h3 : w ? h2 : h1); } if (!back) dot(dir === 2 ? 8 : 4, 11, '#fff4d8'); }      // 長捲髮：兩側一波一波，配小耳環
 
+  if (look.beard && !back) { const [a, b] = [[5, 12], [7, 13], [9, 13]][dir]; for (let y = 12; y <= 15; y++) up(y, a + (y > 13 ? y - 13 : 0), b - (y > 14 ? 1 : 0), y > 13 ? h3 : h1); up(12, a + 2, b - 1, h2); if (!side) up(13, dir ? 10 : 8, dir ? 11 : 9, '#b9605a'); else dot(13, 13, '#b9605a'); }      // 大鬍子
+
   // 第 5 層 配件：想加新帽子，只要在這裡多畫一種
   const sh = dir === 0 || dir === 4 ? 0 : 1, hat = look.hat;
   if (hat === 1) { up(1, 6 + sh, 10 + sh, '#fbe39a'); for (let y = 2; y <= 4; y++) up(y, 5, 12, y === 2 ? '#fbe39a' : '#eec76a'); up(4, 5, 12, c1); up(5, 1, 16, '#fbe39a'); up(6, 1, 16, '#e0b254'); if (!back) up(6, 3, 14, '#eec76a'); }
@@ -143,6 +146,7 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   if (hat === 4) for (const x of side ? [6, 9] : [5, 11]) for (let y = -4; y <= 3; y++) { dot(x, y, white); dot(x + 1, y, y > -3 && y < 2 && !back ? '#f6b3c4' : white); }
   if (hat === 5) for (let x = 3; x <= 14; x++) { dot(x, 5, '#6fa552'); if (x % 3 === 0) { const c = ['#f58fb0', '#ffe07a', '#8cc4f5', '#ffffff'][(x / 3) % 4]; dot(x, 4, c); dot(x, 5, c); dot(x + 1, 4, c); dot(x + 1, 5, '#6fa552'); } }
   if (hat === 6) { up(2, 5, 12, c1); for (let y = 3; y <= 5; y++) up(y, 4, 13, c1); up(4, 4, 13, c2); up(6, 2, 15, c1); up(7, 2, 15, c2); }
+  if (hat === 7) { up(1, 6, 11, '#ffe27a'); for (let y = 2; y <= 4; y++) up(y, 4 - (y > 2 ? 1 : 0), 13 + (y > 2 ? 1 : 0), y === 2 ? '#ffe27a' : '#f2b93a'); up(5, 2, 15, '#f2b93a'); up(6, 2, 15, '#c98a22'); if (!back) { const x = [7, 10, 13][dir]; up(2, x, x + 3, '#5b6785'); up(3, x, x + 3, '#fffbe0'); up(4, x, x + 3, '#5b6785'); dot(x + 1, 3, '#ffffff'); } }      // 礦工安全帽和頭燈
   return p.outline();                         // 外輪廓最後一次加，換帽子也不會破
 }
 const personCache = new Map();
