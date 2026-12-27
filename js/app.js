@@ -62,7 +62,13 @@ function render() {
   nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === parent));
   const fn = { welcome: vWelcome, home: vHome, practice: vPractice, words: vWords, trip: vTrip, topic: vTopic, world: vWorld, city: vCity, tests: vTests, me: vMe }[view] || vHome;
   app.innerHTML = fn();
+  gardenIcon();
   window.scrollTo(0, 0);
+}
+/** 每一頁的右上角放一個小圖案，點了去花園。花園的右上角是「練英文」，兩邊互相切換。 */
+function gardenIcon() {
+  const top = hasGarden && !S && app.querySelector('.top');
+  if (top && !top.querySelector('.togarden')) top.insertAdjacentHTML('beforeend', '<a class="togarden" href="./garden/" aria-label="去花園" title="去花園">🏡</a>');
 }
 
 function vWelcome() {
@@ -159,12 +165,6 @@ function vHome() {
     <button class="btn wide" data-act="scan">開始快篩</button>
     ${fc.daysLeft ? `<p class="muted small">照你最近的速度（每天約 ${fc.perDay.toFixed(1)} 個），L1–L${L} 剩下的 ${fc.left} 個大約還要 <b>${fc.daysLeft > 60 ? `${(fc.daysLeft / 30).toFixed(1)} 個月` : `${fc.daysLeft} 天`}</b>。</p>` : ''}
   </section>` : ''}
-
-  <section class="card">
-    <div class="card-h"><h3>🪙 花園金幣</h3><span class="muted small">累計賺到 ${coins.money(coins.earned())}</span></div>
-    <p class="muted small">你證明過的程度是 <b>L${srs.ability()}</b>。這一級的題目給得最多，低一級只剩四成，低兩級不到兩成。做實力測驗或通過升級考，程度上升還有獎金。</p>
-    ${hasGarden ? '<a class="btn wide" href="./garden/">去花園花掉</a>' : ''}
-  </section>
 
   ${hoursCard()}
 
@@ -534,6 +534,10 @@ function vMe() {
     <div class="card-h"><h3>最近 12 週</h3><span class="muted small">學習 ${tot.days} 天 · 作答 ${tot.a} 題</span></div>
     <div class="heat">${cells.map((c) => `<i class="h${c.future ? 'f' : lvl(c.a)}" title="${dayLabel(c.d)}：${c.a} 題"></i>`).join('')}</div>
     <p class="muted small">累計答對率 ${tot.a ? pct(tot.c / tot.a) : '—'} · 完成 ${tot.s} 次練習</p>
+  </section>
+  <section class="card">
+    <div class="card-h"><h3>🪙 花園金幣</h3><span class="muted small">累計賺到 ${coins.money(coins.earned())}</span></div>
+    <p class="muted small">你證明過的程度是 <b>L${srs.ability()}</b>。這一級的題目給得最多，低一級只剩四成，低兩級不到兩成。做實力測驗或通過升級考，程度上升還有獎金。</p>
   </section>
   <section class="card settings">
     <h3>⚙️ 設定</h3>
@@ -1209,7 +1213,7 @@ window.addEventListener('pageshow', mail);
 window.addEventListener('storage', mail);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) mail(); });
 // 花園和這個 App 放在同一個網站時，才顯示入口
-fetch('./garden/index.html', { method: 'HEAD' }).then((r) => { hasGarden = r.ok; if (r.ok && !S && view === 'home') render(); }).catch(() => {});
+fetch('./garden/index.html').then((r) => { hasGarden = r.ok; gardenIcon(); }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

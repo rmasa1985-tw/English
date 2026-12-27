@@ -372,6 +372,12 @@ button.stamp { font: inherit; color: inherit; cursor: pointer; }
 /* 花園金幣 */
 .coin { margin-left: 8px; font-size: 0.9em; opacity: 0.85; }
 a.btn { display: block; text-align: center; text-decoration: none; }
+.top > div { flex: 1; min-width: 0; }
+.togarden {
+  flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.55rem; line-height: 1;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-decoration: none;
+}
+.togarden:active { transform: scale(.95); }
 .credit { margin: 8px 0 0; overflow-wrap: anywhere; }
 
 /* 整句聽寫 */

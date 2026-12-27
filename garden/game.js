@@ -236,7 +236,7 @@ $('card').onclick = () => { try { const u = new SpeechSynthesisUtterance($('card
 function earn(n, X, Y) { S.coins += n; floatText('+' + n, X, Y); hud(); save(); }
 
 // ── 小目標：一步一步帶你認識花園，動物也會慢慢搬來 ─────────────────
-// 小目標只給用品，不給金幣。金幣要靠背單字、賣東西和開墾
+// 小目標只給用品，不給金幣。金幣要靠練英文、賣東西和開墾
 const GIFTS = { water: '水', feed: '肥料', spray: '農藥', snack: '點心', potion: '體力藥劑' }, giftName = ([k, n]) => `${GIFTS[k]} ×${n}`;
 const GOALS = [
   { a: 'plant', k: 'carrot', n: 3, text: '點田地，種下 3 顆胡蘿蔔', r: ['water', 5] }, { a: 'water', n: 3, text: '點作物澆水 3 次', r: ['water', 5] }, { a: 'cut', k: 'carrot', n: 3, text: '收成 3 根胡蘿蔔', r: ['feed', 4] },
@@ -753,11 +753,11 @@ function openBook(k = book) {
 
 // ── 英文 App 賺的金幣：兩邊放在同一個網站時，用同一個錢包（10 銀幣＝1 金幣） ─────────────
 const WALLET = 'seaside-wallet-v1', ENGLISH = /^http/.test(location.protocol) && /\/garden\//.test(location.pathname) ? '../' : null;
-let booted = false; const POOR = ENGLISH ? '按「背單字」去賺金幣' : '海邊的貝殼可以換金幣';
+let booted = false; const POOR = ENGLISH ? '按「練英文」去賺金幣' : '海邊的貝殼可以換金幣';
 function claim() {
   if (!ENGLISH) return; let w = null; try { w = JSON.parse(localStorage.getItem(WALLET)); } catch {} if (!w?.id) return; let extra = ''; if (w.lv >= 1 && w.lv <= 5 && w.lv !== S.lv) { S.lv = w.lv | 0; save(); } if (w.sec > S.study) { const n = opened(w.sec) - opened(S.study); S.study = w.sec; if (n) extra = `學滿 ${hrs(S.study / 3600)}，解鎖 ${n} 樣新東西`; tray(); save(true); } if (extra) setTimeout(() => toast(extra), w.in > (S.bank[w.id] || 0) ? 2600 : 0); if (!(w.in > 0)) return;
   const got = w.in - (S.bank[w.id] || 0); if (got <= 0) return; S.bank[w.id] = w.in; const all = S.silver + got; S.silver = all % 10; S.coins += all / 10 | 0; hud(); save(true);
-  toast(`背單字賺到 ${got >= 10 ? (got / 10 | 0) + ' 金幣' : ''}${got >= 10 && got % 10 ? ' ' : ''}${got % 10 ? got % 10 + ' 銀幣' : ''}`); beep(880, .1); setTimeout(() => beep(1175, .14), 90);
+  toast(`練英文賺到 ${got >= 10 ? (got / 10 | 0) + ' 金幣' : ''}${got >= 10 && got % 10 ? ' ' : ''}${got % 10 ? got % 10 + ' 銀幣' : ''}`); beep(880, .1); setTimeout(() => beep(1175, .14), 90);
 }
 function study() { if (!ENGLISH) return say('這個版本還沒接上英文'); local(); location.href = ENGLISH; }
 $('bStudy').hidden = !ENGLISH; $('bStudy').onclick = study; addEventListener('storage', e => { if (e.key === WALLET) claim(); }); addEventListener('pageshow', () => { if (booted) claim(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) claim(); });
