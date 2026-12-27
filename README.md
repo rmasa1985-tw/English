@@ -7,6 +7,6 @@
 
 學習紀錄只存在自己的手機裡，不會上傳。可以在「我的」匯出備份。
 
-部分閱讀改寫自 VOA Learning English，每篇都附出處。中文介面字型是 Cubic 11（SIL OFL 1.1）。
+部分閱讀改寫自 VOA Learning English，每篇都附出處。選字參考 NGSL 1.2 與 TOEIC Service List 1.2（Browne, C. & Culligan, B.，CC BY-SA 4.0，newgeneralservicelist.com），例句和題目為自編。TOEIC 是 ETS 的註冊商標，本站與 ETS 無關。中文介面字型是 Cubic 11（SIL OFL 1.1）。
 
 作者：Masa

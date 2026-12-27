@@ -81,17 +81,22 @@ export function addTime(ms, cap = 60) {
 }
 
 // 花園和錢包跟著英文進度一起備份，換手機只要搬一個檔案
-const GARDEN = 'seaside-garden-v1', WALLET = 'seaside-wallet-v1', MET = 'eng-met-v1';
+const GARDEN = 'seaside-garden-v1', WALLET = 'seaside-wallet-v1', MET = 'eng-met-v1', PET = 'seaside-pet-pack-v1';
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 
 export function exportJSON() {
-  return JSON.stringify({ app: 'eng-pwa', exported: new Date().toISOString(), state, garden: get(GARDEN), wallet: get(WALLET), met: get(MET) });
+  return JSON.stringify({ app: 'eng-pwa', exported: new Date().toISOString(), state, garden: get(GARDEN), wallet: get(WALLET), met: get(MET), pet: get(PET) });
 }
 
 export function importJSON(text) {
   const o = JSON.parse(text);
+  const pet = (p) => plain(p) && typeof p.k === 'string' && typeof p.name === 'string' && Array.isArray(p.dirs) && p.dirs.length === 8 && put(PET, p);
+  if (o && o.app === 'garden-pet') { // 花園的寵物檔：只裝寵物，不動學習紀錄
+    if (!pet(o.pet)) throw new Error('寵物檔讀不懂');
+    return { pet: o.pet.name };
+  }
   const s = o && o.state ? o.state : o;
   if (!s || typeof s !== 'object' || typeof s.items !== 'object') throw new Error('檔案格式不符');
   state = normalize(s);
@@ -108,6 +113,7 @@ export function importJSON(text) {
     put(WALLET, old && old.id === w.id ? { ...w, in: Math.max(w.in, old.in || 0), sec: Math.max(w.sec || 0, old.sec || 0) } : w);
   }
   if (Array.isArray(o.met)) put(MET, o.met);
+  if (o.pet) pet(o.pet);
   return { garden: plain(g) };
 }
 

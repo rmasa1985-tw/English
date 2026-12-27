@@ -384,3 +384,11 @@ a.btn { display: block; text-align: center; text-decoration: none; }
 textarea.type { width: 100%; resize: vertical; font: inherit; line-height: 1.5; text-align: left; }
 .dict { line-height: 1.7; }
 .dict .miss { color: #d9534f; text-decoration: underline; }
+
+/* 段落填空、看圖表的聽力 */
+.bk { color: var(--muted); white-space: nowrap; }
+.bk.now { color: var(--accent); }
+.graphic { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .92rem; background: var(--card); }
+.graphic caption { font-weight: 600; padding: 4px 0 6px; }
+.graphic th, .graphic td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
+.graphic th { background: var(--soft); }

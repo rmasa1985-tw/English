@@ -22,12 +22,12 @@ const fresh = () => {
   items['7,9'] = 'path';
   for (let y = 9; y < 11; y++) for (let x = 8; x < 11; x++) items[key(x, y)] = 'bed';
   Object.assign(items, { '4,9': 'rose', '10,7': 'blue', '5,11': 'lamp', '5,17': 'lamp' });
-  return { v: 1, t: 0, coins: 40, items, crops: {}, look: { skin: 0, eyes: 1, clothes: 0, color: 0, hair: 0, hairColor: 0, hat: 1 }, goal: 0, prog: 0, rev: 2, silver: 0, bank: {}, hoe: 0, home: 0, build: 0, room: [], rod: 0, bait: [0, 0, 0, 0], fish: {}, tank: [], built: {}, prize: {}, wall: 0, floor: 0, bag: { water: 10, feed: 4, spray: 2, snack: 2, potion: 1 }, land: 0, sta: STA0, crate: [], words: 0, map: 2, lv: 1, boat: 0, isle: {}, trip: null, pave: {}, idle: {}, stall: '', deal: { d: 0, m: 1, n: 0, b: 0 }, open: Object.fromEntries(START.map(k => [k, 1])), study: 0, sold: { d: 0, n: {} }, store: {}, keep: null, work: {}, goods: {}, pets: {}, steps: {}, recent: Object.keys(CROPS).slice(0, 7), own: {}, seen: {}, pals: ['rabbit'], seed: 'carrot', got: {}, clock: .12, sound: false };
+  return { v: 1, t: 0, coins: 40, items, crops: {}, look: { sex: 0, skin: 0, eyes: 1, clothes: 0, color: 0, hair: 0, hairColor: 0, hat: 1 }, goal: 0, prog: 0, rev: 2, silver: 0, bank: {}, hoe: 0, home: 0, build: 0, room: [], rod: 0, bait: [0, 0, 0, 0], fish: {}, tank: [], built: {}, prize: {}, wall: 0, floor: 0, bag: { water: 10, feed: 4, spray: 2, snack: 2, potion: 1 }, land: 0, sta: STA0, crate: [], words: 0, map: 2, lv: 1, boat: 0, isle: {}, trip: null, pave: {}, idle: {}, stall: '', deal: { d: 0, m: 1, n: 0, b: 0 }, open: Object.fromEntries(START.map(k => [k, 1])), study: 0, sold: { d: 0, n: {} }, store: {}, keep: null, work: {}, goods: {}, pets: {}, steps: {}, recent: Object.keys(CROPS).slice(0, 7), own: {}, seen: {}, pals: ['rabbit'], seed: 'carrot', got: {}, clock: .12, sound: false };
 };
 let S = fresh(), look = person(S.look);
 // ── 英文時數解鎖：學得越久，能買的越多，學滿 GOAL_H 小時全部解鎖。一開始就有的東西不鎖 ─────────
 // 沒有接上英文 App 的版本不鎖。越後面的建築和寵物也越貴，金幣才會一直有用。
-const GOAL_H = 100, NEED = {}, FREE = ['coop', 'chick', 'planter'], EARLY = { pshiba: .5, porangecat: 1, pcorgi: 2 };      // EARLY：特別提早開放的寵物，也不漲價
+const GOAL_H = 100, NEED = {}, FREE = ['coop', 'chick', 'planter'], EARLY = { pshiba: .5, porangecat: 1, pcorgi: 2, ...DREAM };      // EARLY：特別提早開放的寵物，也不漲價
 for (const [t, all, n] of [['c', CROPS, 7], ['b', ITEMS, 12], ['p', ANIMALS, 5]]) {
   for (const k in EARLY) if (k[0] === t && all[k.slice(1)]) NEED[k] = EARLY[k];
   const l = Object.keys(all).slice(n).filter(k => !FREE.includes(k) && !EARLY[t + k]).sort((a, b) => all[a].cost - all[b].cost);
@@ -241,7 +241,7 @@ const GIFTS = { water: '水', feed: '肥料', spray: '農藥', snack: '點心', 
 const GOALS = [
   { a: 'plant', k: 'carrot', n: 3, text: '點田地，種下 3 顆胡蘿蔔', r: ['water', 5] }, { a: 'water', n: 3, text: '點作物澆水 3 次', r: ['water', 5] }, { a: 'cut', k: 'carrot', n: 3, text: '收成 3 根胡蘿蔔', r: ['feed', 4] },
   { a: 'pet', n: 1, text: '摸摸小白兔', r: ['snack', 3], join: ['tit', 'tit', 'tit'] }, { a: 'open', n: 1, text: '點木牌，開墾一塊新的地', r: ['potion', 1] }, { a: 'cut', k: 'tulip', n: 4, text: '收成 4 叢鬱金香', r: ['feed', 5], join: ['squirrel'] },
-  { a: 'place', n: 3, text: '按「蓋花園」，擺 3 樣東西', r: ['water', 10] }, { a: 'cut', k: 'tomato', n: 4, text: '收成 4 株番茄', r: ['spray', 5], join: ['penguin', 'penguin'] }, { a: 'dress', n: 1, text: '到更衣室換一套造型', r: ['snack', 3] },
+  { a: 'place', n: 3, text: '按「蓋花園」，擺 3 樣東西', r: ['water', 10] }, { a: 'cut', k: 'tomato', n: 4, text: '收成 4 株番茄', r: ['spray', 5], join: ['penguin', 'penguin'] }, { a: 'dress', n: 1, text: '回小屋換一套造型', r: ['snack', 3] },
   { a: 'cut', k: 'sunflower', n: 4, text: '收成 4 朵向日葵', r: ['spray', 5], join: ['brown'] }, { a: 'place', k: 'sprink', n: 1, text: '擺一座灑水器', r: ['feed', 10] }, { a: 'cut', k: 'lavender', n: 6, text: '收成 6 叢薰衣草', r: ['potion', 2] },
   { a: 'cut', k: 'pumpkin', n: 4, text: '收成 4 顆南瓜', r: ['potion', 2], join: ['squirrel'] }, { a: 'cut', k: 'hydrangea', n: 6, text: '收成 6 叢藍繡球', r: ['potion', 3], join: ['tit', 'tit'] },
   { a: 'place', k: 'coop', n: 1, text: '蓋一座養雞場', r: ['potion', 1] }, { a: 'make', k: 'coop', n: 2, text: '收 2 次雞蛋', r: ['snack', 5] }, { a: 'adopt', n: 1, text: '到寵物圖鑑領養一隻寵物', r: ['snack', 5] }, { a: 'fish', n: 5, text: '釣到 5 條魚', r: ['potion', 2] },
@@ -263,11 +263,12 @@ function movePal(p, dt) {
   p.love = Math.max(0, p.love - dt); p.jump = Math.max(0, p.jump - dt);
   if (p.way?.length && !p.to) { const [a, b] = p.way.shift(); p.to = [a + .5, b + .5]; }
   if (p === pals[0] && Math.hypot(p.x - me.x, p.y - me.y) > 2.6 && !p.to && (p.hold = (p.hold || 0) - dt) < 0) { p.way = route(p.x, p.y, (x, y) => Math.hypot(x + .5 - me.x, y + .5 - me.y) < 2 && !isBed(S.items[key(x, y)])) || []; p.hold = p.way.length ? 0 : 2; }    // 第一隻會跟著你（最後叫出來的那隻）
+  if (p.a.dirs) { if (!p.to && Math.hypot(me.x - p.x, me.y - p.y) < 4) p.dir = dirOf(me.x - p.x, me.y - p.y); if (Math.random() < dt * 1.5) { const [X, Y] = iso(p.x, p.y); bits.push({ c: pick(['#ffe27a', '#ffffff', '#a4d2f0']), x: X + rnd(-13, 13), y: Y - rnd(2, 28), vx: 0, vy: -7, g: 0, l: .7 }); } }      // 夢幻寵物：停下來會看著你，身邊有小亮點
   if (!p.to) { p.hop = 0; if ((p.wait -= dt) < 0) { p.wait = rnd(1.5, 6); const t = p.zone(); p.to = [p.x + clamp(t[0] - p.x, -3, 3), p.y + clamp(t[1] - p.y, -3, 3)]; } return; }
   if (!p.way?.length && S.items[key(Math.floor(p.to[0]), Math.floor(p.to[1]))] === 'bed' && S.items[key(Math.floor(p.x), Math.floor(p.y))] !== 'bed') { p.to = null; return; }        // 動物不停在田上
   const dx = p.to[0] - p.x, dy = p.to[1] - p.y, d = Math.hypot(dx, dy), v = p.a.v * dt; if (d < .1) { p.to = null; return; }
   const nx = p.x + dx / d * v, ny = p.y + dy / d * v; if (blocked(Math.floor(nx), Math.floor(ny)) && !blocked(Math.floor(p.x), Math.floor(p.y))) { p.to = null; p.way = null; return; }
-  if (Math.abs(dx - dy) > .05) p.left = dx - dy < 0; p.x = nx; p.y = ny; p.hop += dt;
+  if (Math.abs(dx - dy) > .05) p.left = dx - dy < 0; if (p.a.dirs) p.dir = dirOf(dx, dy); p.x = nx; p.y = ny; p.hop += dt;
 }
 function pet(p) { me.dir = dirOf(p.x - me.x, p.y - me.y); p.jump = .5; p.to = p.way = null; p.wait = 2.5; me.act = .3; me.tool = null; const [X, Y] = iso(p.x, p.y); bits.push({ s: HEART, x: X, y: Y - 16, vx: 0, vy: -14, l: 1.1 }); beep(880, .09, 'sine'); if (!p.love) { p.love = 60; const o = S.pets[p.k] ||= { love: 0 }, was = (o.at = now(), bond(p.k)), eat = S.bag.snack > 0 && was < 5; if (eat) { S.bag.snack--; tray(); for (let i = 0; i < 2; i++) bits.push({ s: HEART, x: X - 8 + i * 16, y: Y - 12, vx: 0, vy: -18, l: 1.2 }); } o.love += eat ? 3 : 1; const b = bond(p.k); save(); toast(b > was ? `${p.a.name}更喜歡你了！親密度 ${b}` : `${p.a.name}${eat ? '吃了點心，好開心' : '開心地看著你'}`); giveWord(`${p.a.name}教你一個新單字`); } hit('pet'); }
 function burst(X, Y, c, n) { for (let i = 0; i < n; i++) bits.push({ c, x: X + rnd(-7, 7), y: Y, vx: rnd(-22, 22), vy: rnd(-46, -12), g: 120, l: rnd(.3, .6) }); }
@@ -323,7 +324,7 @@ function draw() {
   if (trader && vis(trader.X, trader.Y, 100)) { const [X, Y] = iso(trader.x, trader.y), sh = shade(2, 2), n = Math.hypot(me.x - trader.x, me.y - trader.y) < 5; G.drawImage(sh, trader.X - sh.ox, trader.Y); shadow(G, X, Y, 7, .25); list.push({ s: TRADER.stall, x: trader.X, y: trader.Y, d: trader.d }, { man: n ? dirOf(me.x - trader.x, me.y - trader.y) : 0, x: X, y: Y, d: Y, near: n }); }
   if (S.boat) { const I = ISLE[isleAt(me.x, me.y)], [X, Y] = iso(...I.moor); list.push({ s: BOATS[S.boat].s, x: X, y: Y + Math.round(Math.sin(T * 1.4)), d: Y }); }
   for (const s of shells) { const [X, Y] = iso(s.x + .5, s.y + .5); list.push({ s: SHELL, x: X, y: Y + 2 + (Math.sin(T * 3 + s.x) > .9 ? -1 : 0), d: Y }); }
-  for (const p of pals) { const [X, Y] = iso(p.x, p.y), h = p.jump > 0 ? Math.sin(p.jump / .5 * Math.PI) * 9 : p.hop ? Math.abs(Math.sin(p.hop * 9)) * p.a.hop : 0; if (vis(X, Y)) { shadow(G, X, Y, Math.max(5, p.a.s.w * .4 | 0), .22); list.push({ s: p.a.s, x: X, y: Y + 1 - h, d: Y, flip: p.left }); } }
+  for (const p of pals) { const [X, Y] = iso(p.x, p.y), h = p.jump > 0 ? Math.sin(p.jump / .5 * Math.PI) * 9 : p.hop ? Math.abs(Math.sin(p.hop * 9)) * p.a.hop : 0; if (vis(X, Y)) { shadow(G, X, Y, Math.max(5, p.a.s.w * .4 | 0), .22); list.push(p.a.dirs ? { s: p.a.dirs[p.dir || 0], x: X, y: Y + 1 - h, d: Y } : { s: p.a.s, x: X, y: Y + 1 - h, d: Y, flip: p.left }); } }
   { const [X, Y] = iso(me.x, me.y); shadow(G, X, Y, 7, .25); list.push({ me: 1, x: X, y: Y, d: Y }); }
   if (!isNight() && !rain) for (const f of flies) { const [X, Y] = iso(f.x, f.y); list.push({ s: FLY[(T * 9 + f.i | 0) % 2], x: X + Math.sin(T * 1.7 + f.t) * 7, y: Y - 13 + Math.sin(T * 2.6 + f.t) * 5, d: Y + 6 }); }
   list.sort((a, b) => a.d - b.d);                                          // STEP 5：由遠到近畫，走到後面就會被擋住
@@ -407,7 +408,7 @@ function tap(w) {
   const k = key(w.x, w.y), b = buildAt(w), [bx, by] = b ? unkey(b) : [], bi = b && ITEMS[S.items[b]], hid = p => b && p.x < bx + (bi.w || 1) && p.y < by + (bi.d || 1), go = () => push({ x: bx, y: by, b });      // hid：躲在這棟後面，看不到的動物
   if (b && ready(b) === 'take') return go();                                // 可以收的建築最優先
   if (!b && todo(k)) return push({ x: w.x, y: w.y });                      // 田裡以耕作優先。點到建築時，不管後面的田
-  const a = pals.filter(p => !hid(p)).map(p => { const [X, Y] = iso(p.x, p.y); return [Math.hypot(X - w.X, Y - 6 - w.Y), p]; }).sort((a, b) => a[0] - b[0])[0]; if (a && a[0] < 12) return push({ pal: a[1] }); if (b) return go();
+  const a = pals.filter(p => !hid(p)).map(p => { const [X, Y] = iso(p.x, p.y); return [Math.hypot(X - w.X, Y - (p.a.dirs ? 13 : 6) - w.Y) - (p.a.dirs ? 4 : 0), p]; }).sort((a, b) => a[0] - b[0])[0]; if (a && a[0] < 12) return push({ pal: a[1] }); if (b) return go();
   const c = S.crops[k]; if (c) { const left = CROPS[c.k].time - c.g; toast(`${CROPS[c.k].name}還要 ${span(left)}`); return; }
   const s = shells.find(s => { const [X, Y] = iso(s.x + .5, s.y + .5); return Math.hypot(X - w.X, Y - w.Y) < 12; }); if (s) return push({ x: s.x, y: s.y, shell: s });
   const [hx, hy] = iso(HX, HY), hp = HOUSE.pix.get(Math.floor(w.X - hx + HOUSE.ox), Math.floor(w.Y - hy + HOUSE.oy)); if (hp && iso(w.x, w.y)[1] < hy + (HOUSE.W + HOUSE.D) * 8) return push({ x: DOOR[0], y: DOOR[1], door: 1, go: 1 });
@@ -482,7 +483,7 @@ $('bRound').onclick = () => {                                              // �
   while (l.length) { l.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y)); const n = l.shift(); [x, y] = n; tasks.push({ x, y, b: n[2] }); }
 };
 $('bBuild').onclick = () => { acted = true; setBuild(!building); };
-$('bHelp').onclick = () => { undoBtn(); $('help').showModal(); }; $('bDress').onclick = openWardrobe; $('bFish').onclick = () => { acted = true; goFish(); }; $('bBook').onclick = () => { acted = true; openBook(); }; $('bHome').onclick = () => { acted = true; openHome(); };
+$('bHelp').onclick = () => { undoBtn(); $('help').showModal(); }; $('bFish').onclick = () => { acted = true; goFish(); }; $('bBook').onclick = () => { acted = true; openBook(); }; $('bHome').onclick = () => { acted = true; openHome(); };
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); });
 let sure = 0; const undoBtn = () => { let has = null; try { has = localStorage.getItem(LS + '-reset'); } catch {} $('bUndo').hidden = !has; };
 $('bUndo').onclick = () => { let d = null, cur = JSON.stringify(pack()); try { d = JSON.parse(localStorage.getItem(LS + '-reset')); } catch {} if (!mend(d)) return toast('備份讀不到'); try { localStorage.setItem(LS + '-reset', cur); } catch {} adopt(d); claim(); $('help').close(); save(true); toast('換回重新開始前的花園了'); };
@@ -490,7 +491,7 @@ $('bReset').onclick = () => { if (sure && now() - sure < 700) return; if (!sure)
 
 // 更衣室：每一列就是一張圖層
 let turn = 0, before = '';
-const ROWS = [['skin', '膚色', SKINS.length, i => i], ['eyes', '眼睛', EYES.length, i => i], ['clothes', '衣服', CLOTHES.length, i => CLOTHES[i]], ['color', '衣服顏色', CLOTHC.length, i => i], ['hair', '頭髮', HAIRS.length, i => HAIRS[i]], ['hairColor', '髮色', HAIRC.length, i => i], ['hat', '配件', HATS.length, i => HATS[i]]];
+const ROWS = [['sex', '主角', SEX.length], ['skin', '膚色', SKINS.length, i => i], ['eyes', '眼睛', EYES.length, i => i], ['clothes', '衣服', CLOTHES.length, i => CLOTHES[i]], ['color', '衣服顏色', CLOTHC.length, i => i], ['hair', '頭髮', HAIRS.length, i => HAIRS[i]], ['hairColor', '髮色', HAIRC.length, i => i], ['hat', '配件', HATS.length, i => HATS[i]]];
 const SW = { skin: SKINS.map(a => a[0]), eyes: EYES, color: CLOTHC.map(a => a[0]), hairColor: HAIRC.map(a => a[0]) };
 const owned = (k, i) => !PRICE[k] || !PRICE[k][i] || (S.own[k] || []).includes(i);
 let trial = {};                                                            // 試穿中的樣子，買下才會真的換上
@@ -501,13 +502,21 @@ $('bBuy').onclick = () => { const n = bill(); if (!n) return; if (S.coins < n) {
 function rows() {
   $('rows').replaceChildren(...ROWS.map(([k, name, n]) => {
     const r = document.createElement('fieldset'), l = document.createElement('legend'); l.textContent = name; r.append(l);
-    for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.type = 'button'; b.id = `w-${k}-${i}`; b.setAttribute('aria-pressed', trial[k] === i); if (SW[k]) { b.className = 'sw'; b.style.setProperty('--c', SW[k][i]); b.setAttribute('aria-label', `${name} ${i + 1}`); } else b.textContent = { clothes: CLOTHES, hair: HAIRS, hat: HATS }[k][i]; if (!owned(k, i)) { const c = document.createElement('small'); c.textContent = PRICE[k][i]; b.classList.add('sale'); b.append(c); if (SW[k]) b.setAttribute('aria-label', `${name} ${i + 1}，${PRICE[k][i]} 金幣`); } b.onclick = () => { trial[k] = i; wear(); for (const o of r.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); beep(520, .05); till(); }; r.append(b); }
+    for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.type = 'button'; b.id = `w-${k}-${i}`; b.setAttribute('aria-pressed', trial[k] === i); if (SW[k]) { b.className = 'sw'; b.style.setProperty('--c', SW[k][i]); b.setAttribute('aria-label', `${name} ${i + 1}`); } else b.textContent = k === 'clothes' ? clothName(i, trial.sex) : { sex: SEX, hair: HAIRS, hat: HATS }[k][i]; if (!owned(k, i)) { const c = document.createElement('small'); c.textContent = PRICE[k][i]; b.classList.add('sale'); b.append(c); if (SW[k]) b.setAttribute('aria-label', `${name} ${i + 1}，${PRICE[k][i]} 金幣`); } b.onclick = () => { trial[k] = i; wear(); for (const o of r.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); beep(520, .05); if (k === 'sex') { rows(); $(`w-sex-${i}`).focus(); } else till(); }; r.append(b); }
     return r;
   })); till();
 }
 function openWardrobe() { if ($('wardrobe').open) return; before = JSON.stringify(S.look); trial = { ...S.look }; rows(); turn = 0; $('wardrobe').showModal(); }
 $('wardrobe').addEventListener('close', () => { if (JSON.stringify(S.look) !== before) hit('dress'); keys.clear(); });
-$('bTurn').onclick = () => { turn++; }; $('bLuck').onclick = () => { for (const [k, , n] of ROWS) trial[k] = pick([...Array(n).keys()].filter(i => owned(k, i))); wear(); rows(); beep(700, .08); };
+$('bTurn').onclick = () => { turn++; }; $('bLuck').onclick = () => { for (const [k, , n] of ROWS) if (k !== 'sex') trial[k] = pick([...Array(n).keys()].filter(i => owned(k, i))); wear(); rows(); beep(700, .08); };
+// 第一次玩，先選主角。舊的存檔也問一次，衣服和配件都不動
+const whoLook = i => ({ ...S.look, sex: i, hair: S.look.hair || (i ? 6 : 0) });
+function askWho() {
+  if (S.seen.who || $('who').open) return;
+  $('whoPick').replaceChildren(...SEX.map((name, i) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 22; c.height = 30; b.id = 'who-' + i; b.append(c, name); b.onclick = () => { S.look = whoLook(i); look = person(S.look); S.seen.who = 1; $('who').close(); beep(660, .1); toast('想換造型，隨時回小屋按「換造型」'); save(true); }; return b; }));
+  $('who').showModal();
+}
+function drawWho() { if ($('who').open) document.querySelectorAll('#whoPick canvas').forEach((c, i) => { const g = c.getContext('2d'); g.clearRect(0, 0, 22, 30); g.drawImage(person(whoLook(i))[0][1 + (T * 7 | 0) % 6], 0, 0); }); }
 const mg = $('mirror').getContext('2d');
 function mirror() { if (!$('wardrobe').open) return; mg.clearRect(0, 0, 22, 30); mg.drawImage(person(trial)[(turn % 8)][1 + (T * 8 | 0) % 6], 0, 0); }
 
@@ -551,7 +560,7 @@ function drawRoom(dt) {
   const at = (x, y) => [O[0] + (x - y) * 16, O[1] + (x + y) * 8], pt = (s, x, y) => g.drawImage(s.c, Math.round(x) - s.ax, Math.round(y) - s.ay), list = [];
   for (const f of S.room) { const F = FURN[f.k], [X, Y] = at(f.x, f.y); if (F.flat) pt(F.s, X, Y); else { shadow(g, ...at(f.x + F.w / 2 + .06, f.y + F.d / 2 + .1), (F.w + F.d) * 6.5, .14); list.push({ d: f.x + f.y + (F.w + F.d) / 2, f: () => { pt(F.s, X, Y); if (f.k === 'tank') swim(g, at, f); } }); } }
   { const [X, Y] = at(rm.x, rm.y); shadow(g, X, Y, 7, .22); list.push({ d: rm.x + rm.y, f: () => g.drawImage(look[rm.dir][rm.moving ? 1 + (rm.walk * 11 | 0) % 6 : 0], Math.round(X) - 11, Math.round(Y) - 28) }); }
-  if (Math.hypot(rm.bun[0] - rm.x, rm.bun[1] - rm.y) > .5) { const [X, Y] = at(...rm.bun), s = (pals[0]?.a || ANIMALS.rabbit).s; shadow(g, X, Y, 6, .2); list.push({ d: rm.bun[0] + rm.bun[1], f: () => pt(s, X, Y + 1 - (rm.moving ? Math.abs(Math.sin(T * 9)) * 4 : 0)) }); }
+  if (Math.hypot(rm.bun[0] - rm.x, rm.bun[1] - rm.y) > .5) { const [X, Y] = at(...rm.bun), A = pals[0]?.a || ANIMALS.rabbit, s = A.dirs ? A.dirs[rm.moving ? rm.dir : 0] : A.s; shadow(g, X, Y, 6, .2); list.push({ d: rm.bun[0] + rm.bun[1], f: () => pt(s, X, Y + 1 - (rm.moving ? Math.abs(Math.sin(T * 9)) * 4 : 0)) }); }
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
   if (dark) { g.globalCompositeOperation = 'source-atop'; const lit = S.room.filter(f => FURN[f.k].glow); g.fillStyle = lit.length ? 'rgba(40,50,110,.24)' : 'rgba(40,50,110,.42)'; g.fillRect(0, 0, c.width, c.height); for (const f of lit) { const [X, Y] = at(f.x + .5, f.y + .5); g.drawImage(GLOW_LAMP, X - 46, Y - 76); g.drawImage(GLOW_LAMP, X - 46, Y - 48); } g.globalCompositeOperation = 'source-over'; }
 }
@@ -727,7 +736,7 @@ const BOOKS = {
   fish: { name: '釣魚', prize: [300, 800, 1500, 3000], list: () => Object.entries(FISH).map(([k, f]) => ({ s: f.s, cat: f.cat || '魚', zh: f.name, en: f.en, n: S.fish[k]?.n, sub: S.fish[k] ? f.cat === JUNK ? `撈到 ${S.fish[k].n} 次` : `${S.fish[k].n} 次，最大 ${S.fish[k].max} 公分` : f.cat === JUNK ? '釣魚時會勾到' : `用${BAIT[f.tier].name}釣` })) },
   build: { name: '建築', prize: [300, 800, 1500, 3000], list: () => [...HOUSES.map((h, i) => ({ s: { c: h.c, w: h.pix.w, h: h.pix.h }, zh: h.name, en: EN['h' + i], n: S.home >= i, cat: '房子', sub: h.cost ? `${h.cost.toLocaleString()} 金幣` : '一開始的家' })), ...Object.entries(ITEMS).map(([k, i]) => ({ s: i.s, cat: i.cat, zh: i.name, en: i.en || EN[k === 'lamp' ? 'lampI' : k], n: S.built[k], sub: S.goods[k] ? `收過 ${S.goods[k]} 次${i.make.name}` : lock('b', k) ? `學滿 ${hrs(lock('b', k))}` : `${i.cost.toLocaleString()} 金幣`, sub2: i.make ? `${i.make.name} ${i.make.en}` : '' })), ...Object.entries(FURN).map(([k, f]) => ({ s: f.s, cat: '家具', zh: f.name, en: EN['f_' + k], n: S.built['f_' + k], sub: `${f.cost} 金幣` }))] },
   pet: { name: '寵物', prize: [200, 500, 900, 1500], list: () => Object.entries(ANIMALS).map(([k, a]) => { const o = S.pets[k]; return { s: a.s, cat: a.cat, zh: a.name, en: a.en, n: !!o, show: 1, id: 'pet-' + k, sub: o ? `親密度 ${bond(k)}／5` : lock('p', k) ? `學滿 ${hrs(lock('p', k))}` : `領養 ${a.cost.toLocaleString()} 金幣`, sub2: ask1 === k ? '再點一次領養' : o ? S.pals.includes(k) ? '在外面玩' : '在家休息' : '', act: () => adoptPet(k) }; }) },
-  wear: { name: '衣飾', prize: [100, 200, 400, 800], list: () => [['clothes', CLOTHES, '衣服'], ['hat', HATS, '配件'], ['color', COLOR_ZH, '顏色']].flatMap(([k, l, sub]) => l.map((zh, i) => ({ s: { c: person({ ...S.look, hat: k === 'hat' ? i : 0, [k]: i })[0][0], w: 22, h: 30 }, zh, en: EN[k][i], cat: sub, n: owned(k, i), sub: PRICE[k][i] ? `${PRICE[k][i]} 金幣` : '一開始就有' })).filter(o => o.en)) },
+  wear: { name: '衣飾', prize: [100, 200, 400, 800], list: () => [['clothes', CLOTHES, '衣服'], ['hat', HATS, '配件'], ['color', COLOR_ZH, '顏色']].flatMap(([k, l, sub]) => l.map((zh, i) => ({ s: { c: person({ ...S.look, hat: k === 'hat' ? i : 0, [k]: i })[0][0], w: 22, h: 30 }, zh: k === 'clothes' ? clothName(i, S.look.sex) : zh, en: k === 'clothes' && S.look.sex && ['pinafore dress', 'T-shirt and skirt'][i] || EN[k][i], cat: sub, n: owned(k, i), sub: PRICE[k][i] ? `${PRICE[k][i]} 金幣` : '一開始就有' })).filter(o => o.en)) },
 };
 let book = 'crop', acat = '全部', ask1 = null, askT = 0;
 function adoptPet(k) {                                                     // 沒養過：點兩下領養。養了：切換出來玩／在家休息
@@ -782,7 +791,7 @@ function mend(d) {                                                         // �
   const only = (o, ok) => { for (const k in o) if (!ok(o[k], k)) { delete o[k]; bad(); } }, list = (k, ok) => { if (d[k]) { const n = d[k].length; d[k] = d[k].filter(ok); if (d[k].length < n) bad(); } };
   if (d.crops) { only(d.crops, obj); for (const c of Object.values(d.crops)) { c.g = num(c.g); c.w = num(c.w); } } list('room', o => obj(o) && num(o.x, -1) >= 0 && num(o.y, -1) >= 0); list('tank', o => obj(o) && num(o.s, -1) >= 0); list('pals', k => typeof k === 'string'); list('recent', k => typeof k === 'string'); list('crate', v => typeof v === 'number' && isFinite(v) && v >= 0);
   if (d.pets) only(d.pets, obj); if (d.fish) only(d.fish, obj); if (d.own) only(d.own, Array.isArray); for (const k of ['work', 'bank', 'goods', 'got', 'steps', 'store']) if (d[k]) only(d[k], v => typeof v === 'number' && isFinite(v)); if (d.sold && (!obj(d.sold.n) || typeof d.sold.d !== 'number')) { d.sold = f.sold; bad(); } if (d.bait) d.bait = f.bait.map((v, i) => num(d.bait[i])); if (d.open) only(d.open, (v, k) => v && /^-?\d+,-?\d+$/.test(k)); if (d.pave) only(d.pave, (v, k) => v && !!cidOf(...k.split(',').map(Number))); if (d.idle) only(d.idle, v => typeof v === 'number' && isFinite(v)); if (d.isle) only(d.isle, (v, k) => v && !!ISLE[k]); if ('trip' in d && !(obj(d.trip) && ISLE[d.trip.id] && num(d.trip.n, -1) >= 0)) d.trip = null; if ('stall' in d && typeof d.stall !== 'string') d.stall = ''; if (d.deal) d.deal = { d: num(d.deal.d), m: clamp(num(d.deal.m, 1), .7, 1.15), n: num(d.deal.n), b: num(d.deal.b) }; if (d.bag) for (const k in d.bag) d.bag[k] = num(d.bag[k]);
-  if (d.look) { const top = { skin: SKINS.length, eyes: EYES.length, clothes: CLOTHES.length, color: CLOTHC.length, hair: HAIRS.length, hairColor: HAIRC.length, hat: HATS.length }; for (const k in top) if (!(Number.isInteger(d.look[k]) && d.look[k] >= 0 && d.look[k] < top[k])) { d.look[k] = f.look[k]; bad(); } }
+  if (d.look) { if (!('sex' in d.look)) d.look.sex = 0; const top = { sex: SEX.length, skin: SKINS.length, eyes: EYES.length, clothes: CLOTHES.length, color: CLOTHC.length, hair: HAIRS.length, hairColor: HAIRC.length, hat: HATS.length }; for (const k in top) if (!(Number.isInteger(d.look[k]) && d.look[k] >= 0 && d.look[k] < top[k])) { d.look[k] = f.look[k]; bad(); } }
   for (const [k, n] of [['home', HOUSES.length], ['build', PARTS.length], ['rod', RODS.length], ['boat', BOATS.length], ['wall', PAPER.length], ['floor', FLOORS.length]]) if (k in d && d[k] !== clamp(d[k] | 0, 0, n - 1)) { d[k] = clamp(d[k] | 0, 0, n - 1); bad(); } if ('goal' in d) d.goal |= 0; return d;
 }
 function adopt(d) {                                                        // 載入時，把離線的時間補給作物
@@ -795,7 +804,7 @@ function adopt(d) {                                                        // �
   for (const [k, v] of Object.entries(S.items)) for (const [x, y] of spread(v, ...unkey(k))) { const c = cidOf(x, y); if (!c) continue; if (PLOTS[c].isl !== 'home') { S.open[c] = 1; S.isle[PLOTS[c].isl] = 1; continue; } let [a, b] = c.split(',').map(Number); while (!START.includes(a + ',' + b)) { if (PLOTS[a + ',' + b]) S.open[a + ',' + b] = 1; if (a < 1) a++; else if (a > 2) a--; else if (b < 1) b++; else b--; } }      // 有擺東西的地，連同走過去的路，一定是開墾好的
   for (const id in S.isle) S.open[ISLE[id].land] = 1; S.map = 2; S.lv = clamp(S.lv | 0, 1, 5); for (const k in S.pave) if (S.items[k] === 'bed') delete S.pave[k];
   S.sta = clamp(S.sta, 0, staMax()); setHouse(S.home); for (const k in S.work) if (!ITEMS[S.items[k]]?.make) delete S.work[k]; for (const k in S.crops) if (!CROPS[S.crops[k].k] || !isBed(S.items[k])) delete S.crops[k];
-  recalc(); plantWorld(); fresh1 = true; if (S.t) grow(clamp((now() - S.t) / 1000, 0, 60 * 86400)); look = person(S.look); pals = []; S.pals.forEach(k => addPal(k)); tasks = []; task = null; me.path = []; if (blocked(Math.floor(me.x), Math.floor(me.y))) [me.x, me.y] = freeSpot(6.5, 9.5); fallow();
+  recalc(); plantWorld(); fresh1 = true; if (S.t) grow(clamp((now() - S.t) / 1000, 0, 60 * 86400)); look = person(S.look); pals = []; S.pals.forEach(k => addPal(k)); tasks = []; task = null; me.path = []; if (blocked(Math.floor(me.x), Math.floor(me.y))) [me.x, me.y] = freeSpot(6.5, 9.5); fallow(); if (booted) askWho();
   shown = -1; staShown = ''; staBar(); sellBar(); $('bSound').setAttribute('aria-pressed', false); S.sound = false; tray(); hud();
 }
 // 開兩個分頁時，別的分頁存過就改用那一份，不要拿舊的蓋掉它
@@ -821,12 +830,12 @@ function boot(hot) {
   const start = o => { try { mended = 0; if (!mend(o)) return false; bootT = num(o.t); adopt(o); return true; } catch { return false; } };
   if (start(d)) { if (mended) { keepRaw(LS + '-broken', raw); note = '存檔有一小部分壞掉，已經修好，原本的也留了一份'; } else if (raw && num(d.t) - num(read(old)?.t) > 432e5) keepRaw(LS + '-prev', raw); }      // 每半天留一份備份
   else if (raw) { keepRaw(LS + '-broken', raw); if (start(read(old))) note = '存檔壞掉了，已經換回上一份備份'; else { adopt(fresh()); note = '存檔讀不到，先開新的花園，壞掉的那份有留著'; } } else adopt(fresh());
-  seenT = age; if (raw === null) seenT = undefined; booted = true; if (note) setTimeout(() => toast(note), 600); sellKeep(); claim(); resize(); [cam.x, cam.y] = iso(me.x + 1.6, me.y + .6); connect();
-  let last = performance.now(); const loop = t => { const dt = Math.min(.25, (t - last) / 1000); last = t; for (let r = dt; r > 0; r -= .05) step(Math.min(r, .05)); draw(); mirror(); drawRoom(dt); drawFish(dt); drawMap(dt); requestAnimationFrame(loop); };
+  seenT = age; if (raw === null) seenT = undefined; booted = true; if (note) setTimeout(() => toast(note), 600); sellKeep(); claim(); resize(); askWho(); [cam.x, cam.y] = iso(me.x + 1.6, me.y + .6); connect();
+  let last = performance.now(); const loop = t => { const dt = Math.min(.25, (t - last) / 1000); last = t; for (let r = dt; r > 0; r -= .05) step(Math.min(r, .05)); draw(); mirror(); drawWho(); drawRoom(dt); drawFish(dt); drawMap(dt); requestAnimationFrame(loop); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const gap = (performance.now() - last) / 1000; if (gap > 1) grow(gap); last = performance.now(); } });
   addEventListener('resize', resize); requestAnimationFrame(loop);
 }
-window.garden = { wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return trader; }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
+window.garden = { askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return trader; }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
 window.claude?.hot?.snapshot(() => ({ save: pack() }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 }

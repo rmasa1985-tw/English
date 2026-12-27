@@ -98,17 +98,19 @@ function installTip() {
   return `<div class="tip"><span>📲 在 Safari（或 Chrome）點 <b>分享</b> → <b>加入主畫面</b>，就能像 App 一樣全螢幕、離線使用。之後都從主畫面圖示打開，進度才會在同一個地方。</span><button class="x" data-act="hide-tip" aria-label="關閉">✕</button></div>`;
 }
 
-/** 一百小時目標：時數、長期記住的字、測驗分數放在一起看，時數高不等於實力。 */
-const GOAL_H = 100;
+/** 學習里程：時數、長期記住的字、測驗分數放在一起看，時數高不等於實力。
+    725 小時：Saegusa（1985）估計從 550 分到 850 分要的時數，研究對象是日本大學生，只當參考。 */
+const MILES = [100, 300, 500, 725], GOLD = 860;
 function hoursCard() {
   const sec = srs.totals().sec, h = sec / 3600, mem = srs.memoryStats(), tests = state.tests.filter((x) => x.kind === 'placement' && x.score);
   const first = tests[0]?.score, last = tests[tests.length - 1]?.score;
   const time = h >= 1 ? `${h.toFixed(1)} 小時` : `${Math.floor(sec / 60)} 分鐘`;
+  const GOAL_H = MILES.find((m) => h < m) || Math.ceil((h + 1) / 250) * 250, step = MILES.filter((m) => h >= m).length;
   return `<section class="card">
-    <div class="card-h"><h3>⏱️ 一百小時旅程</h3><span class="muted small">${time} / ${GOAL_H} 小時</span></div>
+    <div class="card-h"><h3>⏱️ 往金色證書的路</h3><span class="muted small">${time} / ${GOAL_H} 小時</span></div>
     <div class="bar"><i style="width:${Math.min(100, h / GOAL_H * 100).toFixed(1)}%"></i></div>
     <div class="legend"><span>今天 ${Math.round((state.log[today()]?.sec || 0) / 60)} 分鐘</span><span>長期記住 ${mem.long} 個</span>${last ? `<span>測驗 ${tests.length > 1 && first !== last ? `${first} → ${last}` : last} 分</span>` : ''}</div>
-    <p class="muted small">只算真正在作答的時間，從 2026 年底這一版開始記錄。</p>
+    <p class="muted small">${step ? `已經走過 ${MILES[step - 1]} 小時的里程碑。` : ''}目標是多益 ${GOLD} 分。一份較早的研究估計，從 550 分到 850 分大約要 725 小時，每個人不同。這裡只算真正在作答的時間。</p>
   </section>`;
 }
 
@@ -221,6 +223,8 @@ function vPractice() {
         <span class="ic">${c.icon}</span><b>${c.name}</b><small>${c.desc}</small>
         <small class="meta">學過 ${m.seen}/${m.total}${d ? ` · <em>${d} 待複習</em>` : ''}</small></button>`;
     }).join('')}
+    ${[['p6', '🧷', '段落填空', 'Part 6 題型'], ['multi', '🗂️', '多篇閱讀', 'Part 7 對照題']].map(([k, ic, name, desc]) => `<button class="tcard" data-act="practice-kind" data-k="${k}"><span class="ic">${ic}</span><b>${name}</b><small>${desc}</small>
+      <small class="meta">${READING.filter((p) => p.kind === k && state.reading[p.id]).length}/${READING.filter((p) => p.kind === k).length} 組做過</small></button>`).join('')}
     <button class="tcard" data-act="practice-read"><span class="ic">📰</span><b>短文閱讀</b><small>Part 7 題型</small>
       <small class="meta">${READING.filter((p) => !p.lines && state.reading[p.id]).length}/${READING.filter((p) => !p.lines).length} 篇讀過</small></button>
     <button class="tcard" data-act="practice-talk"><span class="ic">🎙️</span><b>短對話聽力</b><small>Part 3、4 題型</small>
@@ -560,7 +564,7 @@ function vMe() {
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <button class="btn danger wide" data-act="reset">清除所有紀錄</button>
   </section>
-  <p class="muted small center">英文再出發 · 內容 ${ITEMS.length} 項 · 閱讀 ${READING.filter((p) => !p.lines).length} 篇 · 短對話 ${READING.filter((p) => p.lines).length} 段<br>部分短文與單字取材自 VOA Learning English（learningenglish.voanews.com）</p>`;
+  <p class="muted small center">英文再出發 · 內容 ${ITEMS.length} 項 · 閱讀 ${READING.filter((p) => !p.lines).length} 篇 · 短對話 ${READING.filter((p) => p.lines).length} 段<br>部分短文與單字取材自 VOA Learning English（learningenglish.voanews.com）<br>選字參考 NGSL 1.2 與 TOEIC Service List 1.2（Browne, C. &amp; Culligan, B.，CC BY-SA 4.0，newgeneralservicelist.com），例句和題目為自編<br>TOEIC 是 ETS 的註冊商標，本站與 ETS 無關，也未經其審核</p>`;
 }
 
 // ───────── session ─────────
@@ -689,9 +693,9 @@ function sentHTML(s) {
 
 function qHTML(q) {
   let h = `<div class="qlabel">${esc(q.label)}</div>`;
-  if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage)}</div>${credit(q.src)}</details>`;
+  if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage).replace(/___\((\d)\)___/g, (m, n) => `<b class="bk${+n === q.blank ? ' now' : ''}">(${n})＿＿＿</b>`)}</div>${credit(q.src)}</details>`;
   if (q.lines) {
-    h += `<button class="listen" data-act="play">🔊<span>再聽一次</span></button><button class="btn ghost wide" data-act="play" data-slow="1">🐢 慢慢唸一次</button><div class="qmain en qread">${esc(q.main)}</div>`;
+    h += `<button class="listen" data-act="play">🔊<span>再聽一次</span></button><button class="btn ghost wide" data-act="play" data-slow="1">🐢 慢慢唸一次</button>${graphicHTML(q.graphic)}<div class="qmain en qread">${esc(q.main)}</div>`;
   } else if (q.seq) {
     h += `<button class="listen" data-act="say-seq">🔊<span>全部再聽一次</span></button>`;
     h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
@@ -725,6 +729,7 @@ function qHTML(q) {
   return `<div class="qcard">${h}</div>`;
 }
 
+const graphicHTML = (g) => (g ? `<table class="graphic en"><caption>${esc(g.title)}</caption>${g.rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table>` : '');
 const credit = (src) => (src ? `<p class="muted small credit">改寫自 VOA Learning English：<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>（${esc(src.by)}，${esc(src.date)}）</p>` : '');
 
 function explainHTML(task) {
@@ -1039,6 +1044,11 @@ const actions = {
     const p = srs.pickReading(true, 'read');
     startSession({ title: '短文閱讀', tasks: p ? p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })) : [] });
   },
+  'practice-kind'(el) {
+    const p = srs.pickReading(true, el.dataset.k);
+    if (!p) { toast('等級再高一點就會出現'); return; }
+    startSession({ title: p.title, tasks: p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })) });
+  },
   'practice-talk'() {
     if (!state.settings.sound || !canSpeak()) { toast('聽力題目前是關閉的，可以到「我的 → 設定」打開'); return; }
     const p = srs.pickReading(true, 'talk');
@@ -1172,6 +1182,8 @@ document.addEventListener('change', async (e) => {
   if (el.id === 'importFile' && el.files[0]) {
     try {
       const got = importJSON(await el.files[0].text());
+      el.value = '';
+      if (got.pet) { toast(`${got.pet}裝好了，到花園的圖鑑找牠`); return; }
       coins.study(srs.totals().sec);
       levelPay();
       toast(got.garden ? '匯入完成，花園也搬過來了' : '匯入完成');

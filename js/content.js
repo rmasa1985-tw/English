@@ -5,12 +5,15 @@ import { PART2 } from './data-listening.js';
 import { READING2 } from './data-read2.js';
 import { GRAMMAR2, LISTEN2 } from './data-gram2.js';
 import { TALKS } from './data-talks.js';
+import { READING3 } from './data-read3.js';
+import { TALKS2 } from './data-talks2.js';
+import { GRAMMAR3, LISTEN3, PHRASES3 } from './data-gram3.js';
 import { VOA_WORDS, VOA_READING } from './data-voa.js';
 import { CITIES as RAW_CITIES, HOME, LAND } from './data-world.js';
 
 const VOCAB = [...V1, ...VOCAB_MORE, ...WORDS, ...VOA_WORDS];
-const GRAMMAR = [...G1, ...GRAMMAR_MORE, ...GRAMMAR2];
-const RAW_READING = [...R1, ...READING_MORE, ...READING2, ...VOA_READING, ...TALKS.map((t) => ({ ...t, text: t.lines.map(([who, s]) => (t.kind === 'talk' ? s : `${who}: ${s}`)).join('\n') }))];
+const GRAMMAR = [...G1, ...GRAMMAR_MORE, ...GRAMMAR2, ...GRAMMAR3];
+const RAW_READING = [...R1, ...READING_MORE, ...READING2, ...READING3, ...VOA_READING, ...[...TALKS, ...TALKS2].map((t) => ({ ...t, text: t.lines.map(([who, s]) => (t.kind === 'talk' ? s : `${who}: ${s}`)).join('\n') }))];
 
 // 多益沒有 L1–L5 這種官方分級，官方證書是依分數分成 5 種顏色（橘 10–215、棕 220–465、綠 470–725、藍 730–855、金 860–990）。
 // App 的等級邊界對齊證書顏色，綠色證書範圍很寬，所以拆成兩級。
@@ -67,11 +70,12 @@ for (const [w, pos, zh, ex, exZh, lv, tag, topic, from] of VOCAB) {
 for (const [en, zh, scene, lv, topic] of PHRASES) {
   add({ id: 'p:' + hash(en), kind: 'phrase', en, zh, scene, lv, tag: SCENE_TAG[scene] || 'v', topic });
 }
+for (const [en, zh, topic, lv] of PHRASES3) add({ id: 'p:' + hash(en), kind: 'phrase', en, zh, scene: 'travel', lv, tag: 'v', topic });
 for (const [q, o, a, zh, lv] of GRAMMAR) {
   add({ id: 'g:' + hash(q), kind: 'grammar', q, o, a, zh, lv, tag: 'g' });
 }
 // 多益 Part 2：聽問句，選回應（三選一）
-for (const [q, o, a, zh, lv] of [...PART2, ...LISTEN2]) {
+for (const [q, o, a, zh, lv] of [...PART2, ...LISTEN2, ...LISTEN3]) {
   add({ id: 'l:' + hash(q), kind: 'listening', q, o, a, zh, lv, tag: 'l' });
 }
 // 世界旅程：每個城市一關

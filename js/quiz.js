@@ -215,17 +215,20 @@ export function grammarQ(it) {
   };
 }
 
+/** 每一句是第幾個說話的人：0、1、2 */
+const whoSpeaks = (lines) => { const who = [...new Set(lines.map((l) => l[0]))]; return lines.map((l) => who.indexOf(l[0])); };
+
 export function readingQ(p, qi) {
   const [q, o, a, zh] = p.qs[qi];
   const choices = shuffle(o);
   if (p.lines) { // 短對話、短獨白：先只用聽的，作答後才看得到文字
     return {
       kind: 'reading', type: 'mc', label: `${p.kind === 'talk' ? '聽一段話' : '聽對話'} ${qi + 1}/${p.qs.length}`, title: p.title, script: p.text, listen: true, autoSpeak: qi === 0,
-      lines: p.lines.map((l) => l[1]), second: p.lines.map((l) => l[0] !== p.lines[0][0]), main: q, mainEn: true, choicesEn: true, choices, answer: choices.indexOf(o[a]), explain: zh,
+      lines: p.lines.map((l) => l[1]), second: whoSpeaks(p.lines), graphic: p.graphic, main: q, mainEn: true, choicesEn: true, choices, answer: choices.indexOf(o[a]), explain: zh,
     };
   }
   return {
-    kind: 'reading', type: 'mc', label: `閱讀 ${qi + 1}/${p.qs.length}`, title: p.title, passage: p.text, src: p.src,
+    kind: 'reading', type: 'mc', label: `${{ p6: '段落填空', multi: '多篇閱讀' }[p.kind] || '閱讀'} ${qi + 1}/${p.qs.length}`, title: p.title, passage: p.text, src: p.src, blank: p.kind === 'p6' ? qi + 1 : 0,
     main: q, mainEn: true, choicesEn: true, choices, answer: choices.indexOf(o[a]), explain: zh,
   };
 }

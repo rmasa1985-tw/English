@@ -42,15 +42,20 @@ function altVoice(main) {
   );
 }
 
+/** 三人對話的第三個聲音。手機上找不到第三種時，用第二個聲音調低音調。 */
+function thirdVoice(a, b) { return voices.find((v) => v !== a && v !== b && /en[-_](AU|CA|IE|IN|ZA|US|GB)/i.test(v.lang)); }
+
 /** 依序唸好幾段：第一段用主要聲音，其餘用第二個聲音（像 Part 2 的問句和回應由不同人說）。 */
 export function speakSeq(texts, rate, second) {
   if (!canSpeak() || !texts.length) return;
   speechSynthesis.cancel();
   const v1 = chooseVoice();
-  const v2 = altVoice(v1);
+  const v2 = altVoice(v1), v3 = thirdVoice(v1, v2);
   texts.forEach((t, i) => {
     const u = new SpeechSynthesisUtterance(t);
-    const v = (second ? !second[i] : i === 0) ? v1 : v2; // second：哪幾句換第二個聲音（對話用）
+    const n = second ? Number(second[i]) : i ? 1 : 0; // second：每一句是第幾個人說的（對話用）
+    const v = [v1, v2, v3 || v2][n] || v2;
+    if (n === 2 && !v3) u.pitch = 0.7;
     if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
     u.rate = rate ?? pref.rate;
     speechSynthesis.speak(u);

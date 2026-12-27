@@ -289,7 +289,7 @@ export function pickReading(force = false, kind = '') {
   if (!force && lastAny && t - lastAny < 1) return null;
   const L = state.level;
   const { sound } = state.settings;
-  const pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines : sound || !p.lines));
+  const pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines : kind ? p.kind === kind : sound || !p.lines));
   if (!pool.length) return null;
   const score = (p) => {
     const r = state.reading[p.id];

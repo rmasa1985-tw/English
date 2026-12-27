@@ -65,7 +65,8 @@ const EYES = ['#2b2f55', '#2f6fae', '#3d8a63', '#8a5a34'];
 const HAIRC = [['#3a3550', '#575174', '#282440'], ['#7a4a33', '#a06a48', '#5b3426'], ['#d9803f', '#f0a65f', '#b0602c'], ['#f0cf72', '#fbe7a4', '#cfa648'], ['#6fa9dc', '#a3d0f2', '#4a80b8'], ['#e6ecf6', '#ffffff', '#bcc7de'], ['#e79ab8', '#f8c4d6', '#c4708f'], ['#37302d', '#645349', '#241d1b']];
 const CLOTHC = [['#3f74c4', '#2c5599'], ['#4fb0c9', '#35879f'], ['#e4674f', '#b8483a'], ['#f2c14a', '#cb962b'], ['#7bab54', '#577f3b'], ['#8f79c9', '#6a58a0'], ['#f4f6fb', '#c5cfe3']];
 const CLOTHES = ['吊帶褲', 'T 恤短褲', '洋裝', '雨衣', '水手衫'];
-const HAIRS = ['短髮', '鮑伯頭', '長髮', '丸子頭', '刺蝟頭'];
+const SEX = ['男生', '女生'], GIRL = ['吊帶裙', 'T 恤短裙'], clothName = (i, sex) => sex && GIRL[i] || CLOTHES[i];        // look.sex：女生有睫毛，褲裝改成裙裝
+const HAIRS = ['短髮', '鮑伯頭', '長髮', '丸子頭', '刺蝟頭', '旁分', '雙馬尾', '馬尾'];
 // 衣服、顏色、配件的價格，順序和上面的名稱一樣。0 是一開始就有的。膚色、眼睛、頭髮不用錢
 const PRICE = { clothes: [0, 60, 150, 200, 260], color: [0, 40, 40, 40, 40, 80, 80], hat: [0, 0, 80, 120, 320, 220, 160] };
 const HATS = ['不戴', '草帽', '鴨舌帽', '毛帽', '兔耳朵', '花圈', '漁夫帽'];
@@ -76,11 +77,11 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   const set = (x, y, c) => p.set(x + O, y + Q, c), row = (y, a, b, c) => p.row(y + Q, a + O, b + O, c);
   const up = (y, a, b, c) => row(y + bob, a, b, c), dot = (x, y, c) => set(x, y + bob, c);
   const [sk, sk2] = SKINS[look.skin], [c1, c2] = CLOTHC[look.color], [h1, h2, h3] = HAIRC[look.hairColor];
-  const side = dir === 2, back = dir > 2, style = look.clothes, white = '#fbfcff', navy = '#33406f';
+  const side = dir === 2, back = dir > 2, girl = look.sex === 1, style = look.clothes, skirt = girl && (style < 2 || style === 4), white = '#fbfcff', navy = '#33406f';
 
   // 第 1 層 膚色：腿、手、頭
-  const pants = style === 0 ? c1 : style === 1 ? navy : style === 4 ? navy : style === 5 ? '#33406a' : sk, shoe = style === 3 ? '#e4674f' : style === 5 ? '#6f97d0' : '#4a3b52';
-  const leg = (x, lift, dark) => { for (let y = 17; y <= 21 - lift; y++) row(y, x, x + 1, style === 0 ? (dark ? c2 : c1) : style === 1 && y < 20 || style === 4 && y < 21 || style === 5 ? pants : dark ? sk2 : sk); row(22 - lift, x, x + 1 + (side ? 1 : 0), shoe); };
+  const pants = skirt ? sk : style === 0 ? c1 : style === 1 ? navy : style === 4 ? navy : style === 5 ? '#33406a' : sk, shoe = style === 3 ? '#e4674f' : style === 5 ? '#6f97d0' : '#4a3b52';
+  const leg = (x, lift, dark) => { for (let y = 17; y <= 21 - lift; y++) row(y, x, x + 1, skirt ? dark ? sk2 : sk : style === 0 ? (dark ? c2 : c1) : style === 1 && y < 20 || style === 4 && y < 21 || style === 5 ? pants : dark ? sk2 : sk); row(22 - lift, x, x + 1 + (side ? 1 : 0), shoe); };
   if (side) { const s = step; leg(8 - s, s < 0 ? 0 : Math.abs(s) > 1 ? 1 : 0, 1); leg(8 + s, 0, 0); }
   else { leg(6, step > 0 ? step : 0, 0); leg(10, step < 0 ? -step : 0, 1); }
 
@@ -94,6 +95,7 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   if (style === 3) { for (let y = 17; y <= 19; y++) up(y, bx - 1, bw + 1, y === 19 ? c2 : c1); if (!back) for (let y = 15; y < 19; y += 2) dot(side ? 10 : 8, y, white); }
   if (style === 4) { for (let y = 14; y <= 17; y += 2) up(y, bx, bw, white); up(18, bx, bw, navy); if (!back) dot(8, 14, '#e4674f'); }
   if (style === 5) { if (!back) for (let y = 14; y <= 17; y++) up(y, side ? 9 : 8, side ? 10 : 9, '#a4d2f0'); else up(14, 6, 11, '#a4d2f0'); up(18, bx, bw, '#5677b2'); }      // 商人馬沙：藍外套、淺藍帽 T
+  if (skirt) { const a = style ? navy : c1, b = style ? '#26315a' : c2; up(18, bx - 1, bw + 1, a); row(19 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), a); row(20 + bob, bx - 1 - (side ? 0 : 1), bw + 1 + (side ? 0 : 1), b); }
   const arm = (x, s) => { for (let y = 14; y <= 17; y++) dot(x + (y > 15 ? s : 0), y, y === 17 ? sk : style === 0 ? white : y === 16 && style === 1 ? sk : style === 5 ? '#6484c0' : y > 14 ? c2 : c1); };
   if (side) arm(8, -Math.sign(step)); else { arm(5, 0); arm(12, 0); if (step) { dot(5, step > 0 ? 18 : 17, sk); dot(12, step < 0 ? 18 : 17, sk); } }
 
@@ -106,9 +108,10 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   if (dir === 0) { eye(6); eye(11); dot(5, 12, '#f3a08e'); dot(12, 12, '#f3a08e'); }
   if (dir === 1) { eye(8); eye(12); dot(7, 12, '#f3a08e'); dot(13, 12, '#f3a08e'); }
   if (dir === 2) { eye(12); dot(11, 12, '#f3a08e'); }
+  if (girl && !back) for (const x of [[5, 12], [7, 13], [13]][dir]) dot(x, 10, INK);
 
   // 第 4 層 頭髮：先填滿頭型，再挖出臉
-  const st = look.hair, bottom = [11, 13, 17, 11, 11, 11][st];
+  const st = look.hair, bottom = [11, 13, 17, 11, 11, 11, 11, 11][st];
   const win = [[5, 12], [7, 13], [10, 13], [13, 13], [99, 0]][dir];
   for (let y = 3; y <= bottom; y++) {
     const a = y === 3 ? 6 : y === 4 ? 4 : 3, b = y === 3 ? 11 : y === 4 ? 13 : 14;
@@ -125,6 +128,9 @@ function drawPerson(look, dir, f) {          // f：0 站立，1～6 走路
   if (st === 4) for (const [x, y] of [[4, 3], [6, 2], [7, 2], [9, 1], [9, 2], [11, 2], [13, 3], [2, 6], [15, 6], [2, 9], [15, 9]]) dot(x, y, h1);
 
   if (st === 5) { for (const [x, y] of [[6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [5, 2], [5, 1], [7, 1], [4, 2], [14, 4], [15, 5]]) dot(x, y, h1); if (dir === 0) { dot(3, 11, sk2); dot(14, 11, sk2); for (const [x, y] of [[8, 8], [9, 8], [10, 8], [9, 9], [10, 9], [11, 9]]) dot(x, y, h1); dot(5, 9, h3); } }      // 短髮旁分、頭頂翹一撮
+
+  if (st === 6) for (const x of [[1, 15], [1, 15], [4], [1, 15], [1, 15]][dir]) { for (let y = 8; y <= 15; y++) { const w = y > 13 ? 0 : 1; up(y, x, x + w, y > 12 ? h3 : y === 9 ? h2 : h1); } up(8, x, x + 1, '#f0607e'); }      // 雙馬尾
+  if (st === 7) { const [x, w] = [[15, 1], [1, 1], [0, 2], [4, 2], [7, 3]][dir]; for (let y = 6; y <= 15; y++) up(y, x, x + (y > 13 ? w - 1 : w), y > 13 ? h3 : y < 9 && y > 6 ? h2 : h1); up(6, x, x + w, '#f0607e'); }                                                                                    // 馬尾
 
   // 第 5 層 配件：想加新帽子，只要在這裡多畫一種
   const sh = dir === 0 || dir === 4 ? 0 : 1, hat = look.hat;

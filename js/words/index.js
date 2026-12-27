@@ -12,7 +12,11 @@ import l5b from './l5b.js';
 import v2a from './v2a.js';
 import w5a, { CLOZE as C5a } from './w5a.js';
 import w5b, { CLOZE as C5b } from './w5b.js';
+import w6a, { CLOZE as C6a } from './w6a.js';
+import w6b, { CLOZE as C6b } from './w6b.js';
+import w6c, { CLOZE as C6c } from './w6c.js';
+import w6d, { CLOZE as C6d } from './w6d.js';
 
-export const WORDS = [...l2a, ...l2b, ...l3a, ...l3b, ...l3c, ...l4a, ...l4b, ...l4c, ...l5a, ...l5b, ...v2a, ...w5a, ...w5b];
+export const WORDS = [...l2a, ...l2b, ...l3a, ...l3b, ...l3c, ...l4a, ...l4b, ...l4c, ...l5a, ...l5b, ...v2a, ...w5a, ...w5b, ...w6a, ...w6b, ...w6c, ...w6d];
 /** 這幾批的錯誤選項寫在單字檔裡，由 quiz.js 合併。 */
-export const WORD_CLOZE = { ...C5a, ...C5b };
+export const WORD_CLOZE = { ...C5a, ...C5b, ...C6a, ...C6b, ...C6c, ...C6d };

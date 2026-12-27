@@ -1,11 +1,12 @@
-// 離線快取：先用快取秒開（搭車沒訊號也能用），背景再抓新版，下次打開就是新的。
+// 離線快取：先用快取秒開（搭車沒訊號也能用）。新版整組重新下載好才換上去，下次打開就是新的，不會新舊檔案混在一起。
 // 修改任何檔案後，把 VERSION 加 1，手機才會確實換新。
-const VERSION = 'v12-224f8474';
+const VERSION = 'v13-0c8ca9df';
 const CACHE = 'eng-' + VERSION;
 const ASSETS = [
   './garden/art.js',
   './garden/data-buildings.js',
   './garden/data-crops.js',
+  './garden/data-dream.js',
   './garden/data-fish.js',
   './garden/data-pets.js',
   './garden/data-trader.js',
@@ -29,6 +30,13 @@ const ASSETS = [
   './js/data-gram2.js',
   './js/words/w5a.js',
   './js/words/w5b.js',
+  './js/words/w6a.js',
+  './js/words/w6b.js',
+  './js/words/w6c.js',
+  './js/words/w6d.js',
+  './js/data-gram3.js',
+  './js/data-read3.js',
+  './js/data-talks2.js',
   './js/cloze.js',
   './js/words/index.js',
   './js/words/l2a.js',
@@ -55,7 +63,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -73,13 +81,10 @@ self.addEventListener('fetch', (e) => {
     caches.open(CACHE).then(async (cache) => {
       const key = req.mode === 'navigate' ? (req.url.startsWith(self.registration.scope + 'garden') ? './garden/index.html' : './index.html') : req;
       const cached = await cache.match(key, { ignoreSearch: true });
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) cache.put(key, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
+      if (cached) return cached;
+      const res = await fetch(req);
+      if (res.ok) cache.put(key, res.clone());
+      return res;
     })
   );
 });
