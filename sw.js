@@ -1,13 +1,15 @@
 // 離線快取：先用快取秒開（搭車沒訊號也能用）。新版整組重新下載好才換上去，下次打開就是新的，不會新舊檔案混在一起。
 // 修改任何檔案後，把 VERSION 加 1，手機才會確實換新。
-const VERSION = 'v14-a11ce253';
+const VERSION = 'v14-dce5d4bd';
 const CACHE = 'eng-' + VERSION;
 const ASSETS = [
   './garden/art.js',
+  './garden/cross.js',
   './garden/data-buildings.js',
   './garden/data-crops.js',
   './garden/data-dream.js',
   './garden/data-fish.js',
+  './garden/data-gems.js',
   './garden/data-pets.js',
   './garden/data-trader.js',
   './garden/font.css',
