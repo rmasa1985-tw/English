@@ -763,7 +763,7 @@ function explainHTML(task) {
   return `<div class="mini"><div class="en">${esc(q.full)} ${spk(q.full, 'sm')}</div><div class="muted small">${esc(q.explain)}</div></div>`;
 }
 
-/** 這題答對可以拿多少（銀幣）。 */
+/** 這題答對可以拿多少（單位 0.1 金幣）。 */
 function coinFor(task) {
   if (S.gen) return coins.EXAM;
   if (task.t === 'read') return coins.reward(READING_BY_ID.get?.(task.pid)?.lv, state.reading[task.pid]?.c || 0, false, srs.ability());
@@ -775,7 +775,7 @@ function coinFor(task) {
   return coins.reward(BY_ID.get(task.id)?.lv, r?.c || 0, S.scan || !!r?.k, srs.fairLevel(r));
 }
 
-/** 告訴花園現在的程度；第一次到新的程度，給一次獎金。回傳這次給了多少銀幣。 */
+/** 告訴花園現在的程度；第一次到新的程度，給一次獎金。回傳這次給了多少（單位 0.1 金幣）。 */
 function levelPay() {
   const a = srs.ability();
   coins.level(a);

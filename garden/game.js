@@ -27,11 +27,13 @@ const fresh = () => {
 let S = fresh(), look = person(S.look);
 // ── 英文時數解鎖：學得越久，能買的越多，學滿 GOAL_H 小時全部解鎖。一開始就有的東西不鎖 ─────────
 // 沒有接上英文 App 的版本不鎖。越後面的建築和寵物也越貴，金幣才會一直有用。
-const GOAL_H = 100, NEED = {}, FREE = ['coop', 'chick', 'planter'], EARLY = { pshiba: .5, porangecat: 1, pcorgi: 2, ...DREAM };      // EARLY：特別提早開放的寵物，也不漲價
+const GOAL_H = 100, NEED = {}, FREE = ['coop', 'chick', 'planter'], EARLY = { pshiba: .5, porangecat: 1, pcorgi: 2, ...DREAM }, SOON = { cowshed: .5, sheepfold: .75, ranch: 1, silo: 1, stable: 2 };      // EARLY：特別提早開放的寵物，也不漲價
 for (const [t, all, n] of [['c', CROPS, 7], ['b', ITEMS, 12], ['p', ANIMALS, 5]]) {
   for (const k in EARLY) if (k[0] === t && all[k.slice(1)]) NEED[k] = EARLY[k];
-  const l = Object.keys(all).slice(n).filter(k => !FREE.includes(k) && !EARLY[t + k]).sort((a, b) => all[a].cost - all[b].cost);
+  const l = Object.keys(all).slice(n).filter(k => !FREE.includes(k) && !EARLY[t + k] && k !== 'ranch').sort((a, b) => all[a].cost - all[b].cost);
+  const base = t === 'b' ? Object.fromEntries(Object.keys(SOON).map(k => [k, all[k].cost])) : {};
   l.forEach((k, i) => { const r = (i + 1) / l.length, h = GOAL_H * r ** 1.4; NEED[t + k] = h < 1 ? Math.max(1, Math.round(h * 12)) / 12 : Math.round(h * 2) / 2; if (t !== 'c') all[k].cost = Math.round(all[k].cost * (1 + 1.6 * r) / 10) * 10; });
+  for (const k in base) { NEED['b' + k] = SOON[k]; all[k].cost = base[k]; }      // SOON：牛、羊、馬和飼料塔提早開放，照原價
 }
 const hrs = h => h < 1 ? `${Math.max(1, Math.ceil(h * 60 - 1e-6))} 分鐘` : `${Math.ceil(h * 10 - 1e-6) / 10} 小時`;
 const had = (t, k) => t === 'c' ? S.got[k] : t === 'b' ? S.built[k] : S.pets[k];
@@ -173,7 +175,7 @@ function useTile(x, y) {
   S.sta -= 1; staBar(); save();
 }
 // ── 養殖和工坊：養動物的吃飼料（要先買，或用飼料塔做），其他的直接付材料費。過一段時間來收，關掉遊戲也會繼續做 ─────────────
-const EATS = new Set(['coop', 'cowshed', 'sheepfold', 'pigsty', 'duckfarm', 'stable', 'hutch', 'goatpen', 'alpacafarm', 'turkeyfarm', 'ostrichfarm', 'fishpond']), hayOf = v => EATS.has(v) ? Math.max(1, Math.round(ITEMS[v].make.feed / 10)) : 0, SILO = 6;      // 一份飼料 10 金幣；飼料塔一次做 SILO 份
+const EATS = new Set(['coop', 'cowshed', 'sheepfold', 'pigsty', 'duckfarm', 'stable', 'ranch', 'hutch', 'goatpen', 'alpacafarm', 'turkeyfarm', 'ostrichfarm', 'fishpond']), hayOf = v => EATS.has(v) ? Math.max(1, Math.round(ITEMS[v].make.feed / 10)) : 0, SILO = 6;      // 一份飼料 10 金幣；飼料塔一次做 SILO 份
 const ready = k => { const m = ITEMS[S.items[k]]?.make; return m ? S.work[k] === undefined ? 'fill' : S.work[k] >= m.time ? 'take' : 'wait' : null; };
 function useBuild(k) {
   const v = S.items[k], it = ITEMS[v]; if (!it) return; const m = it.make, [x, y] = unkey(k), [X, Y] = iso(x + it.w / 2, y + it.d / 2), st = ready(k), eat = hayOf(v);
@@ -558,7 +560,7 @@ function openShop() {                                                      // �
 }
 for (const id of ['tray', 'cats', 'bookCats', 'shopCats']) $(id).addEventListener('wheel', e => { const t = $(id); if (t.scrollWidth > t.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });      // 電腦用滾輪也能左右捲
 let shown = -1;
-function hud() { $('silver').textContent = S.silver ? `銀 ${S.silver}` : ''; if (shown !== S.coins) { shown = S.coins; $('coins').textContent = S.coins.toLocaleString(); if ($('tray').childElementCount && (building || drawer !== 'pet')) for (const b of $('tray').children) { const k = b.id.slice(2), c = building ? (k === 'hoe' ? HOE_COST : k === 'cement' ? S.bag.cement ? 0 : CEMENT.cost : ITEMS[k]?.cost) : (CROPS[k] || SUPPLY[k])?.cost; b.classList.toggle('poor', !(building && S.store[k] > 0) && (S.coins < c || !!(building && ITEMS[k] && lock('b', k)))); } } const g = goal(); $('goalText').textContent = g.text; $('goalNum').textContent = `${S.prog}/${g.n}`; $('goalPay').textContent = giftName(g.r); $('goalBar').style.width = S.prog / g.n * 100 + '%'; }
+function hud() { if (shown !== S.coins) { shown = S.coins; $('coins').textContent = S.coins.toLocaleString(); if ($('tray').childElementCount && (building || drawer !== 'pet')) for (const b of $('tray').children) { const k = b.id.slice(2), c = building ? (k === 'hoe' ? HOE_COST : k === 'cement' ? S.bag.cement ? 0 : CEMENT.cost : ITEMS[k]?.cost) : (CROPS[k] || SUPPLY[k])?.cost; b.classList.toggle('poor', !(building && S.store[k] > 0) && (S.coins < c || !!(building && ITEMS[k] && lock('b', k)))); } } const g = goal(); $('goalText').textContent = g.text; $('goalNum').textContent = `${S.prog}/${g.n}`; $('goalPay').textContent = giftName(g.r); $('goalBar').style.width = S.prog / g.n * 100 + '%'; }
 // 視窗打開時會蓋住整個畫面，提示要搬進最上面那個視窗才看得到；關掉視窗再搬回來
 const topBox = () => document.activeElement?.closest?.('dialog[open]') || [...document.querySelectorAll('dialog[open]')].pop() || document.body;
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (d.contains($('toast'))) topBox().append($('toast')); });
@@ -962,13 +964,13 @@ function openBook(k = book) {
   if (!$('album').open) $('album').showModal();
 }
 
-// ── 英文 App 賺的金幣：兩邊放在同一個網站時，用同一個錢包（10 銀幣＝1 金幣） ─────────────
+// ── 英文 App 賺的金幣：兩邊放在同一個網站時，用同一個錢包。錢包以 0.1 金幣記帳，畫面上只有金幣，零頭留在 S.silver ─────────────
 const WALLET = 'seaside-wallet-v1', ENGLISH = /^http/.test(location.protocol) && /\/garden\//.test(location.pathname) ? '../' : null;
 let booted = false; const POOR = ENGLISH ? '按「練英文」去賺金幣' : '海邊的貝殼可以換金幣';
 function claim() {
   if (!ENGLISH) return; let w = null; try { w = JSON.parse(localStorage.getItem(WALLET)); } catch {} if (!w?.id) return; let extra = ''; if (w.lv >= 1 && w.lv <= 5 && w.lv !== S.lv) { S.lv = w.lv | 0; save(); } if (w.sec > S.study) { const n = opened(w.sec) - opened(S.study); S.study = w.sec; if (n) extra = `學滿 ${hrs(S.study / 3600)}，解鎖 ${n} 樣新東西`; tray(); save(true); } if (extra) setTimeout(() => toast(extra), w.in > (S.bank[w.id] || 0) ? 2600 : 0); if (!(w.in > 0)) return;
-  const got = w.in - (S.bank[w.id] || 0); if (got <= 0) return; S.bank[w.id] = w.in; const all = S.silver + got; S.silver = all % 10; S.coins += all / 10 | 0; hud(); save(true);
-  toast(`練英文賺到 ${got >= 10 ? (got / 10 | 0) + ' 金幣' : ''}${got >= 10 && got % 10 ? ' ' : ''}${got % 10 ? got % 10 + ' 銀幣' : ''}`); beep(880, .1); setTimeout(() => beep(1175, .14), 90);
+  const got = w.in - (S.bank[w.id] || 0); if (got <= 0) return; S.bank[w.id] = w.in; const all = S.silver + got; S.silver = all % 10; S.coins += all / 10 | 0; hud(); save(true); if (all < 10) return;
+  toast(`練英文賺到 ${(all / 10 | 0).toLocaleString()} 金幣`); beep(880, .1); setTimeout(() => beep(1175, .14), 90);
 }
 function study() { if (!ENGLISH) return say('這個版本還沒接上英文'); local(); location.href = ENGLISH; }
 $('bStudy').hidden = !ENGLISH; $('bStudy').onclick = study; addEventListener('storage', e => { if (e.key === WALLET) claim(); }); addEventListener('pageshow', () => { if (booted) claim(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) claim(); });

@@ -169,6 +169,14 @@ add('stable', '馬廄', 'stable', '農場', 900, 3, 2, 58, q => {
   q.disc(1, 2.82, .64, 37, 4.5, r => r > 3.2 ? '#f1dcb4' : '#4b3a4e'); q.win(1, 2.82, .4, .9, 10, 21); q.pen('#ffffff', 9); hay(q, .2, 1.5, 0, .5, .32, 7); q.stand(HORSE, 2.3, 1.72);
 }, mk('馬蹄鐵', 'horseshoe', 40, 72, 1800, ['.aa....aa.', 'aAa....aab', 'aAk....kab', 'aAa....aab', 'aAk....kab', 'aAa....aab', '.aAa..aab.', '.aaAaaaab.', '..akaakb..', '...aaaa...'], { a: '#9fb0c9', A: '#dde6f3', b: '#6f82a6', k: '#4b5c8f' }));
 
+// 馬場：白欄杆、一間小馬房、三匹馬、兩道跳欄
+add('ranch', '馬場', 'horse ranch', '農場', 620, 4, 3, 48, q => {
+  q.yard(lawn); q.top(.9, .95, 3.8, 2.8, 0, dirt('#dfbd8a')); q.box(.2, .15, 0, 1.7, .75, 20, board('#b9774c', 5)); q.gable('x', .2, .15, 1.9, .9, 20, 34, tiles('#5b86c4'), board('#b9774c', 5), { ov: .1, trim: '#f1dcb4' });
+  for (const a of [.35, 1.15]) { q.wall(0, .9, a, a + .5, 0, 14, '#4b3a4e', .8); q.wall(0, .92, a, a + .5, 0, 7, '#ffffff', .9); } hay(q, 2.2, .2, 0, .5, .4); hay(q, 2.8, .25, 0, .5, .4); q.stand(HORSE, 3.1, 1.15, 0, 1);
+  for (const [x, y, c] of [[1.8, 1.4, '#e4574a'], [2.65, 1.5, '#5b8fce']]) q.rail(x, y, x, y + .5, c, 8, 2);
+  q.stand(HORSE, 1.2, 2.4); q.stand(HORSE, 3.2, 2.5, 0, 1); q.pen('#ffffff', 10); q.box(.25, 2.35, 0, .55, .22, 4, '#a9794f', '#8cc8f5');
+}, mk('獎章緞帶', 'ribbon', 32, 60, 1300, ['..bbbb..', '.bBBBBb.', 'bBwwwwBb', 'bBwyywBb', 'bBwyywBb', 'bBwwwwBb', '.bBBBBb.', '..bbbb..', '..b..b..', '.bb..bb.', '.b....b.'], { b: '#3f6fc0', B: '#7fb0ee', w: '#ffffff', y: '#f5c03f' }));
+
 add('hutch', '兔舍', 'rabbit hutch', '農場', 240, 2, 2, 42, q => {
   q.yard(lawn); for (const [a, b] of [[.2, .95], [1.6, .95], [1.6, .25]]) q.post(a, b, 0, 9, '#a9794f', 3);
   q.box(.15, .15, 8, 1.5, .85, 17, plank('#d9a873')); q.wall(0, 1, .22, 1.1, 10, 24, (u, v) => u % 3 < 1 || v % 3 < 1 ? '#c5cfe3' : '#6b5560', .7); q.stand([RABBIT.slice(0, 10), BUNNY[1]], .66, 1.02, 9); q.win(0, 1, 1.18, 1.56, 11, 23, { f: '#f1dcb4', nx: 1 });
