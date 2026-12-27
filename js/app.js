@@ -1,3 +1,4 @@
+import { svgOf } from './part1/scene-kit.js';
 import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, MAX_LEVEL, SCENES, TOPICS, TOPIC_BY_ID, CITIES, CITY_BY_ID, HOME, LAND, plain } from './content.js';
 import { state, save, today, logDay, dayLabel, exportJSON, importJSON, resetAll, DEFAULT_SETTINGS, addTime } from './store.js';
 import * as srs from './srs.js';
@@ -451,6 +452,9 @@ function vWords() {
     if (it.kind === 'phrase') {
       return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${hl(it.en)}</span><div class="muted small">${esc(it.zh)} · ${it.topic ? TOPIC_BY_ID[it.topic].name : it.city ? CITY_BY_ID[it.city].name : SCENES[it.scene]}</div></div>${spk(plain(it.en), 'sm')}</li>`;
     }
+    if (it.pic) {
+      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${esc(it.q)}</span><div class="muted small">圖：${esc(it.alt)}</div></div>${spk(it.q, 'sm')}</li>`;
+    }
     if (it.kind === 'listening') {
       return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${esc(it.q)}</span><div class="en small">→ ${esc(it.o[it.a])}</div></div>${spk(it.q, 'sm')}</li>`;
     }
@@ -614,7 +618,7 @@ function nextTask() {
     const it = BY_ID.get(task.id);
     if (state.settings.autoSpeak) speak(it.kind === 'vocab' ? it.w : plain(it.en));
   } else if (task.t === 'ready') { /* 總表不自動唸 */ } else if (task.q.autoSpeak && (state.settings.autoSpeak || task.q.listen)) {
-    if (task.q.lines) playLines(task.q); else if (task.q.seq) { if (state.settings.sound) speakSeq(task.q.seq); } else speak(task.q.speak);
+    if (task.q.lines) playLines(task.q); else if (task.q.seq) { if (state.settings.sound) speakSeq(task.q.seq, undefined, task.q.voices); } else speak(task.q.speak);
   }
 }
 
@@ -694,11 +698,12 @@ function sentHTML(s) {
 function qHTML(q) {
   let h = `<div class="qlabel">${esc(q.label)}</div>`;
   if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage).replace(/___\((\d)\)___/g, (m, n) => `<b class="bk${+n === q.blank ? ' now' : ''}">(${n})＿＿＿</b>`)}</div>${credit(q.src)}</details>`;
+  if (q.pic) h += `<div class="pic" role="img" aria-label="題目圖片">${svgOf(q.pic())}</div>`;
   if (q.lines) {
     h += `<button class="listen" data-act="play">🔊<span>再聽一次</span></button><button class="btn ghost wide" data-act="play" data-slow="1">🐢 慢慢唸一次</button>${graphicHTML(q.graphic)}<div class="qmain en qread">${esc(q.main)}</div>`;
   } else if (q.seq) {
     h += `<button class="listen" data-act="say-seq">🔊<span>全部再聽一次</span></button>`;
-    h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
+    h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${q.pic ? '▶ ' + 'ABCD'[i] : i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
   } else if (q.listen) h += `<button class="listen" data-act="say" data-text="${esc(q.speak)}" data-force="1">🔊<span>再聽一次</span></button>`;
   else if (q.main) h += `<div class="qmain ${q.mainEn ? 'en' : ''} ${q.passage ? 'qread' : ''}">${esc(q.main)} ${q.mainEn && q.speak ? spk(q.speak) : ''}</div>`;
   if (q.slow) h += `<button class="btn ghost wide" data-act="slow" data-text="${esc(q.speak)}">🐢 慢慢唸一次</button>`;
@@ -706,7 +711,7 @@ function qHTML(q) {
   if (q.sentence) h += `<div class="sentence en">${sentHTML(q.sentence)}</div>`;
   if (q.hint) h += `<details class="hint"><summary>中文提示</summary>${esc(q.hint)}</details>`;
   if (q.type === 'mc') {
-    h += `<div class="choices ${q.choicesEn ? 'en' : ''} ${q.audioOnly ? 'abc' : ''}">${q.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join('')}</div>`;
+    h += `<div class="choices ${q.choicesEn ? 'en' : ''} ${q.audioOnly ? 'abc' : ''} ${q.pic ? 'four' : ''}">${q.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join('')}</div>`;
     if (S.scan) h += '<button class="btn ghost wide" data-act="giveup">🤔 不確定（不要用猜的）</button>';
   } else if (q.type === 'say') {
     h += `<div class="sentence en">${esc(q.main2)}</div>
@@ -741,6 +746,11 @@ function explainHTML(task) {
   if (it.kind === 'vocab') {
     return `<div class="mini"><div><b class="en">${esc(it.w)}</b> ${spk(it.w, 'sm')} <small class="muted">${esc(it.pos)}</small> ${esc(it.zh)}</div>
       <div class="en">${hl(it.ex)} ${spk(plain(it.ex), 'sm')}</div><div class="muted small">${esc(it.exZh)}</div>${it.from ? `<p class="muted small credit">單字選自 VOA Learning English〈${esc(READING_BY_ID.get(it.from).src.title)}〉</p>` : ''}</div>`;
+  }
+  if (it.pic) {
+    return `<div class="mini"><div class="muted small">圖：${esc(it.alt)}</div>
+      ${q.opts.map((o, i) => `<div class="en p2opt ${i === q.answer ? 'ok' : ''}">${'ABCD'[i]}. ${esc(o)}${i === q.answer ? ' ✓' : ''} ${spk(o, 'sm')}</div>`).join('')}
+      <div class="muted small">${esc(it.zh)}</div></div>`;
   }
   if (it.kind === 'listening') {
     return `<div class="mini"><div class="en"><b>Q：</b>${esc(it.q)} ${spk(it.q, 'sm')}</div>
@@ -1010,7 +1020,7 @@ const actions = {
     startSession({ title: '加碼學習', tasks: srs.interleave([], srs.pickNew(5, 0)), empty: '目前等級的新內容都學過了！' });
   },
   topic(el) { tripTopic = el.dataset.t; view = 'topic'; render(); },
-  'say-seq'() { if (S?.cur?.q?.seq) speakSeq(S.cur.q.seq); },
+  'say-seq'() { if (S?.cur?.q?.seq) speakSeq(S.cur.q.seq, undefined, S.cur.q.voices); },
   city(el) { worldCity = el.dataset.c; view = 'city'; render(); },
   'city-learn'() {
     const c = CITY_BY_ID[worldCity];

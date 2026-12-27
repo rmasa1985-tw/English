@@ -355,7 +355,8 @@ export const CATS = [
   { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' && !it.topic && !it.city && it.tag !== 'n' && it.tag !== 'd' },
   { id: 'life', icon: '🌱', name: '生活與時事', desc: '新聞、健康、自然、家庭', filter: (it) => it.tag === 'd' },
   { id: 'voa', icon: '🗞️', name: 'VOA 單字', desc: '科學・歷史・人物', filter: (it) => it.tag === 'n' },
-  { id: 'listening', icon: '🎧', name: '聽力 Part 2', desc: '聽問句，選回應', filter: (it) => it.kind === 'listening' },
+  { id: 'picture', icon: '🖼️', name: '看圖聽力', desc: 'Part 1 題型', filter: (it) => !!it.pic },
+  { id: 'listening', icon: '🎧', name: '聽力 Part 2', desc: '聽問句，選回應', filter: (it) => it.kind === 'listening' && !it.pic },
   { id: 'grammar', icon: '🧩', name: '文法快問', desc: 'Part 5 題型', filter: (it) => it.kind === 'grammar' },
 ];
 

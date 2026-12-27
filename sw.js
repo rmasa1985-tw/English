@@ -1,6 +1,6 @@
 // 離線快取：先用快取秒開（搭車沒訊號也能用）。新版整組重新下載好才換上去，下次打開就是新的，不會新舊檔案混在一起。
 // 修改任何檔案後，把 VERSION 加 1，手機才會確實換新。
-const VERSION = 'v13-0c8ca9df';
+const VERSION = 'v14-a11ce253';
 const CACHE = 'eng-' + VERSION;
 const ASSETS = [
   './garden/art.js',
@@ -20,6 +20,10 @@ const ASSETS = [
   './css/app.css',
   './js/app.js',
   './js/content.js',
+  './js/part1/scene-kit.js',
+  './js/part1/scenes1.js',
+  './js/part1/scenes2.js',
+  './js/part1/scenes3.js',
   './js/data.js',
   './js/data-toeic.js',
   './js/data-listening.js',

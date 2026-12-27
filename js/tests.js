@@ -142,7 +142,8 @@ export function levelUpTasks(typing, sound = true) {
   }));
   const gram = shuffle(ITEMS.filter((it) => it.kind === 'grammar' && it.lv === L)).slice(0, 4)
     .map((it) => ({ t: 'q', id: it.id, mode: 'practice' }));
-  const p2 = shuffle(ITEMS.filter((it) => it.kind === 'listening' && it.lv === L)).slice(0, 3)
+  const hear = shuffle(ITEMS.filter((it) => it.kind === 'listening' && it.lv === L));
+  const p2 = [...hear.filter((it) => it.pic).slice(0, 1), ...hear.filter((it) => !it.pic).slice(0, 2)] // 看圖 1 題、選回應 2 題
     .map((it) => ({ t: 'q', id: it.id, mode: 'practice', kind: sound ? 'p2-audio' : 'p2-read' }));
   const passage = shuffle(READING.filter((p) => !p.lines && p.lv === L))[0];
   const read = passage ? passage.qs.map((_, qi) => ({ t: 'read', pid: passage.id, qi })) : [];

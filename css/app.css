@@ -365,6 +365,9 @@ button.stamp { font: inherit; color: inherit; cursor: pointer; }
 .p2play { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; }
 .p2play .chip { cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: .9rem; padding: 6px 12px; }
 .choices.abc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choices.abc.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pic { margin: 6px 0 10px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.pic svg { display: block; width: 100%; height: auto; max-height: 46vh; }
 .choices.abc .choice { justify-content: center; font-size: 1.3rem; min-height: 64px; }
 .p2opt { padding: 2px 0; }
 .p2opt.ok { color: var(--good); font-weight: 600; }

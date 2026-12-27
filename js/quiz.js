@@ -66,6 +66,12 @@ function listenKind(box, mode, ctx) {
   return 'p2-audio'; // 熟了以後跟正式考試一樣，回應也只用聽的
 }
 const ABC = ['A', 'B', 'C'];
+function pictureQ(it, sound) {
+  const order = shuffle([0, 1, 2, 3]), opts = order.map((i) => it.o[i]);
+  const base = { item: it, type: 'mc', answer: order.indexOf(it.a), opts, choicesEn: true, pic: it.pic };
+  if (!sound) return { ...base, kind: 'p1-read', label: '看圖，選出描述正確的一句（聲音關閉中，改用看的）', choices: opts };
+  return { ...base, kind: 'p1-audio', label: '看圖，聽四句描述，選對的那一句', listen: true, speak: it.q, autoSpeak: true, audioOnly: true, seq: opts.map((o, i) => `${'ABCD'[i]}. ${o}`), voices: [0, 0, 0, 0], choices: ['(A)', '(B)', '(C)', '(D)'] };
+}
 function listeningQ(it, kind) {
   const order = shuffle([0, 1, 2]);
   const opts = order.map((i) => it.o[i]);
@@ -127,6 +133,7 @@ function validKind(item, kind, ctx) {
 /** ctx: { typing, sound, box, known?, kind? } */
 export function make(item, mode, ctx = {}) {
   if (item.kind === 'grammar') return grammarQ(item);
+  if (item.pic) return pictureQ(item, ctx.sound && ctx.kind !== 'p2-read' && ctx.kind !== 'p1-read');
   if (item.kind === 'listening') {
     const ok = P2_KINDS.includes(ctx.kind) && (ctx.kind === 'p2-read' || ctx.sound);
     return listeningQ(item, ok ? ctx.kind : listenKind(ctx.box || 0, mode, ctx));

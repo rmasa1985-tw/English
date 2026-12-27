@@ -8,6 +8,9 @@ import { TALKS } from './data-talks.js';
 import { READING3 } from './data-read3.js';
 import { TALKS2 } from './data-talks2.js';
 import { GRAMMAR3, LISTEN3, PHRASES3 } from './data-gram3.js';
+import SCENES1 from './part1/scenes1.js';
+import SCENES2 from './part1/scenes2.js';
+import SCENES3 from './part1/scenes3.js';
 import { VOA_WORDS, VOA_READING } from './data-voa.js';
 import { CITIES as RAW_CITIES, HOME, LAND } from './data-world.js';
 
@@ -77,6 +80,10 @@ for (const [q, o, a, zh, lv] of GRAMMAR) {
 // 多益 Part 2：聽問句，選回應（三選一）
 for (const [q, o, a, zh, lv] of [...PART2, ...LISTEN2, ...LISTEN3]) {
   add({ id: 'l:' + hash(q), kind: 'listening', q, o, a, zh, lv, tag: 'l' });
+}
+// 多益 Part 1：看圖，聽四句描述，選對的那句。圖用程式畫（draw），q 放正確的那句，聽寫和跟讀也用得到
+for (const { id, lv, draw, alt, o, a, zh } of [...SCENES1, ...SCENES2, ...SCENES3]) {
+  add({ id: 'pic:' + id, kind: 'listening', pic: draw, alt, q: o[a], o, a, zh, lv, tag: 'l' });
 }
 // 世界旅程：每個城市一關
 export const CITIES = RAW_CITIES;
