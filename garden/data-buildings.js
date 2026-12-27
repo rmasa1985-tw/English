@@ -1,6 +1,7 @@
 // data-buildings.js：更多建築。在 art.js 之後、game.js 之前載入。
 // 全部放在一個區塊裡，不會和別的檔案撞名。
 // 畫法：一個有「深度」的等角小舞台 Iso。先畫後畫都沒關係，前面的東西一定會擋住後面的。
+let levelArt, levelable;
 {
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -16,9 +17,17 @@ const stone = c => s => { const b = s ? sh(c, .2) : c, m = sh(b, .24), k = sh(b,
 const logs = c => s => { const b = s ? sh(c, .2) : c, l = li(b, .28), k = sh(b, .34); return (u, v) => { const f = v % 6; return f < 1 ? k : f < 3 ? l : f < 5 ? b : sh(b, .14); }; };
 const stripe = (a, c, n = 4) => s => { const A = s ? sh(a, .16) : a, B = s ? sh(c, .16) : c; return u => (u / n | 0) & 1 ? B : A; };
 const plaster = (c, base = '#a9b6cf', h = 5) => s => { const b = s ? sh(c, .2) : c, d = s ? sh(base, .2) : base; return (u, v, H, X, Y) => v > H - h ? d : hash(X, Y) > .965 ? sh(b, .1) : b; };
-const thatch = (c = '#e3bd6a') => s => { const b = s ? sh(c, .16) : c, l = li(b, .3), k = sh(b, .2); return (u, v) => { const r = hash(u | 0, v / 5 | 0); return v % 7 < 1 ? k : r > .72 ? l : r < .22 ? k : b; }; };
-const tiles = c => s => { const b = s ? sh(c, .15) : c, k = sh(b, .26), m = sh(b, .13), l = li(b, .2); return (u, v) => { const r = v / 4 | 0, q = u + (r & 1) * 3; return v % 4 < 1 ? k : q % 6 < 1 ? m : hash(q / 6 | 0, r) > .8 ? l : b; }; };
-const tin = c => s => { const b = s ? sh(c, .15) : c, k = sh(b, .16), l = li(b, .3); return u => { const f = u % 5; return f < 1 ? k : f < 2 ? l : b; }; };
+const thatch0 = (c = '#e3bd6a') => s => { const b = s ? sh(c, .16) : c, l = li(b, .3), k = sh(b, .2); return (u, v) => { const r = hash(u | 0, v / 5 | 0); return v % 7 < 1 ? k : r > .72 ? l : r < .22 ? k : b; }; };
+// ── 建築升級：畫 2 級、3 級時，屋頂換色、邊條換金色 ──────────
+let LV = 1, roofs = 0, roofC = '';
+const hsl = c => { const [r, g, b] = hex(c).map(v => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; return [d ? (M === r ? (g - b) / d + 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6 * 60 : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+const unhsl = (h, s, l) => '#' + [0, 8, 4].map(n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0'); }).join('');
+const ROOF2 = [['#3f9f98', 176], ['#d9694f', 10], ['#4f7fd0', 218], ['#e09a3a', 34]], ROOF3 = [['#6a54b8', 253], ['#c2455f', 348], ['#2f5f9f', 213], ['#2f8a6a', 159]];
+const apart = (a, b) => Math.abs((a - b + 540) % 360 - 180), roofOf = c => { roofs++; if (LV < 2) return c; if (roofC) return roofC; return roofC = newRoof(c); };
+const newRoof = c => { const [h, s] = hsl(c), ok = l => l.find(([, k]) => s < .12 || apart(h, k) > 45), two = ok(ROOF2); return LV === 2 ? two[0] : ROOF3.find(([, k]) => (s < .12 || apart(h, k) > 40) && apart(two[1], k) > 60)[0]; };
+const tiles = c => s => { c = roofOf(c); const b = s ? sh(c, .15) : c, k = sh(b, .26), m = sh(b, .13), l = li(b, .2); return (u, v) => { const r = v / 4 | 0, q = u + (r & 1) * 3; return v % 4 < 1 ? k : q % 6 < 1 ? m : hash(q / 6 | 0, r) > .8 ? l : b; }; };
+const thatch = c => s => LV > 1 ? tiles(c || '#e3bd6a')(s) : thatch0(c)(s);
+const tin = c => s => { c = roofOf(c); const b = s ? sh(c, .15) : c, k = sh(b, .16), l = li(b, .3); return u => { const f = u % 5; return f < 1 ? k : f < 2 ? l : b; }; };
 const glass = (n = 8, m = 9) => s => (u, v, H) => u % n < 1 || v % m < 1 || v > H - 2 ? (s ? '#dbe5f3' : '#ffffff') : (u % n) + (v % m) < 7 ? (s ? '#b5dcf5' : '#d8f1fc') : s ? '#86bfe6' : '#a5d6f2';
 const dirt = (c = '#cda678') => (u, v, H, X, Y) => { const r = hash(X, Y); return r > .93 ? li(c, .3) : r < .09 ? sh(c, .16) : c; };
 const lawn = dirt('#93c76c'), water = (c = '#7cc4ee') => (u, v, H, X, Y) => (Y * 3 + (X >> 2) * 5) % 17 < 1 && hash(X >> 2, Y) > .35 ? '#e3f6ff' : hash(X >> 3, Y >> 1) > .8 ? li(c, .22) : c;
@@ -53,12 +62,12 @@ class Iso {
     return this;
   }
   gable(ax, x0, y0, x1, y1, z0, z1, roof, wallM, o = {}) {
-    const [a, b, s0, s1] = ax === 'x' ? [y0, y1, x0, x1] : [x0, x1, y0, y1], m = (a + b) / 2, ov = o.ov ?? .16, dz = (z1 - z0) / (m - a) * ov, tr = o.trim || '#ffffff', Q = (s, t, z) => ax === 'x' ? [s, t, z] : [t, s, z];
+    const [a, b, s0, s1] = ax === 'x' ? [y0, y1, x0, x1] : [x0, x1, y0, y1], m = (a + b) / 2, ov = o.ov ?? .16, dz = (z1 - z0) / (m - a) * ov, tr = LV > 2 ? '#f7c948' : o.trim || '#ffffff', Q = (s, t, z) => ax === 'x' ? [s, t, z] : [t, s, z];
     if (wallM) this.prism(ax, [[a, z0], [m, z1], [b, z0]], s0, s1, () => () => null, wallM(ax === 'x' ? 1 : 0));
     this.prism(ax, [[a - ov, z0 - dz + 1], [m, z1 + 1], [b + ov, z0 - dz + 1]], s0 - ov, s1 + ov, roof, null, tr); this.line(Q(s0 - ov, b + ov, z0 - dz), Q(s1 + ov, b + ov, z0 - dz), sh(tr, ax === 'x' ? .12 : .3), 2, .5); return this.line(Q(s0 - ov, m, z1 + 1), Q(s1 + ov, m, z1 + 1), o.ridge || sh(tr, .06), 1, 1);
   }
   hip(x0, y0, x1, y1, z0, z1, roof, o = {}) {
-    const ov = o.ov ?? .16, w = x1 - x0 + ov * 2, d = y1 - y0 + ov * 2, k = o.rl != null ? (Math.max(w, d) - o.rl) / 2 : Math.min(w, d) / 2, X0 = x0 - ov, X1 = x1 + ov, Y0 = y0 - ov, Y1 = y1 + ov, ym = (Y0 + Y1) / 2, xm = (X0 + X1) / 2, A = w >= d ? [X0 + k, ym, z1] : [xm, Y0 + k, z1], B = w >= d ? [X1 - k, ym, z1] : [xm, Y1 - k, z1], L = Math.hypot(d / 2 * 17, z1 - z0), c = o.edge;
+    const ov = o.ov ?? .16, w = x1 - x0 + ov * 2, d = y1 - y0 + ov * 2, k = o.rl != null ? (Math.max(w, d) - o.rl) / 2 : Math.min(w, d) / 2, X0 = x0 - ov, X1 = x1 + ov, Y0 = y0 - ov, Y1 = y1 + ov, ym = (Y0 + Y1) / 2, xm = (X0 + X1) / 2, A = w >= d ? [X0 + k, ym, z1] : [xm, Y0 + k, z1], B = w >= d ? [X1 - k, ym, z1] : [xm, Y1 - k, z1], L = Math.hypot(d / 2 * 17, z1 - z0), c = LV > 2 ? '#f7c948' : o.edge;
     this.poly([[X0, Y0, z0], [X1, Y0, z0], w >= d ? B : A, A], [[X0, Y0, z0], [X1, Y0, z0], [X0, A[1], z1]], roof(1), w * 16, L); this.poly([[X0, Y0, z0], A, w >= d ? A : B, [X0, Y1, z0]], [[X0, Y0, z0], [X0, Y1, z0], [A[0], Y0, z1]], roof(0), d * 16, L);
     this.poly([[X0, Y1, z0], [X1, Y1, z0], B, w >= d ? A : B], [[X0, Y1, z0], [X1, Y1, z0], [X0, B[1], z1]], roof(0), w * 16, L); this.poly([[X1, Y0, z0], [X1, Y1, z0], B, w >= d ? B : A], [[X1, Y0, z0], [X1, Y1, z0], [B[0], Y0, z1]], roof(1), d * 16, L);
     if (c) { this.line([X0, Y1, z0], w >= d ? A : B, c, 1, 1); this.line([X1, Y1, z0], B, c, 1, 1); this.line([X1, Y0, z0], w >= d ? B : A, sh(c, .15), 1, 1); this.line(A, B, c, 2, 1); this.line([X0, Y1, z0], [X1, Y1, z0], c, 2, .6); this.line([X1, Y1, z0], [X1, Y0, z0], sh(c, .2), 2, .6); } return this;
@@ -82,7 +91,7 @@ class Iso {
   awning(s, at, a0, a1, z, out, drop, a, c, n = 4) { const Q = (t, o, k) => s ? [at + o, t, k] : [t, at + o, k], S = stripe(a, c, n)(s); this.poly([Q(a0, 0, z), Q(a1, 0, z), Q(a1, out, z - drop), Q(a0, out, z - drop)], [Q(a0, 0, z), Q(a1, 0, z), Q(a0, out, z - drop)], S, (a1 - a0) * 16, 10, .5); return this.wall(s, at + out, a0, a1, z - drop - 4, z - drop, (u, v) => v > 2.6 && (u % n < .9) ? null : sh(S(u), .1), .6); }
   yard(tex, e = .05) { return this.top(e, e, this.w - e, this.d - e, 0, tex); }
   rail(x0, y0, x1, y1, c = '#ffffff', h = 9, n = 0) { const L = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), k = n || Math.max(1, Math.round(L * 2)); for (const z of h > 7 ? [h * .4, h * .85] : [h * .7]) this.line([x0, y0, z], [x1, y1, z], x0 === x1 ? sh(c, .18) : sh(c, .04), 1, .5); for (let i = 0; i <= k; i++) this.post(x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k, 0, h, c); return this; }
-  pen(c, h, e = .07, gate) { const w = this.w - e, d = this.d - e; this.rail(e, e, w, e, c, h); this.rail(e, e, e, d, c, h); this.rail(e, d, w, d, c, h); return this.rail(w, e, w, d, c, h); }
+  pen(c, h, e = .07, gate) { if (LV > 2) c = '#ffeeb8'; const w = this.w - e, d = this.d - e; this.rail(e, e, w, e, c, h); this.rail(e, e, e, d, c, h); this.rail(e, d, w, d, c, h); return this.rail(w, e, w, d, c, h); }
   done() {
     const p = this.p, o = p.d.slice(), g = (x, y) => o[y * p.w + x]; for (let y = 1; y < p.h - 1; y++) for (let x = 1; x < p.w - 1; x++) if (!g(x, y)) { const n = [g(x, y - 1), g(x, y + 1), g(x - 1, y), g(x + 1, y)]; if (n.every(Boolean)) p.d[y * p.w + x] = n[2]; }
     p.outline(); let a = p.w, b = 0, t = p.h, u = 0; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[y * p.w + x]) { a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y); u = Math.max(u, y); }
@@ -115,7 +124,8 @@ const potted = (q, x, y, z, c, s = 1) => { q.rev(x, y, z, z + 5, k => .1 + (k - 
 const shrub = (q, x, y, z, r, pal = GREEN, s = 3) => q.ball(x, y, z + r * .75, r, r * .8, pal, s);
 const chimney = (q, x, y, z, h, c = '#c0705a') => { q.box(x, y, z, .3, .3, h, brick(c)); q.box(x - .04, y - .04, z + h, .38, .38, 3, '#8595b5'); };
 const mk = (name, en, feed, sell, time, art, pal) => ({ name, en, feed, sell, time, s: artSprite(art, pal) });
-const add = (id, name, en, cat, cost, w, d, h, draw, make, o) => { ITEMS[id] = { name, en, cat, cost, w, d, s: iso(w, d, h, draw), block: 1, ...o, ...(make ? { make } : {}) }; };
+const DRAW = {};
+const add = (id, name, en, cat, cost, w, d, h, draw, make, o) => { if (w * d > 1 || make) DRAW[id] = [w, d, h, draw]; ITEMS[id] = { name, en, cat, cost, w, d, s: iso(w, d, h, draw), block: 1, ...o, ...(make ? { make } : {}) }; };
 
 // ── 農場 ─────────────────────────────────────────────
 add('coop', '養雞場', 'chicken coop', '農場', 180, 3, 2, 46, q => {
@@ -620,4 +630,30 @@ add('stonebridge', '小拱橋', 'arch bridge', '風景', 480, 3, 1, 36, q => {
   q.yard(water()); const Z = x => 4 + Math.sin(x / 3 * Math.PI) * 15; for (let i = 0; i < 30; i++) { const a = i / 10, b = (i + 1) / 10; q.poly([[a, .14, Z(a)], [b, .14, Z(b)], [b, .86, Z(b)], [a, .86, Z(a)]], [[a, .14, Z(a)], [b, .14, Z(b)], [a, .86, Z(a)]], i % 3 < 1 ? '#c98f5e' : '#e6bd86'); }
   q.wall(0, .86, 0, 3, 0, 20, (u, v) => { const x = u / 16, z = 20 - v, r = Math.hypot((x - 1.5) * 16 / 15, z / 12); return z > Z(x) || r < 1 ? null : r < 1.22 ? '#eef3fa' : stone('#b9c3d4')(0)(u, v); }); for (const y of [.14, .86]) { for (let i = 0; i < 30; i++) q.line([i / 10, y, Z(i / 10) + 9], [(i + 1) / 10, y, Z((i + 1) / 10) + 9], '#e4574a', 2, 1); for (let i = 0; i <= 6; i++) { const x = .08 + i * .473; q.post(x, y, Z(x), 9, '#c9433f', 2); } } for (const x of [.08, 2.92]) for (const y of [.14, .86]) q.post(x, y, 4, 13, '#e4574a', 3); q.stand([['.oo..o', 'okwooo', '.oo..o'], { o: '#f2803c', w: '#ffffff', k: K }], 1.35, .97, 0, 0, null);
 });
+
+// ── 2 級、3 級的樣子：同一棟建築重畫一次，再加花叢、旗子和星星牌。要用到時才畫（下面的 levelArt） ─────────
+const BLOOM = [['#f08aa8', '#ffe07a'], ['#ffffff', '#ffd24a'], ['#6f9fe8', '#ffffff'], ['#ffd24a', '#e4674f'], ['#b48fd0', '#ffe07a']];
+const FLAG = (c, n) => [['y..........', 'pcccccc....', 'pccccccccc.', 'pccccccc...', 'pccccccccc.', 'pcccccc....', ...Array(n).fill('p..........')], { y: '#ffe07a', p: '#f1dcb4', c }];
+const PLATE = n => { const w = n * 6 + 3, row = c => 'b' + c.repeat(n) + '.b'.slice(0, 0) + 'ddb'; const l = ['..y...', '.yyy..', 'yyyyy.', '.y.y..'].map(q => 'b' + 'n' + q.replace(/\./g, 'n').repeat(n).slice(0, n * 6 - 1) + 'n' + 'b'); const W = l[0].length; return [['b'.repeat(W), 'b' + 'n'.repeat(W - 2) + 'b', ...l, 'b' + 'n'.repeat(W - 2) + 'b', 'b'.repeat(W), '..p'.padEnd(W - 3, '.') + 'p..', '..p'.padEnd(W - 3, '.') + 'p..'], { b: '#d9a873', n: '#39407a', y: '#ffd24a', p: '#8a5d42' }]; };
+const STAR = [['...y...', '...y...', '..yYy..', 'yyYYYyy', '.yYYYy.', '..yyy..', '.yy.yy.', '.y...y.'], { y: '#f5b82e', Y: '#ffe88a' }];
+const near2 = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+// 沒有斜屋頂的建築（茶壺、起司屋…）：找出最主要的顏色，整片換一個色相
+const tintAll = (p, lv) => {
+  const n = Array(24).fill(0), H = new Map(), of = c => { if (!H.has(c)) H.set(c, hsl(c)); return H.get(c); }, soil = ([h, s, l]) => h > 70 && h < 165 || h > 12 && h < 46 && s < .62 && l < .78;
+  for (const c of p.d) if (c && c[0] === '#' && c.length === 7) { const q = of(c); if (q[1] > .22 && q[2] < .93 && !soil(q)) n[q[0] / 15 | 0] += 1; }
+  const top = n.map((v, i) => v + (n[(i + 1) % 24] + n[(i + 23) % 24]) * .6), m = Math.max(...top); if (m < 12) return; const h0 = top.indexOf(m) * 15 + 7, two = [176, 340, 34].find(k => near2(k, h0) > 55), to = lv === 2 ? two : [265, 40, 205].find(k => near2(k, h0) > 45 && near2(k, two) > 55);
+  for (let i = 0; i < p.d.length; i++) { const c = p.d[i]; if (!c || c.length !== 7) continue; const q = of(c); if (q[1] > .15 && !soil(q) && near2(q[0], h0) < 34) p.d[i] = unhsl((to + (q[0] - h0) * .5 + 360) % 360, q[1] * .85, q[2]); }
+}
+levelArt = (id, lv) => {
+  const [w, d, h, draw] = DRAW[id], q = new Iso(w, d, h + 14); LV = lv; roofs = 0; roofC = ''; try { draw(q); } finally { LV = 1; } if (!roofs && !['lotuspond', 'hotspring', 'stonebridge', 'torii'].includes(id)) tintAll(q.p, lv);
+  const P = q.p, up = (a, x, y, dz = 0) => { const z0 = q.z; q.z = new Float32Array(z0.length).fill(-1e6); q.stand(a, x, y, dz); q.z = z0; };
+  let tx = 0, ty = 0; find: for (let y = 0; y < P.h; y++) { const l = []; for (let x = 0; x < P.w; x++) if (P.d[y * P.w + x]) l.push(x); if (l.length) { tx = l[l.length >> 1]; ty = y; break find; } }
+  const gap = lv > 2 ? .34 : .62, tuft = (x, y, i) => { const [a, b] = BLOOM[(i * 7 + id.length * 3 + lv) % BLOOM.length]; up([['.a.', 'aba', 'gag', 'ggg'], { a, b, g: '#5fa04e' }], x, y); };
+  let i = 0; for (let x = .22; x < w - .3; x += gap) tuft(x, d - .02, i++); for (let y = .22; y < d - .3; y += gap) tuft(w - .02, y, i++);
+  const c = lv > 2 ? '#e4574a' : '#5b8fce'; up(FLAG(c, lv > 2 ? 20 : 13), .16, d - .1); if (lv > 2) up(FLAG('#6a54b8', 20), w - .1, .16);
+  up(PLATE(lv), w - .1, d - .1);
+  if (lv > 2) { const [rows, pal] = STAR; rows.forEach((r, y) => [...r].forEach((k, x) => { const X = tx - 3 + x, Y = ty - 7 + y; if (pal[k] && Y > 0) P.d[Y * P.w + X] = pal[k]; })); }
+  return q.done();
+};
+levelable = id => !!DRAW[id];
 }

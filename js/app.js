@@ -31,7 +31,7 @@ function speak(text) {
 }
 function sayForced(text) { configure(state.settings.voice, state.settings.rate); rawSpeak(text); }
 function playLines(q, rate = state.settings.rate) { configure(state.settings.voice, rate); rawSpeakSeq(q.lines, rate, q.second); }
-function speakSeq(list) { configure(state.settings.voice, state.settings.rate); rawSpeakSeq(list); }
+function speakSeq(list, rate, who) { configure(state.settings.voice, state.settings.rate); rawSpeakSeq(list, rate, who); } // who：每一句是第幾個人唸的。一定要傳下去，不然選項的聲音會不一樣
 
 function toast(msg) {
   const el = document.createElement('div');

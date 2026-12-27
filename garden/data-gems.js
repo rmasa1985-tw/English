@@ -19,10 +19,10 @@ const GEM_CUT = {
 const gemArt = (cut, col, spot) => { const n = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)), k = f => '#' + n.map(v => Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1)).toString(16).padStart(2, '0')).join(''); return artSprite(GEM_CUT[cut], { a: k(.62), b: k(.82), c: col, d: k(1.6), e: spot || k(.82) }); };
 // 四層礦坑：lv 單字程度、n 幾個字、len 字母數、pick 要第幾支十字鎬。越深字越難、提示越少、寶石越貴
 const MINES = [
-  { name: '淺坑', lv: [1, 2], n: 4, len: [3, 6], pick: 1, tip: '附中文，沒學過的字會先給第一個字母' },
-  { name: '礦道', lv: [3], n: 5, len: [3, 7], pick: 1, tip: '附中文，沒學過的字會先給第一個字母' },
-  { name: '深礦', lv: [4], n: 6, len: [4, 8], pick: 2, tip: '附中文和例句' },
-  { name: '水晶洞', lv: [5], n: 8, len: [4, 8], pick: 3, tip: '只有英文例句，看中文算一次提示' },
+  { name: '淺坑', lv: [1, 2], n: 4, len: [3, 6], pick: 1, hint: 10, tip: '附中文，沒學過的字會先給第一個字母' },
+  { name: '礦道', lv: [3], n: 5, len: [3, 7], pick: 1, hint: 25, tip: '附中文，沒學過的字會先給第一個字母' },
+  { name: '深礦', lv: [4], n: 6, len: [4, 8], pick: 2, hint: 60, tip: '附中文和例句' },
+  { name: '水晶洞', lv: [5], n: 8, len: [4, 8], pick: 3, hint: 120, tip: '只有英文例句，看中文算一次提示' },
 ];
 const pickArt = (g, G) => artSprite(['.gGGg....', 'g...ng...', '....nng..', '...n..g..', '..n...g..', '.n....g..', 'n........'], { n: '#a9794f', g, G });
 const PICKS = [null, { name: '石鎬', cost: 100, s: pickArt('#8b93a8', '#c3cad9') }, { name: '鐵鎬', cost: 400, s: pickArt('#5b8fce', '#d3ecff') }, { name: '鑽石鎬', cost: 1000, s: pickArt('#4fc7c2', '#e6fffb') }];
