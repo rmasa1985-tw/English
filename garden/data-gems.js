@@ -45,7 +45,16 @@ const GEMS = {}; [
     pinkdiamond: ['粉紅鑽', 'pink diamond', 2400, 2, 'round', '#f9a8c8'], bluediamond: ['藍鑽', 'blue diamond', 2600, 1, 'round', '#6ea6f5'], yellowdiamond: ['黃鑽', 'yellow diamond', 2100, 3, 'round', '#fbe25a'], purplediamond: ['紫鑽', 'purple diamond', 2500, 1, 'heart', '#b07cf0'], blackdiamond: ['黑鑽', 'black diamond', 1500, 5, 'round', '#4d5068'],
     blackopal: ['黑蛋白石', 'black opal', 1900, 3, 'rock', '#34385c', '#5fe0c8'], paraiba: ['帕拉伊巴碧璽', 'Paraiba tourmaline', 1900, 3, 'pear', '#2fd6d6'], starsapphire: ['星光藍寶石', 'star sapphire', 1900, 3, 'star', '#4a72d0', '#eaf4ff'], starruby: ['星光紅寶石', 'star ruby', 1900, 3, 'star', '#c93c58', '#ffe4ea'], padparadscha: ['蓮花剛玉', 'padparadscha', 1800, 4, 'heart', '#fb8f78'],
     redberyl: ['紅色綠柱石', 'red beryl', 1600, 5, 'point', '#d8345a'], platinum: ['白金塊', 'platinum nugget', 1500, 6, 'lump', '#e3e8ee'], meteorite: ['隕石', 'meteorite', 1300, 7, 'rock', '#6a6674', '#d8a24a'], tsavorite: ['沙弗萊石', 'tsavorite', 1300, 7, 'tri', '#2cba5c'], demantoid: ['翠榴石', 'demantoid', 1300, 7, 'round', '#8fd64a'] },
-].forEach((l, tier) => { for (const k in l) { const [name, en, v, w, cut, col, spot] = l[k], top = [40, 25, 14, 8][tier]; GEMS[k] = { name, en, tier, v, w, ct: [top / 10, top], cat: MINES[tier].name, s: gemArt(cut, col, spot) }; } });
+].forEach((l, tier) => { for (const k in l) { const [name, en, v, w, cut, col, spot] = l[k], top = [40, 25, 14, 8][tier]; GEMS[k] = { name, en, tier, v, w, ct: [top / 10, top], cat: MINES[tier].name, col, s: gemArt(cut, col, spot) }; } });
+// 每座島的礦洞比較容易挖到哪些寶石（四層各 3～5 種）。80 種剛好分完，別的洞和礦工頭頭那裡也都挖得到，只是比較少
+const LODE = {
+  home: { tone: '金色和土色', g: 'copper iron pyrite hematite silver amber garnet citrine gold topaz heliodor chrysoberyl platinum meteorite yellowdiamond redberyl' },
+  coco: { tone: '綠色', g: 'malachite fluorite agate calcite turquoise amazonite aventurine peridot jadeite watermelon tourmaline diopside emerald paraiba demantoid tsavorite' },
+  sakura: { tone: '粉紅色和紅色', g: 'rosequartz jasper marble talc rhodochrosite rhodonite sunstone carnelian morganite kunzite spinel fireopal pinkdiamond ruby padparadscha starruby' },
+  snow: { tone: '白色和冰藍色', g: 'quartz gypsum salt mica chalcedony kyanite lapis prehnite aquamarine zircon azurite whitejade diamond bluediamond sapphire starsapphire' },
+  moon: { tone: '紫色和黑色', g: 'obsidian jet smoky tigereye amethyst moonstone labradorite bloodstone opal tanzanite iolite catseye purplediamond blackdiamond blackopal alexandrite' },
+};
+for (const id in LODE) for (const k of LODE[id].g = LODE[id].g.split(' ')) GEMS[k].isl = id;
 // 提示用太多，只會挖到這些
 for (const [k, name, en, v, rows, pal] of [
   ['pebble', '小石頭', 'pebble', 2, ['..ccc..', '.cdccb.', 'cdcccbb', 'cccbbba', '.bbaaa.'], { a: '#7b8296', b: '#98a0b4', c: '#b5bccd', d: '#dfe4ee' }],
@@ -66,17 +75,19 @@ const BACKPACK = artSprite(['...nnn...', '..n...n..', '.rrrrrrr.', 'rrRRRRRrr', 
 const MAPI = artSprite(['.gg.bb.g.', 'gggbbbgg.', 'ggbbbbbgg', 'gbbrbbbbg', 'bbrrrbbbb', 'bbbrbbggb', 'ggbbbgggb', '.gbbbggg.'], { g: '#7bab54', b: '#62bfe0', r: '#e4574a' });
 // 礦工頭頭：在家鄉島閒晃，找他就能直接挖礦
 const BOSS = { name: '礦工頭頭', look: { sex: 0, skin: 1, eyes: 3, clothes: 7, color: 3, hair: 0, hairColor: 5, hat: 7, beard: 1 },
-  hi: ['來得正好！今天想挖哪一層？', '頭燈戴好，字拼對了，石頭就會開。', '別急，慢慢敲，好寶石不會跑。', '我聽得出來，下面有亮晶晶的東西。', '拼錯沒關係，石頭又不會笑你。'],
+  hi: ['來得正好！今天想挖哪一層？', '頭燈戴好，字拼對了，石頭就會開。', '別急，慢慢敲，好寶石不會跑。', '我聽得出來，下面有亮晶晶的東西。', '拼錯沒關係，石頭又不會笑你。', '我這裡什麼都挖得到。想找冰藍色的，去雪之島的礦洞碰運氣。', '每座島的石頭顏色都不一樣，走遠一點才看得到。'],
   poor: ['空手可不行，先跟我買一支十字鎬吧。', '沒有十字鎬？我這裡有，便宜賣你。'], more: ['你上次還有一坑沒挖完，繼續吧！', '那條礦脈我幫你顧著，接著挖。'] };
 // 礦場入口：岩山、木框、鐵軌和一台裝寶石的礦車。和店面一樣佔 2×2 格
-const MINE = (() => {
+const mineOf = cols => {
   const p = new Pix(76, 86), W = ['#c99a6b', '#a9794f', '#8a5d42'], R = ['#6b7288', '#8a92a8', '#aab2c6', '#ccd3e2'];
   lobes(p, [[36, 34, 19, 20], [21, 45, 16, 15], [53, 46, 18, 16], [36, 50, 24, 17], [45, 30, 11, 11], [60, 56, 10, 8]], R, 4); lobes(p, [[33, 14, 6, 3], [18, 31, 6, 3], [58, 31, 7, 3], [48, 19, 5, 3]], GREEN, 7);
   for (let y = 40; y < 70; y++) for (let x = 12; x < 34; x++) { const u = x - 12, base = 59 + (u >> 1), top = 44 + (u >> 1) - (u > 3 && u < 18 ? 3 : 0) - (u > 6 && u < 15 ? 2 : 0); if (y >= top && y < base) p.set(x, y, y < top + 4 ? '#1f1c2c' : '#2c2940'); }
   for (let i = 0; i < 24; i++) { const y = 40 + (i >> 1); p.rect(11 + i, y - (i > 4 && i < 20 ? 2 : 0), 1, 4, i % 6 === 5 ? W[2] : W[0]); } for (const [x, y] of [[11, 41], [32, 51]]) { p.rect(x, y, 2, 18, W[0]); p.rect(x + 2, y, 1, 18, W[2]); }      // 木框
   p.rect(21, 50, 3, 4, '#ffd76a'); p.set(22, 49, '#6d7186'); p.row(54, 21, 23, '#6d7186');                       // 掛燈
   for (let i = 0; i < 5; i++) { const x = 20 - i * 3, y = 66 + i * 2; p.rect(x, y, 9, 1, W[2]); } p.line(20, 64, 6, 74, '#8b93a8'); p.line(28, 67, 14, 77, '#8b93a8');      // 鐵軌
-  for (const [x, y, c] of [[47, 58, '#a77be0'], [52, 56, '#5fc4e8'], [57, 58, '#f3a9ba'], [50, 60, '#f5c03f'], [55, 60, '#7fd08a']]) { p.rect(x, y, 4, 4, c); p.set(x, y, '#ffffff'); }
+  for (const [i, [x, y]] of [[47, 58], [52, 56], [57, 58], [50, 60], [55, 60]].entries()) { p.rect(x, y, 4, 4, cols[i]); p.set(x, y, '#ffffff'); }
   p.rect(44, 63, 20, 2, '#c3cad9'); for (let y = 65; y < 73; y++) p.row(y, 45 + ((y - 65) >> 2), 62 - ((y - 65) >> 2), y < 67 ? '#7f88a0' : '#656d85'); for (const x of [48, 57]) { p.rect(x, 72, 4, 4, '#3f4458'); p.set(x + 1, 73, '#aab2c6'); }      // 礦車
   return { name: '礦場', stall: sprite(p.outline(), 36, 46) };
-})();
+};
+// 礦車裡裝的就是那座島比較多的寶石
+const MINE_AT = Object.fromEntries(Object.entries(LODE).map(([id, { g }]) => [id, mineOf([4, 12, 8, 9, 5].map(i => GEMS[g[i]].col))]));

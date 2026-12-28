@@ -5,7 +5,7 @@ import * as srs from './srs.js';
 import * as Q from './quiz.js';
 import * as T from './tests.js';
 import * as coins from './coins.js';
-import { speak as rawSpeak, speakSeq as rawSpeakSeq, configure, englishVoices, onVoices, canSpeak } from './speech.js';
+import { speak as rawSpeak, speakSeq as rawSpeakSeq, configure, englishVoices, onVoices, onSilent, canSpeak } from './speech.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('tabs');
@@ -72,8 +72,58 @@ function gardenIcon() {
   if (top && !top.querySelector('.togarden')) top.insertAdjacentHTML('beforeend', '<a class="togarden" href="./garden/" aria-label="去花園" title="去花園">🏡</a>');
 }
 
+// 在 LINE、FB、IG 裡面打開：可能沒有聲音，也不能加入主畫面，紀錄還會和 Safari 分開
+const inLine = /\bLine\/\d/i.test(navigator.userAgent), inOther = /FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), browserName = isIOS ? 'Safari' : '瀏覽器';
+function outHTML() {
+  if (!inLine && !inOther) return '';
+  const did = Object.keys(state.items).length > 0;
+  return `<div class="out"><b>你是在${inLine ? ' LINE ' : '別的 App '}裡面打開的</b><span>這裡可能沒有聲音，也不能加入主畫面。</span>${inLine
+    ? `<a class="btn" href="${location.origin}${location.pathname}?openExternalBrowser=1">改用 ${browserName} 打開</a>`
+    : `<span>請點畫面角落的選單，選「用${isIOS ? ' Safari' : '瀏覽器'}打開」。</span>`}<small class="muted">${did ? '在這裡練過的紀錄不會跟過去，剛開始練的話，直接換過去就好。' : '兩邊的紀錄是分開的，一開始就換過去最好。'}</small></div>`;
+}
+function hushTip() {
+  if (state.settings.sound || !state.settings.hush || !canSpeak()) return '';
+  return '<div class="tip"><span>🔇 聽力題先關著。方便聽的時候再打開。</span><button class="btn ghost" data-act="listen-on">打開</button></div>';
+}
+/** 聽不到聲音的說明。靜音模式網頁偵測不到，只能請使用者自己看。 */
+function soundHelp() {
+  document.getElementById('nosound')?.remove();
+  const d = document.createElement('dialog'), out = outHTML();
+  d.id = 'nosound';
+  d.innerHTML = `<h3>🔇 聽不到聲音？</h3>${out}
+    ${out ? '<p class="muted small">還是想在這裡用，就檢查這幾項：</p>' : ''}
+    <ol><li><b>關掉靜音模式</b>${isIOS ? '：看手機側邊的靜音開關，或打開控制中心點鈴鐺圖示' : ''}</li><li><b>把音量調大</b>：點「再試一次」後，馬上按手機側邊的音量鍵</li><li><b>看看有沒有連著藍牙耳機</b>，聲音可能跑到那裡去了</li></ol>
+    <button class="btn wide" data-act="sound-try">🔊 再試一次</button>
+    ${S ? '<button class="btn ghost wide" data-act="no-listen">現在不方便聽，先跳過聽力題</button>' : ''}
+    <button class="btn ghost wide" data-act="sound-close">關閉</button>`;
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+}
+/** 關掉聽力題，正在做的這次也換掉：能改成用看的就改，不能的就拿掉。不算答錯。 */
+function noListen() {
+  state.settings.sound = false; state.settings.hush = true;
+  save();
+  document.getElementById('nosound')?.close();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  toast('聽力題先關掉了，首頁可以再打開');
+  if (!S) { render(); return; }
+  if (S.gen) S.gen.mute?.();
+  const now = !S.answered && S.cur?.q?.listen;
+  if (S.queue.length) {
+    const at = now ? S.pos - 1 : S.pos;
+    const rest = S.queue.slice(at).filter((x) => x.t !== 'skill' && !(x.t === 'read' && READING_BY_ID.get(x.pid)?.lines));
+    for (const x of rest) if (x.q?.listen && !S.gen) delete x.q;
+    S.queue = [...S.queue.slice(0, at), ...rest]; S.pos = at;
+  }
+  if (now) nextTask();
+}
+const NOSOUND = '<button class="nosound" data-act="sound-help">聽不到聲音？</button>';
+
 function vWelcome() {
   return `
+  ${outHTML()}
   <section class="welcome">
     <div class="hero-emoji">🧳</div>
     <h1>英文再出發</h1>
@@ -140,7 +190,8 @@ function vHome() {
     <div><div class="eyebrow">${fmtDate()}</div><h1>今天也來一點英文</h1></div>
     <button class="lvl" data-act="tab" data-v="tests" style="--lv:${LEVELS[L].color}">L${L} ${LEVELS[L].name}${state.estimate ? `<small>約 ${state.estimate} 分</small>` : ''}</button>
   </header>
-  ${installTip()}
+  ${outHTML() || installTip()}
+  ${hushTip()}
   <section class="card hero">
     ${done ? `
       <h2>今天的份量完成了 🎉</h2>
@@ -705,6 +756,7 @@ function qHTML(q) {
     h += `<button class="listen" data-act="say-seq">🔊<span>全部再聽一次</span></button>`;
     h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${q.pic ? '▶ ' + 'ABCD'[i] : i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
   } else if (q.listen) h += `<button class="listen" data-act="say" data-text="${esc(q.speak)}" data-force="1">🔊<span>再聽一次</span></button>`;
+  if (q.listen) h += NOSOUND;
   else if (q.main) h += `<div class="qmain ${q.mainEn ? 'en' : ''} ${q.passage ? 'qread' : ''}">${esc(q.main)} ${q.mainEn && q.speak ? spk(q.speak) : ''}</div>`;
   if (q.slow) h += `<button class="btn ghost wide" data-act="slow" data-text="${esc(q.speak)}">🐢 慢慢唸一次</button>`;
   if (q.sub) h += `<div class="muted center">${esc(q.sub)}</div>`;
@@ -979,6 +1031,11 @@ function startLevelUp() {
 // ───────── actions ─────────
 const actions = {
   tab(el) { view = el.dataset.v; render(); },
+  'sound-help'() { soundHelp(); },
+  'sound-try'() { sayForced('Hello! Can you hear me now?'); },
+  'sound-close'() { document.getElementById('nosound')?.close(); },
+  'no-listen'() { noListen(); },
+  'listen-on'() { state.settings.sound = true; state.settings.hush = false; save(); render(); toast('聽力題打開了'); },
   placement() { startPlacement(); },
   'skip-onboard'() { state.onboarded = true; state.level = 1; save(); view = 'home'; render(); },
   'hide-tip'() { state.settings.tipHidden = true; save(); render(); },
@@ -1206,6 +1263,7 @@ document.addEventListener('change', async (e) => {
   }
   const key = el.dataset.setting;
   if (!key || !(key in DEFAULT_SETTINGS)) return;
+  if (key === 'sound') state.settings.hush = false; // 自己在設定關的，不用提醒
   state.settings[key] = el.type === 'checkbox' ? el.checked : 'num' in el.dataset ? Number(el.value) : el.value;
   save();
   if (key === 'theme') applyTheme();
@@ -1226,6 +1284,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+onSilent(() => { document.querySelectorAll('.nosound').forEach((b) => { b.textContent = '好像沒有唸出來，點這裡看怎麼辦'; b.classList.add('warn'); }); });
 onVoices(() => { if (!S && view === 'me') render(); });
 
 // ───────── boot ─────────

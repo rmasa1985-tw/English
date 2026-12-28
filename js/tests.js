@@ -27,9 +27,9 @@ const round5 = (x) => Math.round(x / 5) * 5;
  * opts: { sound, typing }
  */
 export function placement(opts = {}) {
-  const sound = opts.sound !== false;
+  let sound = opts.sound !== false;
   const N = 30;
-  const PATTERN = ['cloze', 'grammar', 'cloze', 'grammar', sound ? 'listen' : 'cloze', 'read'];
+  const PATTERN = ['cloze', 'grammar', 'cloze', 'grammar', 'listen', 'read'];
   let post = GRID.map((x) => Math.exp(-((x - 550) ** 2) / (2 * 400 ** 2))); // 很寬的起始猜測，避免把高分的人往中間拉
   const hist = [];
   const used = new Set();
@@ -79,9 +79,11 @@ export function placement(opts = {}) {
   return {
     total: N,
     count: () => hist.length,
+    mute() { sound = false; }, // 測到一半發現聽不到：後面的聽力題換成單字題
     next() {
       if (hist.length >= N) return null;
-      const cat = PATTERN[hist.length % PATTERN.length];
+      let cat = PATTERN[hist.length % PATTERN.length];
+      if (cat === 'listen' && !sound) cat = 'cloze';
       const L = targetLevel();
       let q = null, lv = L;
       if (cat === 'read') {

@@ -399,3 +399,15 @@ textarea.type { width: 100%; resize: vertical; font: inherit; line-height: 1.5; 
 /* 連點兩下不放大（聽發音常連點）；兩指放大還是可以 */
 html { touch-action: manipulation; }
 #newer { position: fixed; z-index: 50; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 12px 18px; border: 0; border-radius: 999px; background: #f5b82e; color: #26315a; font: inherit; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+
+/* 聽不到聲音的說明、在 LINE 裡面打開的提醒 */
+.tip .btn { white-space: nowrap; flex: none; padding: 8px 14px; min-height: 44px; }
+.nosound { display: block; margin: 0 auto 10px; padding: 10px 14px; min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.nosound.warn { background: var(--soft); border-radius: 12px; font-weight: 600; }
+.out { display: grid; gap: 8px; background: var(--card); border: 1.5px solid var(--accent); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; text-align: left; }
+.out .btn { text-align: center; text-decoration: none; }
+#nosound { width: min(92vw, 420px); max-height: 88vh; overflow: auto; border: 0; border-radius: 18px; padding: 20px; background: var(--card); color: inherit; }
+#nosound::backdrop { background: rgba(0, 0, 0, .45); }
+#nosound h3 { margin: 0 0 10px; }
+#nosound ol { margin: 0 0 14px; padding-left: 1.3em; line-height: 1.6; }
+#nosound .btn { margin-top: 8px; }
