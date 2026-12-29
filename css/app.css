@@ -490,3 +490,7 @@ h3.sec + .grid { margin-top: 8px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; } .confetti i { position: absolute; top: -16px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .9; } }
 .grid > .tcard:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+/* 三、四個人的聊天：每個人一個顏色的圓圈 */
+.d-msg small i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #6b7a90; color: #fff; font: 700 .7rem/1 inherit; font-style: normal; } .d-msg.p1 small i { background: var(--ci); }
+.d-msg.p2 small i { background: #2f8f7a; } .d-msg.p2 p { background: #e0f3ee; } .d-msg.p3 small i { background: #8a5bb5; } .d-msg.p3 p { background: #f0e8f8; }
+.d-email .d-kv div { grid-template-columns: 64px 1fr; }

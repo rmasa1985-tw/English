@@ -25,7 +25,7 @@ function block([k, ...v], d, first) {
     case 'list': return `<ul class="d-list">${v[0].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     case 'kv': return `<dl class="d-kv">${v[0].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
     case 'table': return `<div class="d-tw"><table>${v[0].map((r, i) => `<tr>${r.map((c) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table></div>`;
-    case 'msg': return `<div class="d-msg${v[0] === first ? '' : ' me'}"><small>${esc(v[0])} · ${esc(v[1])}</small><p>${esc(v[2])}</p></div>`;
+    case 'msg': return `<div class="d-msg p${first.indexOf(v[0]) % 4}${first.indexOf(v[0]) === 1 ? ' me' : ''}"><small><i>${esc(v[0][0])}</i>${esc(v[0])} · ${esc(v[1])}</small><p>${esc(v[2])}</p></div>`;
     case 'stars': return `<div class="d-rev"><b aria-label="${v[0]} stars">${'★'.repeat(v[0])}<i>${'★'.repeat(5 - v[0])}</i></b><small>${esc(v[1])}</small><p>${esc(v[2])}</p></div>`;
     default: return `<p>${esc(v[0])}</p>`;
   }
@@ -33,6 +33,6 @@ function block([k, ...v], d, first) {
 
 /** photo：有照片時放在最上面；載不到就整塊拿掉（app.js 的 error 監聽）。 */
 export function docHTML(d, photo) {
-  const first = d.blocks.find((b) => b[0] === 'msg')?.[1];
+  const first = [...new Set(d.blocks.filter((b) => b[0] === 'msg').map((b) => b[1]))]; // 聊天的人，照出現順序
   return `<article class="doc d-${d.type} c-${d.color} en" lang="en">${photo ? `<img class="d-photo" src="./pics/${photo}.webp" width="880" height="440" alt="" data-docpic="1">` : ''}<div class="d-body">${d.blocks.map((b) => block(b, d, first)).join('')}</div></article>`;
 }
