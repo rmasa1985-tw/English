@@ -66,7 +66,7 @@ function paintChunk(a, b) {
       const T = THEME[I.id], sl = sandLine(x, y);
       if (d > sl) { const n = noise(x * 1.6, y * 1.6) + (by - .5) * .35; c = d > -.28 ? I.id === 'snow' || I.id === 'moon' ? T.A[0] : WET : T.A[n < .4 ? 0 : n < .72 ? 1 : 2]; if (hash(gi, gj) > .994) c = T.A[0]; }
       else {
-        const n = noise(x * .45, y * .45) * .75 + noise(x * 1.7, y * 1.7) * .35 + (by - .5) * .16; c = T.G[n < .34 ? 0 : n < .56 ? 1 : n < .84 ? 2 : 3]; if (d > sl - .16) c = T.G[0];
+        const n = noise(x * .45, y * .45) * .75 + noise(x * 1.7, y * 1.7) * .35 + (by - .5) * .16; c = T.G[n < .34 ? 0 : n < .56 ? 1 : n < .84 ? 2 : 3]; if (d > sl - .16) c = T.G[0]; if (I.id === 'home') { const w = FX.snowAt(x, y, by); if (w) c = w; }
         const h = hash(gi, gj); if (h > .9965) px.push(i, j, 0, T); else if (h < .0009) px.push(i, j, 1 + (h * 1e5 | 0) % 3, T);
       }
     }
@@ -101,7 +101,7 @@ function plantWorld() {                                                    // �
       const [X, Y] = iso(x + .5, y + .5), r = hash(x, y); if (shore(x + .5, y + .5) > -.3) continue; const beach = sand(x + .5, y + 1.6) || sand(x + .5, y + .5); if (byCave(x, y)) continue;
       if (signs.some(([a, b]) => x + .5 > a - 1.2 && x + .5 < a + 2.6 && y + .5 > b - 1.2 && y + .5 < b + 2.6)) continue; if (r > (beach ? .3 : .8)) continue; const ox = (hash(y, x) - .5) * 8 | 0, i = r * 90 | 0, palmy = beach && q.isl === 'coco' && r < .16;
       if (beach && !palmy) { fixed.push({ s: WEED[2 + i % 2], x: X + ox, y: Y + 2, d: Y }); continue; }
-      if (r < .62 && !ready && deep(x, y, q.id)) { const s = q.isl === 'home' ? TREES[noise(x * .3, y * .3) > .52 ? 3 + i % 2 : i % 3] : T.tree(i); fixed.push({ s, x: X + ox, y: Y + 2, d: Y, flip: r * 40 % 1 > .5, sh: 1 }); }
+      if (r < .62 && !ready && deep(x, y, q.id)) { const s = q.isl === 'home' ? TREES[noise(x * .3, y * .3) > .52 ? 3 + i % 2 : i % 3] : T.tree(i); fixed.push({ s, x: X + ox, y: Y + 2, d: Y, flip: r * 40 % 1 > .5, sh: 1, home: q.isl === 'home' }); }
       else fixed.push({ s: (T.weed || WEED)[[0, 1, 0, 1, 4, 2, 0, 1, 3][i % 9]], x: X + ox, y: Y + 3, d: Y, flip: r * 40 % 1 > .5 });
     } }
   for (const n of signs) { const [X, Y] = iso(...n); fixed.push({ s: SIGN, x: X, y: Y + 3, d: Y + 6 }); }
@@ -413,11 +413,11 @@ function draw() {
   { const vx = x => (x / 16), u0 = cx / 16, u1 = (cx + VW) / 16, w0 = cy / 8 - 2, w1 = (cy + VH) / 8 + 2;                                       // 看得到的格子：雜草地的暗色、水泥
     for (let q = Math.floor(w0); q <= w1; q++) for (let p = Math.floor(u0) - 1; p <= u1 + 1; p++) { if ((p + q) & 1) continue; const x = (p + q) / 2, y = (q - p) / 2, k = x + ',' + y, c = TILE.get(k); if (!c) continue; if (!S.open[c]) { if (!isPier(x + .5, y + .5)) G.drawImage(WILD, p * 16 - 16, q * 8); } else if (S.pave[k]) put(CEMENT.s, p * 16, q * 8 + 8); } }
   for (const o of fixed) if (o.sh && vis(o.x, o.y, 100)) o.sh > 1 ? shadow(G, o.x + 4, o.y - 3, 22) : G.drawImage(TREESHADE, o.x - 12, o.y - 7);
-  G.drawImage(houseShade, hx - 80, hy); const list = [...strips];
-  for (const o of fixed) if (vis(o.x, o.y, 100)) list.push(o);
+  G.drawImage(houseShade, hx - 80, hy); const list = [...strips], roof = FX.cap(HOUSE, 4).c;
+  for (const o of fixed) if (vis(o.x, o.y, 100)) list.push(o.home ? { ...o, s: FX.cap(o.s) } : o);
   for (const [k, v] of Object.entries(S.items)) {
     const it = ITEMS[v], [x, y] = unkey(k);
-    if (it.w) { const [X, Y] = iso(x, y); if (!vis(...iso(x + it.w / 2, y + it.d / 2), 150)) continue; const sh = shade(it.w, it.d); G.drawImage(sh, X - sh.ox, Y); for (const [i, d] of slices(v)) list.push({ cut: i, s: it.s, x: X - it.s.ax + i, y: Y - it.s.ay, d: Y + d }); continue; }
+    if (it.w) { const [X, Y] = iso(x, y); if (!vis(...iso(x + it.w / 2, y + it.d / 2), 150)) continue; const sh = shade(it.w, it.d); G.drawImage(sh, X - sh.ox, Y); for (const [i, d] of slices(v)) list.push({ cut: i, s: FX.season === 'winter' && isleAt(x, y) === 'home' ? FX.cap(it.s) : it.s, x: X - it.s.ax + i, y: Y - it.s.ay, d: Y + d }); continue; }
     const [X, Y] = iso(x + .5, y + .5); if (!vis(X, Y)) continue;
     if (it.flat) { const c = S.crops[k]; put(v === 'bed' && (c?.w > 0 || sprinkled.has(k)) ? SOIL_WET : it.s, X, Y); if (v === 'bed' && !c && S.idle[k] && now() - S.idle[k] > FALLOW * .6) { put(TUFT, X - 6, Y + 3); put(TUFT, X + 6, Y + 1); } if (c) list.push({ crop: c, x: X, y: Y + 4, d: Y + 1, k }); continue; }
     if (v === 'planter') { const c = S.crops[k]; shadow(G, X + 2, Y + 3, 13); list.push({ s: c?.w > 0 || sprinkled.has(k) ? it.wet : it.s, x: X, y: Y, d: Y }); if (c) list.push({ crop: c, x: X, y: Y - 2, d: Y + 1, k }); continue; }
@@ -431,7 +431,7 @@ function draw() {
   if (askW && now() - askWT < 6000) { for (const [x, y] of plot(askW).tiles) mark(x, y, '#fff3b0'); }
   for (const t of tasks) if (!t.pal) mark(t.x, t.y, '#fff3b0'); if (task && !task.pal) mark(task.x, task.y, '#fff3b0');
   if (keys.size || me.kb) { const f = facing(); if (f) mark(f[0], f[1], '#ffffff'); }
-  for (const trader of stands) if (vis(trader.X, trader.Y, 100)) { const [X, Y] = iso(trader.x, trader.y), sh = shade(2, 2), n = Math.hypot(me.x - trader.x, me.y - trader.y) < 5; G.drawImage(sh, trader.X - sh.ox, trader.Y); if (trader.who !== 'mine') shadow(G, X, Y, 7, .25); list.push({ s: trader.N.stall, x: trader.X, y: trader.Y, d: trader.d }); if (trader.who === 'mine') { if (n || T % 6 < 3) list.push({ s: PICKI, x: trader.X - 14, y: trader.Y - 8 + Math.round(Math.sin(T * 3) * 1.5), d: trader.d + .1 }); } else list.push({ man: n ? dirOf(me.x - trader.x, me.y - trader.y) : 0, x: X, y: Y, d: Y, near: n, N: trader.N }); }
+  for (const trader of stands) if (vis(trader.X, trader.Y, 100)) { const [X, Y] = iso(trader.x, trader.y), sh = shade(2, 2), n = Math.hypot(me.x - trader.x, me.y - trader.y) < 5; G.drawImage(sh, trader.X - sh.ox, trader.Y); if (trader.who !== 'mine') shadow(G, X, Y, 7, .25); list.push({ s: FX.cap(trader.N.stall), x: trader.X, y: trader.Y, d: trader.d }); if (trader.who === 'mine') { if (n || T % 6 < 3) list.push({ s: PICKI, x: trader.X - 14, y: trader.Y - 8 + Math.round(Math.sin(T * 3) * 1.5), d: trader.d + .1 }); } else list.push({ man: n ? dirOf(me.x - trader.x, me.y - trader.y) : 0, x: X, y: Y, d: Y, near: n, N: trader.N }); }
   if (S.boat) { const I = ISLE[isleAt(me.x, me.y)], [X, Y] = iso(...I.moor); list.push({ s: BOATS[S.boat].s, x: X, y: Y + Math.round(Math.sin(T * 1.4)), d: Y }); }
   for (const s of shells) { const [X, Y] = iso(s.x + .5, s.y + .5); list.push({ s: SHELL, x: X, y: Y + 2 + (Math.sin(T * 3 + s.x) > .9 ? -1 : 0), d: Y }); }
   for (const p of pals) { const [X, Y] = iso(p.x, p.y), h = p.jump > 0 ? Math.sin(p.jump / .5 * Math.PI) * 9 : p.hop ? Math.abs(Math.sin(p.hop * 9)) * p.a.hop : 0; if (vis(X, Y)) { shadow(G, X, Y, Math.max(5, p.a.s.w * .4 | 0), .22); const mu = muddy(p.k), q = p.a.dirs ? p.a.dirs[p.dir || 0] : p.a.s; list.push({ s: mu ? muddyArt(q) : q, x: X, y: Y + 1 - h, d: Y, flip: !p.a.dirs && p.left }); if (mu) list.push({ s: FLIES[(T * 6 | 0) & 1], x: X + Math.sin(T * 2 + p.x) * 5, y: Y - q.h - 1 - h, d: Y + .1 }); if (blue(p.k)) list.push({ s: TEAR, x: X + 6, y: Y - q.h + 4 + Math.round(T * 8 % 5) - h, d: Y + .1 }); } }
@@ -440,7 +440,7 @@ function draw() {
   if (!isNight() && !rain) for (const f of flies) { const [X, Y] = iso(f.x, f.y); list.push({ s: FLY[(T * 9 + f.i | 0) % 2], x: X + Math.sin(T * 1.7 + f.t) * 7, y: Y - 13 + Math.sin(T * 2.6 + f.t) * 5, d: Y + 6 }); }
   list.sort((a, b) => a.d - b.d);                                          // STEP 5：由遠到近畫，走到後面就會被擋住
   for (const o of list) {
-    if (o.strip !== undefined) G.drawImage(HOUSE.c, o.strip, 0, 6, HOUSE.pix.h, o.x, o.y, 6, HOUSE.pix.h);
+    if (o.strip !== undefined) G.drawImage(roof, o.strip, 0, 6, HOUSE.pix.h, o.x, o.y, 6, HOUSE.pix.h);
     else if (o.cut !== undefined) G.drawImage(o.s.c, o.cut, 0, 6, o.s.h, o.x, o.y, 6, o.s.h);
     else if (o.me) { const moving = me.moving, f = moving ? 1 + (me.walk * 11 | 0) % 6 : 0, up = me.act > 0 && !moving ? Math.round(Math.sin(me.act * 9)) : 0; G.drawImage(look[me.dir][f], Math.round(o.x) - 11, Math.round(o.y) - 28 + (up > 0 ? 1 : 0)); if (me.act > 0 && me.tool) put(me.tool, me.tx - 4, me.ty - 18 + up, me.tx > o.x); }
     else if (o.boss) { G.drawImage(person(BOSS.look)[boss.dir][boss.walk ? 1 + (boss.walk | 0) % 6 : 0], Math.round(o.x) - 11, Math.round(o.y) - 28); put(PICKI, o.x + 1, o.y - 31 + Math.round(Math.sin(T * 3) * 1.5)); }
@@ -453,6 +453,7 @@ function draw() {
   for (let i = 0; i < 4; i++) { const k = (T * .22 + i / 4) % 1, r = 1 + k * 4 | 0; if (k < .9) { G.fillStyle = `rgba(255,255,255,${k < .5 ? .75 : .45})`; const x = Math.round(hx - HOUSE.ox + HOUSE.smoke[0] + Math.sin(k * 5 + i) * 3 + k * 9), y = Math.round(hy - HOUSE.oy + HOUSE.smoke[1] - k * 34); G.fillRect(x - r, y - r + 1, r * 2, r * 2 - 2); G.fillRect(x - r + 1, y - r, r * 2 - 2, r * 2); } }
   for (const b of bits) { if (b.s) put(b.s, b.x, b.y); else { G.fillStyle = b.c; G.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); } }
   if (rain) { G.fillStyle = 'rgba(215,236,255,.75)'; for (let i = 0; i < VW * VH / 420; i++) { const x = cx + (hash(i, 1) * VW + T * -40 + 1e4 * VW) % VW, y = cy + (hash(i, 2) * VH + T * 330 * (1 + hash(i, 3) * .4)) % VH; G.fillRect(x | 0, y | 0, 1, 5); } }
+  const sky = { cx, cy, VW, VH, T, clock: S.clock, rain }; FX.air(G, sky);
   let L = light(); if (rain) L = L.map((v, i) => v * [.8, .86, .95][i] | 0);
   if (L[0] < 255 || L[1] < 255 || L[2] < 255) { G.globalCompositeOperation = 'multiply'; G.fillStyle = `rgb(${L})`; G.fillRect(cx, cy, VW, VH); G.globalCompositeOperation = 'source-over'; }
   if (S.clock > .69 && S.clock < .985) {
@@ -462,7 +463,7 @@ function draw() {
     const [lx, ly] = iso(...LH); gl(GLOW_BIG, lx, ly - 73); const a = T * .5, bx = Math.cos(a), by = Math.sin(a) * .5;       // 燈塔的光慢慢轉
     for (const s of [1, -1]) for (const [len, o] of [[90, .08], [170, .06], [270, .05]]) { const w = len * .13, n = Math.hypot(bx, by); G.fillStyle = `rgba(255,214,150,${o})`; G.beginPath(); G.moveTo(lx, ly - 74); G.lineTo(lx + s * bx * len - by / n * w, ly - 74 + s * by * len + bx / n * w); G.lineTo(lx + s * bx * len + by / n * w, ly - 74 + s * by * len - bx / n * w); G.fill(); }
     for (const [x, y, p] of bugs) { const s = Math.sin(T * 1.4 + p); if (s > 0) { const h = ISLE[isleAt(me.x, me.y)], [X, Y] = iso((h.cx === undefined ? 0 : h.cx - 12) + x + Math.sin(T * .3 + p), (h.cy === undefined ? 0 : h.cy - 11) + y + Math.cos(T * .24 + p)); gl(GLOW_BUG, X, Y - 12 + s * 4); G.fillStyle = '#e6ff9a'; G.fillRect(Math.round(X), Math.round(Y - 12 + s * 4), 1, 1); } }
-    G.globalCompositeOperation = 'source-over';
+    FX.night(G, sky); G.globalCompositeOperation = 'source-over';
   }
 }
 function mark(x, y, c) { const [X, Y] = iso(x + .5, y + .5); G.fillStyle = c; for (let i = 0; i < 16; i += 2) { const h = 7 - i / 2; for (const s of [1, -1]) { G.fillRect(X + (s > 0 ? i : -i - 2), Y - h - 1, 2, 1); G.fillRect(X + (s > 0 ? i : -i - 2), Y + h, 2, 1); } } }
@@ -1104,7 +1105,7 @@ function boot(hot) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const gap = (performance.now() - last) / 1000; if (gap > 1) { grow(gap); care(Math.min(gap, CARE.away)); } last = performance.now(); } });
   addEventListener('resize', resize); requestAnimationFrame(loop);
 }
-window.garden = { gemPool, draw1, boss, moveBoss, look: (x, y) => { cam.free = true; [cam.x, cam.y] = iso(x, y); }, toWorld, spot: (x, y) => { const [X, Y] = iso(x, y); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; }, zoomInfo: () => ({ css, VW, VH, mag }), askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
+window.garden = { frame: () => { T += .016; draw(); }, weather: v => { rain = v; }, gemPool, draw1, boss, moveBoss, look: (x, y) => { cam.free = true; [cam.x, cam.y] = iso(x, y); }, toWorld, spot: (x, y) => { const [X, Y] = iso(x, y); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; }, zoomInfo: () => ({ css, VW, VH, mag }), askWho, openWardrobe, wild, openable, plot, askWild, explore, drink, giveWord, sellBar, staMax, cidOf, addPal, tired, hit, GOALS, get shells() { return shells; }, get tasks() { return tasks; }, get S() { return S; }, get seenT() { return seenT; }, tap, buildAt, movePal, me, fresh, setHouse, openHome, openFish, openBook, openShop, NEED, lock, market, today, useBuild, place, petOf, CARE, setBrush: b => { brush = b; }, get pals() { return pals; }, N: 34, blocked, buildable, land, openTrader, openMap, sail, qAnswer: () => qz?.ans, goTo, fallow, band, isleAt, get trader() { return stands[0]; }, get stands() { return stands; }, openStore, openMine, startMine, mineKey, gemWorth, bagPanel, stash, hayOf, get mn() { return S.mine; }, openPet, care, useOn, menu: k => { drawer = k; tray(); }, get chunks() { return chunks; }, FALLOW, route, get fq() { return fq; }, adopt, step, draw, iso, cam, setRain: v => rain = v, toScreen: (x, y) => { const [X, Y] = iso(x + .5, y + .5); return [(X - Math.round(cam.x) + VW / 2) * css, (Y - Math.round(cam.y) + VH / 2) * css]; } };
 window.claude?.hot?.snapshot(() => ({ save: pack() }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 }

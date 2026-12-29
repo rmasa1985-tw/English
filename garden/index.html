@@ -118,9 +118,10 @@ button.cell{font:inherit;box-shadow:none}button.cell:hover{background:#eef6ff}.c
 <script src="data-trader.js"></script>
 <script src="data-gems.js"></script>
 <script src="cross.js"></script>
+<script src="fx.js"></script>
 <script>
 // 資料檔少讀一個就不能開始：看不懂的作物、建築、寵物會被當成壞資料清掉。數字是最少要有的種類
-window.GAME_OK=(()=>{try{const n=o=>Object.keys(o).length;return n(CROPS)>=130&&n(FISH)>=130&&n(ITEMS)>=90&&n(ANIMALS)>=75&&n(PLOTS)>=150&&!!TRADER.stall&&!!FLORA.stall&&!!ITEMS.planter&&n(GEMS)>=90&&!!MINE_AT.moon.stall&&typeof makeCross==='function'}catch{return false}})();
+window.GAME_OK=(()=>{try{const n=o=>Object.keys(o).length;return n(CROPS)>=130&&n(FISH)>=130&&n(ITEMS)>=90&&n(ANIMALS)>=75&&n(PLOTS)>=150&&!!TRADER.stall&&!!FLORA.stall&&!!ITEMS.planter&&n(GEMS)>=90&&!!MINE_AT.moon.stall&&typeof makeCross==='function'&&typeof FX==='object'}catch{return false}})();
 if(!GAME_OK){let again=1;try{again=+sessionStorage.getItem('garden-retry')||0;sessionStorage.setItem('garden-retry',again+1)}catch{}
 const d=document.createElement('div');d.id='lost';d.style.cssText='position:fixed;inset:0;z-index:99;background:#26315a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:18px';d.append('花園的資料沒有讀完整。你的進度還在，請重新載入。');const b=document.createElement('button');b.textContent='重新載入';b.style.cssText='color:#26315a;padding:10px 20px';b.onclick=()=>location.reload();d.append(b);document.body.append(d);if(!again)setTimeout(()=>location.reload(),1200)}
 else try{sessionStorage.removeItem('garden-retry')}catch{}
