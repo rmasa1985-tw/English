@@ -237,7 +237,7 @@ export function readingQ(p, qi) {
     };
   }
   return {
-    kind: 'reading', type: 'mc', label: `${{ p6: '段落填空', multi: '多篇閱讀' }[p.kind] || '閱讀'} ${qi + 1}/${p.qs.length}`, title: p.title, passage: p.text, src: p.src, blank: p.kind === 'p6' ? qi + 1 : 0,
+    kind: 'reading', type: 'mc', label: `${{ p6: '段落填空', multi: '多篇閱讀', doc: '圖形閱讀' }[p.kind] || '閱讀'} ${qi + 1}/${p.qs.length}`, title: p.title, passage: p.text, doc: p.doc, photo: p.photo, src: p.src, blank: p.kind === 'p6' ? qi + 1 : 0,
     main: q, mainEn: true, choicesEn: true, choices, answer: choices.indexOf(o[a]), explain: zh,
   };
 }

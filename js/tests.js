@@ -59,9 +59,10 @@ export function placement(opts = {}) {
     return null;
   }
   function readingTask(L) {
+    const doc = usedRead.size % 2 === 0; // 圖形閱讀和一般短文輪流
     for (const d of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
       const opts = [];
-      READING.filter((p) => !p.lines && p.lv === L + d).forEach((p) => p.qs.forEach((_, qi) => {
+      READING.filter((p) => !p.lines && !!p.doc === doc && p.lv === L + d).forEach((p) => p.qs.forEach((_, qi) => {
         if (!usedRead.has(p.id + qi)) opts.push([p, qi, !state.reading[p.id]]);
       }));
       if (!opts.length) continue;
@@ -129,7 +130,7 @@ export function placement(opts = {}) {
   };
 }
 
-/** 升級考：目前等級的單字／句子 8 題（填空選字、拼字、排句）＋ 文法 4 題 ＋ 聽力 3 題 ＋ 一篇閱讀。答對 80% 過關。 */
+/** 升級考：目前等級的單字／句子 8 題（填空選字、拼字、排句）＋ 文法 4 題 ＋ 聽力 3 題 ＋ 一份圖形閱讀 ＋ 一篇短文。答對 80% 過關。 */
 export function levelUpTasks(typing, sound = true) {
   const L = state.level;
   const items = ITEMS.filter((it) => it.lv === L && (it.kind === 'vocab' || it.kind === 'phrase') && !it.topic && !it.city);
@@ -147,7 +148,68 @@ export function levelUpTasks(typing, sound = true) {
   const hear = shuffle(ITEMS.filter((it) => it.kind === 'listening' && it.lv === L));
   const p2 = [...hear.filter((it) => it.pic).slice(0, 1), ...hear.filter((it) => !it.pic).slice(0, 2)] // 看圖 1 題、選回應 2 題
     .map((it) => ({ t: 'q', id: it.id, mode: 'practice', kind: sound ? 'p2-audio' : 'p2-read' }));
-  const passage = shuffle(READING.filter((p) => !p.lines && p.lv === L))[0];
-  const read = passage ? passage.qs.map((_, qi) => ({ t: 'read', pid: passage.id, qi })) : [];
+  const read = [true, false].flatMap((doc) => shuffle(READING.filter((p) => !p.lines && !!p.doc === doc && p.lv === L)).slice(0, 1))
+    .flatMap((p) => p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })));
   return [...shuffle([...main, ...gram, ...p2]), ...read];
+}
+
+// ── 模擬考（精簡版）─────────────────────────
+// 照多益的順序：Part 1～7，題數約是正式考試的三成。中途不公布答案，考完才檢討。
+export const PARTS = { 1: '照片描述', 2: '應答問題', 3: '簡短對話', 4: '簡短獨白', 5: '句子填空', 6: '段落填空', 7: '閱讀測驗' };
+const LV_MIX = [3, 2, 4, 3, 5, 4, 2, 4, 3, 5]; // 正式考試從簡單到難都有
+
+/** 用作答結果估分（和實力測驗同一套算法）。 */
+function estimate(hist) {
+  let post = GRID.map((x) => Math.exp(-((x - 550) ** 2) / (2 * 400 ** 2)));
+  for (const h of hist) {
+    post = post.map((w, i) => w * (h.right ? pRight(GRID[i], h.lv, h.guess) : 1 - pRight(GRID[i], h.lv, h.guess)));
+    const m = Math.max(...post); post = post.map((w) => w / m);
+  }
+  const z = post.reduce((a, b) => a + b, 0), mean = GRID.reduce((m, x, i) => m + x * post[i], 0) / z;
+  const sd = Math.sqrt(GRID.reduce((m, x, i) => m + (x - mean) ** 2 * post[i], 0) / z), half = Math.max(45, 1.5 * sd);
+  return { score: round5(clamp(mean, 10, 990)), lo: round5(clamp(mean - half, 10, 990)), hi: round5(clamp(mean + half, 10, 990)) };
+}
+
+export function mock({ sound = true } = {}) {
+  let k = 0;
+  const near = (list, lv) => shuffle(list).sort((a, b) => Math.abs(a.lv - lv) - Math.abs(b.lv - lv));
+  const freshFirst = (list, seen) => { const f = list.filter((x) => !seen(x)); return f.length ? f : list; };
+  /** 挑 n 個，難度照 LV_MIX 輪流；同一張圖只出一次，沒做過的先出。 */
+  const pick = (list, n, seen) => {
+    const out = [], shots = new Set();
+    for (let i = 0; i < n; i++) {
+      const left = list.filter((x) => !out.includes(x) && !(x.shot && shots.has(x.shot))); if (!left.length) break;
+      const want = LV_MIX[k++ % LV_MIX.length], close = left.filter((x) => Math.abs(x.lv - want) <= 1);
+      const got = near(freshFirst(close.length ? close : left, seen), want)[0];
+      out.push(got); if (got.shot) shots.add(got.shot);
+    }
+    return out;
+  };
+  const did = (it) => !!state.items[it.id], read = (p) => !!state.reading[p.id], of = (f) => ITEMS.filter(f), sets = (f) => READING.filter(f);
+  const one = (part, list, make, guess = 0.25) => list.map((it) => ({ t: 'pq', part, lv: it.lv, guess, build: () => make(it) }));
+  const many = (part, list) => list.flatMap((p) => p.qs.map((_, qi) => ({ t: 'pq', part, lv: p.lv, guess: 0.25, build: () => Q.readingQ(p, qi) })));
+  const tasks = [
+    ...(sound ? [
+      ...one(1, pick(of((it) => it.pic), 4, did), (it) => Q.make(it, 'test', { sound: true })),
+      ...one(2, pick(of((it) => it.kind === 'listening' && !it.pic), 8, did), (it) => Q.make(it, 'test', { sound: true, kind: 'p2-audio' }), 1 / 3),
+      ...many(3, pick(sets((p) => p.lines && p.kind !== 'talk'), 3, read)),
+      ...many(4, pick(sets((p) => p.lines && p.kind === 'talk'), 2, read)),
+    ] : []),
+    ...one(5, shuffle([...pick(of((it) => it.kind === 'grammar'), 7, did), ...pick(of((it) => it.kind === 'vocab' && !it.topic && !it.city), 5, did)]), (it) => (it.kind === 'grammar' ? Q.grammarQ(it) : Q.make(it, 'test', { kind: 'cloze-mc', sound: false, typing: false }))),
+    ...many(6, pick(sets((p) => p.kind === 'p6'), 1, read)),
+    ...many(7, [...pick(sets((p) => p.doc), 2, read), ...pick(sets((p) => !p.lines && !p.doc && p.kind !== 'p6' && p.kind !== 'multi'), 1, read), ...pick(sets((p) => p.kind === 'multi'), 1, read)]),
+  ];
+  const hist = [];
+  let pos = 0;
+  return {
+    total: tasks.length,
+    count: () => pos,
+    next() { const x = tasks[pos++]; if (!x) return null; x.q = x.build(); x.no = pos; return x; },
+    record(result, task, given) { hist.push({ part: task.part, lv: task.lv, guess: task.guess, right: result === 'right', task, i: given.i }); },
+    result() {
+      const parts = {};
+      for (const h of hist) { const p = parts[h.part] || (parts[h.part] = { n: 0, c: 0 }); p.n++; if (h.right) p.c++; }
+      return { ...estimate(hist), n: hist.length, c: hist.filter((h) => h.right).length, parts, wrong: hist.filter((h) => !h.right), full: sound };
+    },
+  };
 }

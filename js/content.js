@@ -17,12 +17,14 @@ import SCENES6 from './part1/scenes6.js';
 import MORE4 from './part1/more4.js';
 import MORE5 from './part1/more5.js';
 import MORE6 from './part1/more6.js';
+import { DOCS } from './data-docs.js';
+import { docText } from './docs.js';
 import { VOA_WORDS, VOA_READING } from './data-voa.js';
 import { CITIES as RAW_CITIES, HOME, LAND } from './data-world.js';
 
 const VOCAB = [...V1, ...VOCAB_MORE, ...WORDS, ...VOA_WORDS];
 const GRAMMAR = [...G1, ...GRAMMAR_MORE, ...GRAMMAR2, ...GRAMMAR3];
-const RAW_READING = [...R1, ...READING_MORE, ...READING2, ...READING3, ...VOA_READING, ...[...TALKS, ...TALKS2].map((t) => ({ ...t, text: t.lines.map(([who, s]) => (t.kind === 'talk' ? s : `${who}: ${s}`)).join('\n') }))];
+const RAW_READING = [...R1, ...READING_MORE, ...READING2, ...READING3, ...DOCS.map((d) => ({ ...d, kind: 'doc', text: docText(d.doc) })), ...VOA_READING, ...[...TALKS, ...TALKS2].map((t) => ({ ...t, text: t.lines.map(([who, s]) => (t.kind === 'talk' ? s : `${who}: ${s}`)).join('\n') }))];
 
 // 多益沒有 L1–L5 這種官方分級，官方證書是依分數分成 5 種顏色（橘 10–215、棕 220–465、綠 470–725、藍 730–855、金 860–990）。
 // App 的等級邊界對齊證書顏色，綠色證書範圍很寬，所以拆成兩級。

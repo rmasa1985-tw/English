@@ -1,7 +1,10 @@
 import { svgOf } from './part1/scene-kit.js';
+import { PHOTOS } from './part1/photos.js';
 import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, MAX_LEVEL, SCENES, TOPICS, TOPIC_BY_ID, CITIES, CITY_BY_ID, HOME, LAND, plain } from './content.js';
 import { state, save, today, logDay, dayLabel, exportJSON, importJSON, resetAll, DEFAULT_SETTINGS, addTime } from './store.js';
 import * as srs from './srs.js';
+import { docHTML } from './docs.js';
+import { heroSVG, ringSVG, confetti, partOfDay, GREET } from './hero.js';
 import * as Q from './quiz.js';
 import * as T from './tests.js';
 import * as coins from './coins.js';
@@ -31,7 +34,13 @@ function speak(text) {
 }
 function sayForced(text) { configure(state.settings.voice, state.settings.rate); rawSpeak(text); }
 function playLines(q, rate = state.settings.rate) { configure(state.settings.voice, rate); rawSpeakSeq(q.lines, rate, q.second); }
-function speakSeq(list, rate, who) { configure(state.settings.voice, state.settings.rate); rawSpeakSeq(list, rate, who); } // who：每一句是第幾個人唸的。一定要傳下去，不然選項的聲音會不一樣
+function speakSeq(list, rate, who) { configure(state.settings.voice, state.settings.rate); rawSpeakSeq(list, rate, who, nowSaying); } // who：每一句是第幾個人唸的。一定要傳下去，不然選項的聲音會不一樣
+
+/** 全部重聽的時候，把正在唸的那一列亮起來。n 是第幾句，-1 是唸完了。 */
+function nowSaying(n) {
+  const rows = app.querySelectorAll('[data-line]');
+  rows.forEach((el) => el.classList.toggle('saying', +el.dataset.line === n));
+}
 
 function toast(msg) {
   const el = document.createElement('div');
@@ -184,10 +193,11 @@ function vHome() {
   const memTotal = Math.max(1, mem.seen);
 
   return `
+  <div class="scene t-${partOfDay()}">${heroSVG()}
   <header class="top">
-    <div><div class="eyebrow">${fmtDate()}</div><h1>今天也來一點英文</h1></div>
+    <div><div class="eyebrow">${fmtDate()}</div><h1>${GREET[partOfDay()]}</h1></div>
     <button class="lvl" data-act="tab" data-v="tests" style="--lv:${LEVELS[L].color}">L${L} ${LEVELS[L].name}${state.estimate ? `<small>約 ${state.estimate} 分</small>` : ''}</button>
-  </header>
+  </header></div>
   ${outHTML() || installTip()}
   ${hushTip()}
   <section class="card hero">
@@ -198,11 +208,8 @@ function vHome() {
       <div class="row"><button class="btn" data-act="extra">再學 5 個新的</button><button class="btn ghost" data-act="tab" data-v="practice">自由練習</button></div>
       <button class="btn ghost wide" data-act="daily" data-type="night">🌙 睡前溫習一下</button>`
     : `
-      <h2>今日任務</h2>
-      <div class="stats3">
-        <div><b>${due}</b><span>要複習</span></div>
-        <div><b>${allow}</b><span>新內容</span></div>
-        <div><b>~${srs.ROUND / 60}</b><span>分鐘一組</span></div>
+      <div class="todo">${ringSVG(Math.round((state.log[t]?.sec || 0) / 60), srs.ROUND / 60)}
+        <div><h2>今日任務</h2><p class="muted">要複習 <b>${due}</b> · 新內容 <b>${allow}</b><br>一組約 ${srs.ROUND / 60} 分鐘</p></div>
       </div>
       <button class="btn big" data-act="daily" data-type="daily">開始</button>
       <div class="row">
@@ -261,34 +268,33 @@ function vHome() {
 function vPractice() {
   const mis = srs.mistakes().length;
   const seenTyping = Object.keys(state.items).filter((id) => BY_ID.get(id)?.kind !== 'grammar' && BY_ID.has(id)).length;
+  const card = (act, data, icon, name, desc, meta, off) => `<button class="tcard" data-act="${act}" ${data} ${off ? 'disabled' : ''}><span class="ic">${icon}</span><b>${name}</b><small>${desc}</small><small class="meta">${meta}</small></button>`;
+  const cat = (id) => {
+    const c = srs.CATS.find((x) => x.id === id), m = srs.memoryStats(c.filter), d = srs.dueList(c.filter).length;
+    return card('practice', `data-c="${id}"`, c.icon, c.name, c.desc, `學過 ${m.seen}/${m.total}${d ? ` · <em>${d} 待複習</em>` : ''}`);
+  };
+  const read = (f) => { const l = READING.filter(f); return `${l.filter((p) => state.reading[p.id]).length}/${l.length}`; };
+  const kind = (k, icon, name, desc) => card('practice-kind', `data-k="${k}"`, icon, name, desc, `${read((p) => p.kind === k)} 組做過`);
+  const did = (k) => Object.values(state.log).reduce((n, l) => n + (l[k] || 0), 0);
+  // 照多益的 Part 分組，想補哪一塊一眼就找得到
+  const groups = [
+    ['🎧 聽力', 'blue', [cat('picture'), cat('listening'),
+      card('practice-talk', '', '🎙️', '短對話聽力', 'Part 3、4 題型', `${read((p) => p.lines)} 段聽過`),
+      card('skill', 'data-k="d"', '✍️', '整句聽寫', '聽一句，打一句', `做過 ${did('di')} 句`),
+      card('skill', 'data-k="s"', '🗣️', '跟讀', '跟著唸，練開口', `唸過 ${did('sh')} 句`)]],
+    ['📖 閱讀', 'green', [cat('grammar'), kind('p6', '🧷', '段落填空', 'Part 6 題型'), kind('doc', '🪧', '圖形閱讀', 'Part 7・廣告公告訊息'),
+      card('practice-read', '', '📰', '短文閱讀', 'Part 7 題型', `${read((p) => !p.lines && !p.doc)} 篇讀過`), kind('multi', '🗂️', '多篇閱讀', 'Part 7 對照題')]],
+    ['📘 單字', 'gold', [cat('vocab'), cat('life'), cat('voa'),
+      card('mistakes', '', '📕', '錯題本', '答錯過的再練一次', `${mis} 個`, !mis),
+      card('typing', '', '⌨️', '打字挑戰', '學過的字全部拼一次', seenTyping >= 4 ? '10 題' : '先學幾個字再來', seenTyping < 4)]],
+    ['🧳 旅遊和工作', 'coral', [cat('travel'), cat('mice'), cat('email')]],
+  ];
   return `
   <header class="top"><div><h1>自由練習</h1><p class="muted">想加強哪一塊就點哪一塊，每次約 10 題。</p></div></header>
   <button class="tripbar" data-act="tab" data-v="trip">
     <span class="ic">🧳</span><span><b>獨旅情境</b><small>機場、海關、轉機、住宿、餐廳、購物…10 個情境・附「給對方看」小抄</small></span><span class="go">›</span>
   </button>
-  <div class="grid">
-    ${srs.CATS.map((c) => {
-      const m = srs.memoryStats(c.filter);
-      const d = srs.dueList(c.filter).length;
-      return `<button class="tcard" data-act="practice" data-c="${c.id}">
-        <span class="ic">${c.icon}</span><b>${c.name}</b><small>${c.desc}</small>
-        <small class="meta">學過 ${m.seen}/${m.total}${d ? ` · <em>${d} 待複習</em>` : ''}</small></button>`;
-    }).join('')}
-    ${[['p6', '🧷', '段落填空', 'Part 6 題型'], ['multi', '🗂️', '多篇閱讀', 'Part 7 對照題']].map(([k, ic, name, desc]) => `<button class="tcard" data-act="practice-kind" data-k="${k}"><span class="ic">${ic}</span><b>${name}</b><small>${desc}</small>
-      <small class="meta">${READING.filter((p) => p.kind === k && state.reading[p.id]).length}/${READING.filter((p) => p.kind === k).length} 組做過</small></button>`).join('')}
-    <button class="tcard" data-act="practice-read"><span class="ic">📰</span><b>短文閱讀</b><small>Part 7 題型</small>
-      <small class="meta">${READING.filter((p) => !p.lines && state.reading[p.id]).length}/${READING.filter((p) => !p.lines).length} 篇讀過</small></button>
-    <button class="tcard" data-act="practice-talk"><span class="ic">🎙️</span><b>短對話聽力</b><small>Part 3、4 題型</small>
-      <small class="meta">${READING.filter((p) => p.lines && state.reading[p.id]).length}/${READING.filter((p) => p.lines).length} 段聽過</small></button>
-    <button class="tcard" data-act="skill" data-k="d"><span class="ic">✍️</span><b>整句聽寫</b><small>聽一句，打一句</small>
-      <small class="meta">做過 ${Object.values(state.log).reduce((n, l) => n + (l.di || 0), 0)} 句</small></button>
-    <button class="tcard" data-act="skill" data-k="s"><span class="ic">🗣️</span><b>跟讀</b><small>跟著唸，練開口</small>
-      <small class="meta">唸過 ${Object.values(state.log).reduce((n, l) => n + (l.sh || 0), 0)} 句</small></button>
-    <button class="tcard" data-act="mistakes" ${mis ? '' : 'disabled'}><span class="ic">📕</span><b>錯題本</b><small>答錯過的再練一次</small>
-      <small class="meta">${mis} 個</small></button>
-    <button class="tcard" data-act="typing" ${seenTyping >= 4 ? '' : 'disabled'}><span class="ic">⌨️</span><b>打字挑戰</b><small>學過的字全部拼一次</small>
-      <small class="meta">${seenTyping >= 4 ? '10 題' : '先學幾個字再來'}</small></button>
-  </div>
+  ${groups.map(([name, tone, cards]) => `<h3 class="sec">${name}</h3><div class="grid g-${tone}">${cards.join('')}</div>`).join('')}
   <section class="card">
     <div class="card-h"><h3>🗞️ VOA 選讀</h3><span class="muted small">${READING.filter((p) => p.src && state.reading[p.id]).length}/${READING.filter((p) => p.src).length} 篇讀過</span></div>
     ${READING.filter((p) => p.src).map((p) => `<button class="btn ghost wide" data-act="voa" data-p="${p.id}">${state.reading[p.id] ? '✓ ' : ''}L${p.lv}　${esc(p.title)}</button>`).join('')}
@@ -524,21 +530,29 @@ function vTests() {
   const tests = state.tests.slice().reverse();
   const last = state.tests.filter((x) => x.kind === 'placement').slice(-1)[0];
   const since = last ? today() - last.day : null;
+  const lastMock = state.tests.filter((x) => x.kind === 'mock').slice(-1)[0];
   return `
   <header class="top"><div><h1>能力檢測</h1><p class="muted">知道自己在哪裡，才知道往哪裡走。</p></div></header>
   <section class="card">
     <div class="card-h"><h3>📏 實力測驗</h3>${last ? `<span class="muted small">上次 ${dayLabel(last.day)}</span>` : ''}</div>
-    <p>30 題，全英文（單字填空、文法、聽力 Part 2、閱讀），難度會跟著你的表現調整。估分會扣掉猜對的機率，題目優先挑你沒學過的，<b>不灌水</b>。建議<b>每個月</b>測一次。</p>
+    <p>30 題，全英文（單字填空、文法、聽力 Part 2、閱讀），有照片題和圖形閱讀，難度會跟著你的表現調整。估分會扣掉猜對的機率，題目優先挑你沒學過的，<b>不灌水</b>。建議<b>每個月</b>測一次。</p>
     ${last ? `<p class="score">${last.lo ? `${last.lo}–${last.hi}` : `約 ${last.score}`} 分 <span class="muted small">L${last.level} ${LEVELS[last.level].name}${since !== null ? ` · ${since} 天前` : ''}</span></p>` : ''}
     <button class="btn wide" data-act="placement">開始測驗（約 12 分鐘）</button>
   </section>
   <section class="card">
+    <div class="card-h"><h3>📝 模擬考</h3>${lastMock ? `<span class="muted small">上次 ${dayLabel(lastMock.day)}</span>` : ''}</div>
+    <p>照多益的順序，從 Part 1 看照片考到 Part 7 閱讀（廣告、公告、訊息都有）。約 55 題，中途不公布答案，<b>考完再一起檢討</b>。</p>
+    ${lastMock ? `<p class="score">${lastMock.lo}–${lastMock.hi} 分 <span class="muted small">答對 ${lastMock.c}/${lastMock.n}</span></p>` : ''}
+    <button class="btn wide" data-act="mock">開始模擬考（約 35 分鐘）</button>
+    ${state.settings.sound && canSpeak() ? '' : '<p class="muted small">聽力題現在關著，所以只會考閱讀。</p>'}
+  </section>
+  <section class="card">
     <div class="card-h"><h3>🎓 升級考 ${L < MAX_LEVEL ? `L${L} → L${L + 1}` : ''}</h3></div>
     ${L < MAX_LEVEL ? `
-      <p>考這一級學過的內容（含拼字、排句子）＋文法＋聽力＋一篇閱讀，<b>答對 80%</b> 升級。</p>
+      <p>考這一級學過的內容（含拼字、排句子）＋文法＋聽力＋閱讀，<b>答對 80%</b> 升級。</p>
       <div class="bar"><i style="width:${pct(ready.ratio)}"></i></div>
       <p class="muted small">準備度：L${L} 有 ${ready.ok}/${ready.target} 個內容撐過 3 天以上（L${L} 共 ${ready.total} 個；達到目標就建議挑戰，也可以先試試看）。</p>
-      <button class="btn wide ${ready.ratio >= 1 ? '' : 'ghost'}" data-act="levelup">挑戰升級考（15 題左右）</button>`
+      <button class="btn wide ${ready.ratio >= 1 ? '' : 'ghost'}" data-act="levelup">挑戰升級考（20 題左右）</button>`
     : '<p>你已經在最高等級了。持續每天複習，並用實力測驗追蹤分數。</p>'}
   </section>
   <section class="card">
@@ -559,6 +573,7 @@ function vTests() {
         const range = x.lo ? `${x.lo}–${x.hi}` : `${x.score}`;
         return `<li><span>${dayLabel(x.day)}</span><span>實力測驗${x.v ? '' : '<small class="muted">（舊版）</small>'}</span><b>${range} 分${diff ? ` <small class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : ''}${diff}</small>` : ''}</b></li>`;
       }
+      if (x.kind === 'mock') return `<li><span>${dayLabel(x.day)}</span><span>模擬考${x.full ? '' : '<small class="muted">（只有閱讀）</small>'}</span><b>${x.lo}–${x.hi} 分 <small class="muted">${x.c}/${x.n}</small></b></li>`;
       return `<li><span>${dayLabel(x.day)}</span><span>升級考 L${x.from}</span><b>${x.passed ? '✅ 通過' : '再加油'} <small class="muted">${pct(x.acc)}</small></b></li>`;
     }).join('')}</ul>
   </section>` : ''}`;
@@ -681,9 +696,13 @@ function progress() {
   return Math.max(0, S.pos - 1) / S.queue.length;
 }
 
+/** 模擬考已經用了多久。 */
+const clock = () => { const s = Math.floor((Date.now() - S.began) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+setInterval(() => { const el = document.getElementById('clock'); if (el && S?.mock) el.textContent = clock(); }, 1000);
+
 function renderSession() {
   const task = S.cur;
-  const head = `<div class="sbar"><button class="x" data-act="quit" aria-label="離開">✕</button><div class="prog"><i style="width:${pct(progress())}"></i></div><span class="stitle">${esc(S.title)}</span></div>`;
+  const head = `<div class="sbar"><button class="x" data-act="quit" aria-label="離開">✕</button><div class="prog"><i style="width:${pct(progress())}"></i></div><span class="stitle">${S.mock ? `${task.no}/${S.gen.total} · <span id="clock">${clock()}</span>` : esc(S.title)}</span></div>`;
   app.innerHTML = `<div class="session">${head}${task.t === 'teach' ? teachHTML(BY_ID.get(task.id), task) : task.t === 'ready' ? readyHTML(task) : qHTML(task.q)}</div>`;
   window.scrollTo(0, 0);
   const inp = app.querySelector('.type');
@@ -749,15 +768,35 @@ function sentHTML(s) {
   return esc(s.slice(0, m.index)) + gap + esc(s.slice(m.index + m[0].length));
 }
 
+/** 看圖題的圖：有照片就用照片。沒網路又沒看過的照片載不到，就換回程式畫的圖（見下面的 error 監聽）。 */
+const picHTML = (it) => `<div class="pic">${PHOTOS.has(it.shot) ? `<img class="photo" src="./pics/${it.shot}.webp" width="880" height="660" alt="題目圖片" data-shot="${esc(it.id)}">` : svgOf(it.pic())}</div>`;
+app.addEventListener('error', (e) => {
+  if (e.target?.dataset?.docpic) { e.target.remove(); return; }
+  const it = BY_ID.get(e.target?.dataset?.shot);
+  if (it) e.target.parentElement.innerHTML = svgOf(it.pic());
+}, true);
+
+/**
+ * 選項只用聽的題目：一個選項一列。左邊大按鈕是「選這個當答案」，右邊的喇叭只負責再唸一次。
+ * 畫面上只有一組 A、B、C、D，才不會想選答案卻按到播放。
+ */
+function abcHTML(q) {
+  const skip = q.seq.length - q.choices.length; // Part 2 的第一句是問句
+  return `<div class="abc-list">${q.choices.map((c, i) => { const L = 'ABCD'[i]; return `<div class="abc-row" data-line="${i + skip}">
+    <button class="choice pick" data-act="choose" data-i="${i}"><b class="en">${L}</b><span>選 ${L}</span></button>
+    <button class="hear" data-act="say" data-text="${esc(q.seq[i + skip])}" aria-label="再聽一次 ${L} 這句">🔊</button></div>`; }).join('')}</div>`;
+}
+
 function qHTML(q) {
-  let h = `<div class="qlabel">${esc(q.label)}</div>`;
-  if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage).replace(/___\((\d)\)___/g, (m, n) => `<b class="bk${+n === q.blank ? ' now' : ''}">(${n})＿＿＿</b>`)}</div>${credit(q.src)}</details>`;
-  if (q.pic) h += `<div class="pic" role="img" aria-label="題目圖片">${svgOf(q.pic())}</div>`;
+  let h = `<div class="qlabel">${S.mock ? `<b class="part">Part ${S.cur.part}</b> ` : ''}${esc(q.label)}</div>`;
+  if (q.doc) h += docHTML(q.doc, q.photo);
+  else if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage).replace(/___\((\d)\)___/g, (m, n) => `<b class="bk${+n === q.blank ? ' now' : ''}">(${n})＿＿＿</b>`)}</div>${credit(q.src)}</details>`;
+  if (q.pic) h += picHTML(q.item);
   if (q.lines) {
     h += `<button class="listen" data-act="play">🔊<span>再聽一次</span></button><button class="btn ghost wide" data-act="play" data-slow="1">🐢 慢慢唸一次</button>${graphicHTML(q.graphic)}<div class="qmain en qread">${esc(q.main)}</div>`;
   } else if (q.seq) {
-    h += `<button class="listen" data-act="say-seq">🔊<span>全部再聽一次</span></button>`;
-    h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${q.pic ? '▶ ' + 'ABCD'[i] : i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
+    h += `<button class="again" data-act="say-seq">🔊 全部再聽一次</button>`;
+    if (!q.pic) h += `<button class="again ask" data-line="0" data-act="say" data-text="${esc(q.seq[0])}">🔊 只聽問句</button>`;
   } else if (q.listen) h += `<button class="listen" data-act="say" data-text="${esc(q.speak)}" data-force="1">🔊<span>再聽一次</span></button>`;
   if (q.listen) h += NOSOUND;
   else if (q.main) h += `<div class="qmain ${q.mainEn ? 'en' : ''} ${q.passage ? 'qread' : ''}">${esc(q.main)} ${q.mainEn && q.speak ? spk(q.speak) : ''}</div>`;
@@ -765,7 +804,8 @@ function qHTML(q) {
   if (q.sub) h += `<div class="muted center">${esc(q.sub)}</div>`;
   if (q.sentence) h += `<div class="sentence en">${sentHTML(q.sentence)}</div>`;
   if (q.hint) h += `<details class="hint"><summary>中文提示</summary>${esc(q.hint)}</details>`;
-  if (q.type === 'mc') {
+  if (q.type === 'mc' && q.seq) h += abcHTML(q);
+  else if (q.type === 'mc') {
     h += `<div class="choices ${q.choicesEn ? 'en' : ''} ${q.audioOnly ? 'abc' : ''} ${q.pic ? 'four' : ''}">${q.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join('')}</div>`;
     if (S.scan) h += '<button class="btn ghost wide" data-act="giveup">🤔 不確定（不要用猜的）</button>';
   } else if (q.type === 'say') {
@@ -850,7 +890,16 @@ function answer(result, given = {}) {
   const pay = result === 'right' ? coinFor(task) : 0; // 要在記錄作答之前算，才知道以前答對幾次
 
   if (S.gen) {
-    S.gen.record(result, task);
+    S.gen.record(result, task, given);
+    if (S.mock) { // 模擬考：不公布對錯，標一下選了哪個就換下一題
+      S.n++; if (result === 'right') S.right++;
+      S.coin = (S.coin || 0) + (pay ? coins.earn(pay) : 0);
+      save();
+      app.querySelectorAll('.choice').forEach((b, i) => { b.disabled = true; b.classList.toggle('chosen', i === given.i); });
+      const here = S;
+      setTimeout(() => { if (S === here && S.cur === task) nextTask(); }, 220);
+      return;
+    }
   } else if (task.t === 'skill') {
     srs.applySkill(task.k, task.id, result === 'right');
   } else if (task.t === 'read') {
@@ -949,9 +998,10 @@ function finishSession() {
     return;
   }
   const rate = s.n ? s.right / s.n : 0;
+  if (rate >= 0.8) confetti();
   app.innerHTML = `
   <section class="card center summary">
-    <div class="hero-emoji">${rate >= 0.8 ? '🌟' : rate >= 0.5 ? '👍' : '💪'}</div>
+    <div class="hero-emoji pop">${rate >= 0.8 ? '🌟' : rate >= 0.5 ? '👍' : '💪'}</div>
     <h2>完成！</h2>
     <div class="stats3">
       <div><b>${s.n}</b><span>題</span></div>
@@ -1006,6 +1056,42 @@ function startPlacement() {
       </section>`;
     },
   });
+}
+
+function startMock() {
+  const sound = state.settings.sound && canSpeak(), gen = T.mock({ sound });
+  startSession({
+    title: '模擬考', gen, exam: true, mock: true, began: Date.now(),
+    onFinish: (s) => {
+      const res = gen.result(), min = Math.max(1, Math.round((Date.now() - s.began) / 60000));
+      const prev = state.tests.filter((x) => x.kind === 'mock' && x.full === res.full).slice(-1)[0];
+      state.tests.push({ day: today(), kind: 'mock', score: res.score, lo: res.lo, hi: res.hi, c: res.c, n: res.n, full: res.full });
+      logDay().s++;
+      const fresh = srs.checkStamps();
+      save();
+      const diff = prev ? res.score - prev.score : 0;
+      return `
+      <section class="card center summary">
+        <div class="hero-emoji">📝</div>
+        <h2>推估多益 ${res.lo}–${res.hi} 分</h2>
+        <p>答對 <b>${res.c}/${res.n}</b> 題 · 用了 ${min} 分鐘${prev ? ` · 比上次${diff >= 0 ? '多' : '少'} ${Math.abs(diff)} 分` : ''}</p>
+        ${s.coin ? `<p>🪙 賺到 <b>${coins.money(s.coin)}</b></p>` : ''}
+        <div class="parts">${Object.entries(res.parts).map(([k, p]) => `<div><span>Part ${k}<small>${T.PARTS[k]}</small></span><div class="bar"><i style="width:${pct(p.c / p.n)}"></i></div><b>${p.c}/${p.n}</b></div>`).join('')}</div>
+        <p class="muted small">題數比正式考試少，分數只是估計，看趨勢就好。${res.full ? '' : '這次沒有考聽力，和正式考試差比較多。'}</p>
+        ${stampsHTML(fresh)}
+        <button class="btn big" data-act="tab" data-v="home">回首頁</button>
+      </section>
+      ${res.wrong.length ? `<h3 class="sec">錯題檢討 <small class="muted">${res.wrong.length} 題，點開看解說</small></h3>${res.wrong.map(reviewHTML).join('')}` : '<p class="center">全部答對，太厲害了！</p>'}`;
+    },
+  });
+}
+/** 考完的檢討：題目、自己選的、正確答案和解說。 */
+function reviewHTML({ task, i, part }) {
+  const q = task.q, right = q.seq ? q.opts[q.answer] : q.choices[q.answer], mine = q.seq ? q.opts[i] : q.choices[i];
+  const head = q.main || q.item?.q || (q.sentence || '').replace(/\[\[[^\]]*\]\]/, '___') || q.label;
+  return `<details class="card review"><summary><span class="chip">Part ${part}</span> <span class="en">${esc(q.pic ? q.item.alt : head)}</span></summary>
+    ${q.pic ? picHTML(q.item) : ''}${q.doc ? docHTML(q.doc, q.photo) : q.passage ? `<div class="ptext en">${esc(q.passage)}</div>` : ''}${graphicHTML(q.graphic)}
+    <p class="small">你選的：<span class="en">${esc(mine ?? '沒有作答')}</span></p><p>正確答案：<b class="en">${esc(right)}</b></p>${explainHTML(task)}</details>`;
 }
 
 function startLevelUp() {
@@ -1140,9 +1226,10 @@ const actions = {
     });
   },
   levelup() { startLevelUp(); },
+  mock() { startMock(); },
   setlevel(el) { state.level = Number(el.dataset.l); save(); view = 'home'; render(); toast(`已改到 L${state.level}`); },
   wf(el) { const k = el.dataset.k; wordsFilter[k] = k === 'lv' ? Number(el.dataset.v) : el.dataset.v; render(); },
-  say(el) { sayForced(el.dataset.text); },
+  say(el) { nowSaying(-1); sayForced(el.dataset.text); },
   'test-voice'() { sayForced('Welcome to our booth! Is there anything I can help you with?'); },
   next() {
     if (!S) return;
@@ -1310,6 +1397,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const show = () => { if (S) { setTimeout(show, 3000); return; } if (document.getElementById('newer')) return; const b = document.createElement('button'); b.id = 'newer'; b.textContent = '有新版，點一下更新'; b.onclick = () => { save(); location.reload(); }; document.body.append(b); };
   sw.addEventListener('controllerchange', () => { if (had) show(); had = true; });
 }
+// 看圖題的照片在背景慢慢下載好，沒網路時也看得到。省流量模式就不先抓
+if ('caches' in window) setTimeout(async () => {
+  if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+  try {
+    const c = await caches.open('pics-v1');
+    for (const id of PHOTOS) { const u = `./pics/${id}.webp`; if (!(await c.match(u))) await fetch(u); }
+  } catch (e) { /* 沒網路，下次再抓 */ }
+}, 8000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 render();

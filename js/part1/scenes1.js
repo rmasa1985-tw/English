@@ -117,7 +117,7 @@ export default [
         + p.svg + toolbox(306, 276); },
     alt: '一位工人站在梯子上，雙手伸向天花板的燈',
     o: ["A worker is standing on a ladder to change a light.", "A worker is walking up a flight of stairs.", "A worker is carrying a ladder through a doorway.", "A worker is putting boxes on a shelf."], a: 0,
-    zh: '工人站在梯子上，兩隻手在換天花板的燈管，所以是 standing on a ladder to change a light。change a light 是「換燈」。梯子是 ladder，樓梯是 stairs，a flight of stairs 是「一段樓梯」，別混在一起。梯子是站著用的，沒有人在搬它。' },
+    zh: '工人站在梯子上，兩隻手在換天花板的燈，所以是 standing on a ladder to change a light。change a light 是「換燈」。梯子是 ladder，樓梯是 stairs，a flight of stairs 是「一段樓梯」，別混在一起。梯子是站著用的，沒有人在搬它。' },
   { id: 'a11', lv: 3,
     draw() { const G = 270, k = 1.3, p = M({ hip: [120, stand(G, k)], k, top: '#fbfcfe', bottom: C.dark, hair: 'bun', skin: 2, lean: 22, legs: [[8, 2], [-8, -4]] }, [190, 166], [196, 172]);
       const mic = line([[178, 124], [208, 158]], C.ink, 12) + line([[174, 119], [183, 129]], metal, 9) + line([[206, 156], [211, 162]], metal, 8) + path('M200 134 Q240 142 234 182', 'none', `stroke="${C.ink}" stroke-width="9"`) + rect(194, 170, 42, 5, C.dark, 1) + rect(196, 182, 50, 8, C.ink, 3);

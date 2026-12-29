@@ -54,16 +54,20 @@ function play(list) {
   speechSynthesis.cancel();
   try { speechSynthesis.resume(); } catch (e) { /* 沒有暫停就不用理 */ }
   keep = list; // 留著參考，免得唸到一半被瀏覽器回收
-  list[0].onstart = () => { on = true; };
+  const first = list[0].onstart;
+  list[0].onstart = (e) => { on = true; first?.(e); };
   list.forEach((u) => speechSynthesis.speak(u));
   setTimeout(() => { if (!on && me === turn && !document.hidden && onMute) onMute(); }, 2500);
 }
 
 /** 依序唸好幾段：第一段用主要聲音，其餘用第二個聲音（像 Part 2 的問句和回應由不同人說）。 */
-export function speakSeq(texts, rate, second) {
+export function speakSeq(texts, rate, second, onEach) {
   if (!canSpeak() || !texts.length) return;
+  let mine = 0; // 換題或改聽別句之後，舊的通知就不算數
+  const say = onEach && ((i) => { if (mine === turn) onEach(i); });
   const v1 = chooseVoice();
   const v2 = altVoice(v1), v3 = thirdVoice(v1, v2);
+  mine = turn + 1; // play 會把 turn 加 1
   play(texts.map((t, i) => {
     const u = new SpeechSynthesisUtterance(t);
     const n = second ? Number(second[i]) : i ? 1 : 0; // second：每一句是第幾個人說的（對話用）
@@ -71,6 +75,7 @@ export function speakSeq(texts, rate, second) {
     if (n === 2 && !v3) u.pitch = 0.7;
     if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
     u.rate = rate ?? pref.rate;
+    if (say) { u.onstart = () => say(i); if (i === texts.length - 1) u.onend = () => say(-1); } // 讓畫面標出正在唸哪一句
     return u;
   }));
 }

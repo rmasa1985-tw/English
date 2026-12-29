@@ -6,6 +6,7 @@
 // 「長期記住」＝ b ≥ 4：代表隔了 7 天以上還答對（題目是全英文的填空選字，「早就會了」的字要拼得出來）。
 // 提前練習（還沒到期）答對不加分，答錯會退一盒，避免「當下會」被誤算成學會。
 import { state, today, logDay, weekday, addTime } from './store.js';
+import { PHOTOS } from './part1/photos.js';
 import { ITEMS, BY_ID, READING, CITIES, CITY_BY_ID } from './content.js';
 
 export const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
@@ -306,7 +307,7 @@ export function pickListen(nPic, nP2) {
   const seen = shotDays(), shots = {};
   for (const it of ITEMS) if (it.pic && !got.some((x) => x.shot === it.shot)) (shots[it.shot] = shots[it.shot] || []).push(it);
   got.push(...Object.values(shots)
-    .map((l) => ({ l, last: seen[l[0].shot] || 0, far: far(l[0]) }))
+    .map((l) => ({ l, last: seen[l[0].shot] || 0, far: far(l[0]) - (PHOTOS.has(l[0].shot) ? 3 : 0) })) // 有照片的先出
     .sort((a, b) => a.last - b.last || a.far - b.far)
     .slice(0, Math.max(0, nPic - got.length))
     .map(({ l }) => l.map((it) => ({ it, last: rec(it)?.last || 0, k: far(it) })).sort((a, b) => a.last - b.last || a.k - b.k)[0].it));
@@ -344,7 +345,7 @@ export function pickReading(force = false, kind = '', max = Infinity) {
   if (!force && lastAny && t - lastAny < 1) return null;
   const L = state.level;
   const { sound } = state.settings;
-  let pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines : kind ? p.kind === kind : sound || !p.lines));
+  let pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines && !p.doc : kind ? p.kind === kind : sound || !p.lines));
   const short = pool.filter((p) => passageSecs(p) <= max);
   if (short.length) pool = short;
   if (!pool.length) return null;
@@ -364,7 +365,8 @@ function buildRound() {
   const listen = pickListen(3, 2), skill = [...pickSkill('d', 1), ...pickSkill('s', 1)];
   const talk = state.settings.sound && (today() + (logDay().s || 0)) % 2 === 0;
   const passage = (kind, max) => { const p = pickReading(true, kind, max); return p ? p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })) : []; };
-  const read = passage(talk ? 'talk' : 'read', 170);
+  const paper = () => (Math.random() < 0.5 ? 'doc' : 'read'); // 圖形閱讀和一般短文各半
+  const read = passage(talk ? 'talk' : paper(), 170);
   const CHK = 2, NEW = 18.5, REV = 11.5; // 新的：預覽＋考一次；都含一點答錯重考的時間
   let left = budget - roundSecs([...listen, ...skill, ...read]) - 10 - CHK * REV;
   let nw = Math.min(allow, due.length >= 60 ? 2 : due.length >= 30 ? 4 : due.length >= 15 ? 6 : 8, Math.max(2, Math.floor(left / NEW)));
@@ -373,7 +375,7 @@ function buildRound() {
   left -= rev * REV;
   const extra = Math.max(0, Math.min(allow - nw, 4, Math.floor(left / NEW))); // 複習不多的日子，多學幾個
   nw += extra; left -= extra * NEW;
-  if (left > 60 && state.settings.sound) read.push(...passage(talk ? 'read' : 'talk', left + 30)); // 還有時間：閱讀和對話都做
+  if (left > 60 && state.settings.sound) read.push(...passage(talk ? paper() : 'talk', left + 30)); // 還有時間：閱讀和對話都做
   return { due, nw, rev, chk: CHK, listen, tail: [...read, ...skill] };
 }
 
