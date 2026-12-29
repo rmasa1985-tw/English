@@ -175,8 +175,6 @@ function vHome() {
   const ready = srs.levelReadiness();
   const L = state.level;
   const pc = srs.pace();
-  const revN = Math.min(due, pc.rev);
-  const mins = Math.max(2, Math.round((revN * 12 + allow * 30 + 60 + (state.settings.sound ? 100 : 0)) / 60));
   const scanLeft = srs.scanPool().length;
   const fc = srs.forecast();
   const done = due === 0 && allow === 0;
@@ -196,6 +194,7 @@ function vHome() {
     ${done ? `
       <h2>今天的份量完成了 🎉</h2>
       <p class="muted">明天預計複習 ${srs.dueOn(t + 1)} 個。想多學一點也可以：</p>
+      <button class="btn big" data-act="daily" data-type="daily">再練一組（聽力為主）</button>
       <div class="row"><button class="btn" data-act="extra">再學 5 個新的</button><button class="btn ghost" data-act="tab" data-v="practice">自由練習</button></div>
       <button class="btn ghost wide" data-act="daily" data-type="night">🌙 睡前溫習一下</button>`
     : `
@@ -203,7 +202,7 @@ function vHome() {
       <div class="stats3">
         <div><b>${due}</b><span>要複習</span></div>
         <div><b>${allow}</b><span>新內容</span></div>
-        <div><b>~${mins}</b><span>分鐘</span></div>
+        <div><b>~${srs.ROUND / 60}</b><span>分鐘一組</span></div>
       </div>
       <button class="btn big" data-act="daily" data-type="daily">開始</button>
       <div class="row">
@@ -545,7 +544,7 @@ function vTests() {
   <section class="card">
     <h3>🧠 怎麼確認「真的學會」？</h3>
     <div class="ladder">
-      ${['當天', '1 天後', '3 天後', '7 天後', '14 天後', '30 天後'].map((d, i) => `<div class="rung r${i}"><b>${d}</b><small>${['聽句子選字', '句子填空選字', '句子填空選字', '填空選字，偶爾拼字', '填空／拼字／聽寫', '填空／拼字／聽寫'][i]}</small></div>`).join('')}
+      ${['當天', '1 天後', '3 天後', '7 天後', '14 天後', '30 天後'].map((d, i) => `<div class="rung r${i}"><b>${d}</b><small>${['填空選字、看意思選字', '句子填空選字', '句子填空選字', '填空選字，偶爾拼字', '填空／拼字／聽寫', '填空／拼字／聽寫'][i]}</small></div>`).join('')}
     </div>
     <p class="muted small">題目全部是英文，跟多益一樣（中文只在答完後的解說出現）。每次到期都會回來考，答對才往下一格，答錯就回到「明天再考」。同一天提前練習答對不加分，所以「長期記住」的數字是騙不了人的。</p>
   </section>
@@ -600,7 +599,7 @@ function vMe() {
   </section>
   <section class="card settings">
     <h3>⚙️ 設定</h3>
-    <label><span>學習速度<small>越快，每天花的時間越多</small></span>${sel('pace', Object.entries(srs.PACE).map(([k, p]) => [k, `${p.name}（約 ${p.mins} 分鐘，新 ${p.nw} 個）`]), false)}</label>
+    <label><span>學習速度<small>一組約 10 分鐘。越快，每天要練越多組</small></span>${sel('pace', Object.entries(srs.PACE).map(([k, p]) => [k, `${p.name}（一天約 ${p.sets} 組，新 ${p.nw} 個）`]), false)}</label>
     <label><span>學習重點</span>${sel('focus', [['balanced', '平均'], ['toeic', '多益優先'], ['travel', '旅遊優先'], ['mice', '會展優先']], false)}</label>
     <label><span>每週目標</span>${sel('weekGoal', [[3, '3 天'], [4, '4 天'], [5, '5 天'], [6, '6 天'], [7, '7 天']])}</label>
     <label><span>聽力題<small>搭車沒戴耳機可先關掉</small></span>${tog('sound')}</label>
@@ -647,7 +646,11 @@ function buildQ(task) {
 function tick() {
   if (!S) return;
   const now = Date.now();
-  if (S.mark && S.cur) addTime(now - S.mark, S.cur.t === 'read' && !S.answered ? 240 : 60);
+  if (S.mark && S.cur) {
+    const cap = S.cur.t === 'read' && !S.answered ? 240 : 60;
+    addTime(now - S.mark, cap);
+    S.sec = (S.sec || 0) + Math.min(cap, (now - S.mark) / 1000);
+  }
   S.mark = now;
   coins.study(srs.totals().sec);
 }
@@ -870,7 +873,8 @@ function answer(result, given = {}) {
       // 至少隔兩題才重考。後面不夠兩題時，先補這輪考過的題目墊著，免得剛看完答案馬上考同一題
       const pad = srs.shuffle([...S.seen].filter((id) => id !== task.id && !S.queue.slice(S.pos).some((x) => x.id === id)));
       while (S.queue.length - S.pos < 2 && pad.length) S.queue.push({ t: 'q', id: pad.pop(), mode: 'relearn', pad: 1 });
-      if (!task.pad) S.queue.splice(Math.min(S.queue.length, S.pos + 3), 0, { t: 'q', id: task.id, mode: 'relearn' });
+      // 看圖題記得圖就會答，同一輪最多重考一次
+      if (!task.pad && !(q.pic && !first)) S.queue.splice(Math.min(S.queue.length, S.pos + 3), 0, { t: 'q', id: task.id, mode: 'relearn' });
     }
   }
   if (task.t === 'skill' && task.k === 's') S.said = (S.said || 0) + 1;
@@ -907,9 +911,9 @@ function showFeedback(result, given) {
   } else if (q.type === 'order' && result !== 'right') {
     ans = `<p>正確句子：<b class="en">${esc(q.answerText)}</b></p>`;
   }
-  const again = result !== 'right' && !S.exam && !S.gen && !S.scan && task.t === 'q' && !task.pad ? '<p class="muted small">等一下會再考一次這題。</p>' : '';
+  const again = result !== 'right' && !S.exam && !S.gen && !S.scan && task.t === 'q' && !task.pad && !(q.pic && task.mode === 'relearn') ? '<p class="muted small">等一下會再考一次這題。</p>' : '';
   const r = task.t === 'q' ? state.items[task.id] : null;
-  const easy = result === 'right' && !S.exam && !S.gen && r && r.b < 3
+  const easy = result === 'right' && !S.exam && !S.gen && r && r.b < 3 && !q.pic // 看圖題答對就會休息 3 週，不用再按
     ? `<button class="btn ghost wide" data-act="known">😎 太簡單，近期別再考（${KNOWN_TIP}）</button>` : '';
   app.querySelector('#fb').innerHTML = `
     <div class="fb ${result}"><div class="fbt">${title}</div>${ans}${explainHTML(task)}${again}</div>
@@ -928,6 +932,7 @@ function finishSession() {
   if (state.onboarded) levelPay();
   if (s.onFinish) { app.innerHTML = s.onFinish(s); window.scrollTo(0, 0); return; }
   if (s.n > 0 || s.said) { const lg = logDay(); lg.s++; if (s.night) lg.nt++; }
+  if (s.est) srs.learnSpeed(s.est, s.sec || 0);
   const fresh = srs.checkStamps();
   save();
   if (!s.n && s.said) { // 只做跟讀：沒有答對率
@@ -957,7 +962,7 @@ function finishSession() {
     ${s.promoted ? `<p>🎉 有 <b>${s.promoted}</b> 個進入「長期記住」</p>` : ''}
     <p class="muted">明天預計複習 ${srs.dueOn(today() + 1)} 個。答錯的明天會再出現，不用硬背。</p>
     ${stampsHTML(fresh)}
-    <button class="btn big" data-act="tab" data-v="home">回首頁</button>
+    ${s.est ? '<button class="btn big" data-act="daily" data-type="daily">再練一組</button><button class="btn ghost wide" data-act="tab" data-v="home">今天到這裡，回首頁</button>' : '<button class="btn big" data-act="tab" data-v="home">回首頁</button>'}
   </section>`;
   window.scrollTo(0, 0);
 }
@@ -1042,8 +1047,9 @@ const actions = {
   daily(el) {
     const type = el.dataset.type;
     const titles = { daily: '今日任務', quick: '快速 5 分鐘', night: '睡前複習' };
+    const tasks = srs.buildDaily(type);
     startSession({
-      title: titles[type], tasks: srs.buildDaily(type), night: type === 'night',
+      title: titles[type], tasks, night: type === 'night', est: type === 'daily' ? srs.roundSecs(tasks) : 0,
       empty: type === 'night' ? '還沒有學過的內容，先做今日任務吧 🌙' : '今天沒有要做的了，可以去自由練習！',
     });
   },

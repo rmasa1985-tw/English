@@ -11,6 +11,12 @@ import { GRAMMAR3, LISTEN3, PHRASES3 } from './data-gram3.js';
 import SCENES1 from './part1/scenes1.js';
 import SCENES2 from './part1/scenes2.js';
 import SCENES3 from './part1/scenes3.js';
+import SCENES4 from './part1/scenes4.js';
+import SCENES5 from './part1/scenes5.js';
+import SCENES6 from './part1/scenes6.js';
+import MORE4 from './part1/more4.js';
+import MORE5 from './part1/more5.js';
+import MORE6 from './part1/more6.js';
 import { VOA_WORDS, VOA_READING } from './data-voa.js';
 import { CITIES as RAW_CITIES, HOME, LAND } from './data-world.js';
 
@@ -82,8 +88,10 @@ for (const [q, o, a, zh, lv] of [...PART2, ...LISTEN2, ...LISTEN3]) {
   add({ id: 'l:' + hash(q), kind: 'listening', q, o, a, zh, lv, tag: 'l' });
 }
 // 多益 Part 1：看圖，聽四句描述，選對的那句。圖用程式畫（draw），q 放正確的那句，聽寫和跟讀也用得到
-for (const { id, lv, draw, alt, o, a, zh } of [...SCENES1, ...SCENES2, ...SCENES3]) {
-  add({ id: 'pic:' + id, kind: 'listening', pic: draw, alt, q: o[a], o, a, zh, lv, tag: 'l' });
+for (const { id, lv, draw, alt, o, a, zh } of [...SCENES1, ...SCENES2, ...SCENES3, ...SCENES4, ...SCENES5, ...SCENES6]) {
+  // 同一張圖有好幾題（shot 是圖的編號），看過圖也不能靠記答案
+  const more = MORE4[id] || MORE5[id] || MORE6[id] || [];
+  [{ o, a, zh, lv }, ...more].forEach((x, i) => add({ id: 'pic:' + id + (i ? '.' + (i + 1) : ''), kind: 'listening', pic: draw, shot: id, alt, q: x.o[x.a], o: x.o, a: x.a, zh: x.zh, lv: x.lv, tag: 'l' }));
 }
 // 世界旅程：每個城市一關
 export const CITIES = RAW_CITIES;

@@ -88,6 +88,8 @@ function listeningQ(it, kind) {
   };
 }
 
+// 「聽句子選字」只聽頭尾音就猜得到，多益也不考，所以只偶爾出一題換換口味。聽力改由看圖、選回應、短對話來練（srs.js 的 pickListen）。
+const HEAR = 0.04;
 // 'ph-zh-en'（看中文選英文）只在「沒開聲音、不能排句子、也沒開拼字」時當最後的備案。
 const VOCAB_KINDS = ['cloze-mc', 'hear-cloze', 'recall', 'type-word', 'dictation'];
 const PHRASE_KINDS = ['ph-hear', 'order', 'ph-type', 'ph-zh-en'];
@@ -97,9 +99,10 @@ function pickKind(item, box, mode, ctx) {
   const split = item.kind === 'vocab' && keyOf(item.ex).split(' ').length > item.w.split(' ').length;
   const T = ctx.typing && !split, A = ctx.sound;
   if (item.kind === 'vocab') {
-    if (mode === 'new') return A ? 'hear-cloze' : ctx.mates?.length > 3 ? 'recall' : 'cloze-mc';
+    if (A && (mode === 'new' || box <= 1) && mode !== 'check' && mode !== 'relearn' && Math.random() < HEAR) return 'hear-cloze';
+    if (mode === 'new') return ctx.mates?.length > 3 && Math.random() < 0.5 ? 'recall' : 'cloze-mc';
     if (mode === 'check' || mode === 'relearn' || box === 2) return 'cloze-mc';
-    if (box <= 1) return pick(A ? ['cloze-mc', 'cloze-mc', 'hear-cloze'] : ['cloze-mc']);
+    if (box <= 1) return 'cloze-mc';
     // 「早就會了」的字，一週後要拼得出來才算數；其他字偶爾考拼字
     if (box === 3) return T && (ctx.known || Math.random() < 0.3) ? 'type-word' : 'cloze-mc';
     return pick(['cloze-mc', 'cloze-mc', T ? 'type-word' : 'cloze-mc', T && A ? 'dictation' : 'cloze-mc']);
@@ -107,11 +110,10 @@ function pickKind(item, box, mode, ctx) {
   const ord = canOrder(item);
   const fall = (...ks) => ks.find(Boolean) || 'ph-zh-en';
   const hear = A && 'ph-hear', order = ord && 'order', type = T && 'ph-type';
-  if (mode === 'check') return fall(order, hear, type);
-  if (mode === 'new' || mode === 'relearn' || box <= 1) return fall(hear, order, type);
-  if (box === 2) return fall(order, hear, type);
+  // 「聽句子選句子」也一樣，聽第一個字就猜得到：只有句子太長不能排的時候才用
+  if (box < 3 || mode === 'check' || mode === 'new' || mode === 'relearn') return fall(order, hear, type);
   if (box === 3) return fall(type, order, hear);
-  return pick([type, order, hear].filter(Boolean)) || 'ph-zh-en';
+  return pick([type, order].filter(Boolean)) || hear || 'ph-zh-en';
 }
 
 function validKind(item, kind, ctx) {

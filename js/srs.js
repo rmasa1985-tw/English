@@ -12,15 +12,16 @@ export const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
 export const MAX_BOX = INTERVALS.length - 1;
 export const LONG_BOX = 4;
 const KNOWN_BOX = 6;
+const PIC_REST = 21;
 
 /**
- * 學習速度。mins 大約每天幾分鐘；nw 每天新內容；rev 一輪最多複習幾個；scan 快篩一輪幾個字。
+ * 學習速度。sets 一天大約練幾組（一組約 10 分鐘）；nw 每天新內容；rev 複習積到多少就先減少新的；scan 快篩一輪幾個字。
  * 新內容和複習量要一起放大，只加新的會讓複習越積越多，最後反而被迫停下來。
  */
 export const PACE = {
-  easy: { name: '輕鬆', mins: 10, nw: 8, rev: 25, scan: 20 },
-  fast: { name: '加速', mins: 20, nw: 18, rev: 50, scan: 30 },
-  sprint: { name: '衝刺', mins: 35, nw: 30, rev: 80, scan: 40 },
+  easy: { name: '輕鬆', sets: 1, nw: 8, rev: 25, scan: 20 },
+  fast: { name: '加速', sets: 2, nw: 18, rev: 50, scan: 30 },
+  sprint: { name: '衝刺', sets: 3, nw: 30, rev: 80, scan: 40 },
 };
 export const pace = () => PACE[state.settings.pace] || PACE.fast;
 /** 幾秒內答對算「反射性就會」。 */
@@ -48,12 +49,13 @@ export function apply(id, result, mode, fast = false) {
   const before = r ? r.b : 0;
   if (mode === 'relearn' || mode === 'none') return { before, after: before };
   const lg = logDay(t);
+  const it = BY_ID.get(id);
   lg.a++;
   if (result === 'right') lg.c++;
   if (!r) {
     if (mode === 'check') proof(id, result === 'right');
     r = state.items[id] = { b: 0, due: t, n: 0, c: 0, l: 0, last: 0, first: t, w: 0, a: ability() };
-    if (mode !== 'check') { mode = 'new'; lg.nw++; }
+    if (mode !== 'check') { mode = 'new'; if (it?.kind !== 'listening') lg.nw++; } // 聽力題不佔每天新單字的名額
   }
   const gap = r.last ? t - r.last : 0;
   const isDue = r.b === 0 || r.due <= t;
@@ -85,6 +87,8 @@ export function apply(id, result, mode, fast = false) {
   } else if (result === 'wrong') {
     r.b = Math.max(1, r.b - 1); r.due = t + 1; r.l++;
   }
+  // 看圖題記得圖就會答，隔天再考沒有意義：答對至少隔 3 週，答錯隔 3 天
+  if (it?.pic) r.due = Math.max(r.due, t + (result === 'right' ? PIC_REST : 3));
   r.last = t;
   r.w = result === 'right' ? 0 : 1;
   return { before, after: r.b };
@@ -200,11 +204,19 @@ export function applyReading(pid, right) {
 
 const ALL = () => true;
 /** 每日任務挑新內容時不拿城市關卡的內容（那些留給「世界旅程」去闖關）。 */
-const DAILY_NEW = (it) => !it.city;
-
+const DAILY_NEW = (it) => !it.city && it.kind !== 'listening'; // 聽力由 pickListen 固定出，不和幾千個單字一起抽籤
+/** 每張圖最近一次出現是哪一天（同一張圖有好幾題，一起算）。 */
+function shotDays() {
+  const m = {};
+  for (const it of ITEMS) if (it.pic && state.items[it.id]) m[it.shot] = Math.max(m[it.shot] || 0, state.items[it.id].last);
+  return m;
+}
 export function dueList(filter = ALL, day = today()) {
+  const seen = shotDays();
+  // 剛出現過的圖先休息：答對過的隔一週、答錯的隔 3 天，才可能再出現
+  const rested = (it, r) => !it.pic || day - seen[it.shot] >= (r.w ? 3 : 7);
   return Object.entries(state.items)
-    .filter(([id, r]) => r.due <= day && BY_ID.has(id) && filter(BY_ID.get(id)))
+    .filter(([id, r]) => r.due <= day && BY_ID.has(id) && filter(BY_ID.get(id)) && rested(BY_ID.get(id), r))
     .sort((a, b) => a[1].due - b[1].due || a[1].b - b[1].b)
     .map(([id]) => id);
 }
@@ -282,14 +294,59 @@ export function interleave(reviews, news) {
   return [...cards.map((n, i) => ({ t: 'teach', id: n.id, i, of: cards.length })), { t: 'ready', ids: cards.map((n) => n.id) }, ...quiz];
 }
 
-export function pickReading(force = false, kind = '') {
+/**
+ * 每一輪固定出的聽力：看圖（Part 1）和選回應（Part 2）。先出沒做過的，等級從目前往下、再往上找；
+ * 都做過了才輪到最久沒做的。同一輪的圖都不一樣，看圖題最多一題是複習；
+ * 圖都看過一遍之後，再出現時會換一題沒考過的。
+ */
+export function pickListen(nPic, nP2) {
+  const t = today(), L = state.level, rec = (it) => state.items[it.id];
+  const far = (it) => (it.lv <= L ? L - it.lv : 1 + (it.lv - L) * 2) + Math.random() * 1.5;
+  const got = nPic > 1 ? dueList((it) => !!it.pic).slice(0, 1).map((id) => BY_ID.get(id)) : [];
+  const seen = shotDays(), shots = {};
+  for (const it of ITEMS) if (it.pic && !got.some((x) => x.shot === it.shot)) (shots[it.shot] = shots[it.shot] || []).push(it);
+  got.push(...Object.values(shots)
+    .map((l) => ({ l, last: seen[l[0].shot] || 0, far: far(l[0]) }))
+    .sort((a, b) => a.last - b.last || a.far - b.far)
+    .slice(0, Math.max(0, nPic - got.length))
+    .map(({ l }) => l.map((it) => ({ it, last: rec(it)?.last || 0, k: far(it) })).sort((a, b) => a.last - b.last || a.k - b.k)[0].it));
+  const p2 = ITEMS.filter((it) => it.kind === 'listening' && !it.pic && !(rec(it) && rec(it).due <= t)) // 到期的已經在複習裡
+    .map((it) => ({ it, last: rec(it)?.last || 0, k: far(it) })).sort((a, b) => a.last - b.last || a.k - b.k).slice(0, nP2).map((x) => x.it);
+  const task = (it) => ({ t: 'q', id: it.id, mode: rec(it) ? (rec(it).due <= t ? 'review' : 'practice') : it.lv < L ? 'check' : 'new' });
+  return [...shuffle(got), ...shuffle(p2)].map(task);
+}
+
+// ── 一輪的時間 ──
+/** 今日任務一輪大約幾秒。想多練就再練一組。 */
+export const ROUND = 600;
+const words = (p) => p.text.split(/\s+/).length;
+const passageSecs = (p) => words(p) / (p.lines ? 2.3 : 2.6) + p.qs.length * 11;
+/** 每一種題目大約要幾秒（含看解說）。估得不準沒關係，會用自己實際的速度修正（state.speed）。 */
+function secsOf(x) {
+  if (x.t === 'teach') return 7;
+  if (x.t === 'ready') return 10;
+  if (x.t === 'skill') return x.k === 'd' ? 40 : 12;
+  if (x.t === 'read') { const p = READING.find((r) => r.id === x.pid); return passageSecs(p) / p.qs.length; }
+  const it = BY_ID.get(x.id);
+  return it.pic ? 28 : it.kind === 'listening' ? 15 : it.kind === 'vocab' ? 10 : 14;
+}
+export const roundSecs = (tasks) => tasks.reduce((n, x) => n + secsOf(x), 0);
+export const speed = () => Math.min(1.8, Math.max(0.6, Number(state.speed) || 1));
+/** 做完一輪，用實際花的時間慢慢修正自己的速度。 */
+export function learnSpeed(est, sec) {
+  if (est > 120 && sec > 60) state.speed = +(speed() * 0.7 + Math.min(1.8, Math.max(0.6, sec / est)) * 0.3).toFixed(3);
+}
+
+export function pickReading(force = false, kind = '', max = Infinity) {
   const t = today();
   const recs = Object.values(state.reading);
   const lastAny = recs.reduce((m, r) => Math.max(m, r.last || 0), 0);
   if (!force && lastAny && t - lastAny < 1) return null;
   const L = state.level;
   const { sound } = state.settings;
-  const pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines : kind ? p.kind === kind : sound || !p.lines));
+  let pool = READING.filter((p) => p.lv <= L + (force ? 1 : 0) && (kind === 'talk' ? p.lines : kind === 'read' ? !p.lines : kind ? p.kind === kind : sound || !p.lines));
+  const short = pool.filter((p) => passageSecs(p) <= max);
+  if (short.length) pool = short;
   if (!pool.length) return null;
   const score = (p) => {
     const r = state.reading[p.id];
@@ -298,31 +355,48 @@ export function pickReading(force = false, kind = '') {
   return [...pool].sort((a, b) => score(a) - score(b))[0];
 }
 
-/** 每日任務。type: daily 完整 | quick 快速 5 分鐘 | night 睡前 */
+/**
+ * 今日任務的一輪：約 10 分鐘。固定有看圖 3 題、選回應 2 題、一段短對話或一篇閱讀（輪流）、聽寫和跟讀各 1；
+ * 剩下的時間給新單字和到期的複習。複習越多，新單字越少。
+ */
+function buildRound() {
+  const due = dueList((it) => !it.pic), allow = newAllowance(), budget = ROUND / speed();
+  const listen = pickListen(3, 2), skill = [...pickSkill('d', 1), ...pickSkill('s', 1)];
+  const talk = state.settings.sound && (today() + (logDay().s || 0)) % 2 === 0;
+  const passage = (kind, max) => { const p = pickReading(true, kind, max); return p ? p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })) : []; };
+  const read = passage(talk ? 'talk' : 'read', 170);
+  const CHK = 2, NEW = 18.5, REV = 11.5; // 新的：預覽＋考一次；都含一點答錯重考的時間
+  let left = budget - roundSecs([...listen, ...skill, ...read]) - 10 - CHK * REV;
+  let nw = Math.min(allow, due.length >= 60 ? 2 : due.length >= 30 ? 4 : due.length >= 15 ? 6 : 8, Math.max(2, Math.floor(left / NEW)));
+  left -= nw * NEW;
+  const rev = Math.min(due.length, Math.max(6, Math.floor(left / REV)));
+  left -= rev * REV;
+  const extra = Math.max(0, Math.min(allow - nw, 4, Math.floor(left / NEW))); // 複習不多的日子，多學幾個
+  nw += extra; left -= extra * NEW;
+  if (left > 60 && state.settings.sound) read.push(...passage(talk ? 'read' : 'talk', left + 30)); // 還有時間：閱讀和對話都做
+  return { due, nw, rev, chk: CHK, listen, tail: [...read, ...skill] };
+}
+
+/** 每日任務。type: daily 一輪約 10 分鐘 | quick 快速 5 分鐘 | night 睡前 */
 export function buildDaily(type) {
-  const due = dueList();
-  const allow = newAllowance();
-  const cfg = {
-    daily: { rev: pace().rev, nw: allow, chk: 3, read: true },
-    quick: { rev: 12, nw: Math.min(3, allow), chk: 1, read: false },
-    night: { rev: 15, nw: 0, chk: 0, read: false },
-  }[type];
-  let reviews = shuffle(due.slice(0, cfg.rev).map((id) => ({ t: 'q', id, mode: 'review' })));
+  const cfg = type === 'daily' ? buildRound() : {
+    due: dueList((it) => !it.pic), tail: [],
+    ...(type === 'quick' ? { rev: 12, nw: Math.min(3, newAllowance()), chk: 1, listen: pickListen(1, 1) } : { rev: 15, nw: 0, chk: 0, listen: [] }),
+  };
+  let reviews = shuffle(cfg.due.slice(0, cfg.rev).map((id) => ({ t: 'q', id, mode: 'review' })));
   if (type === 'night' && !reviews.length) {
     // 沒有到期的：溫習最近學的
     reviews = Object.entries(state.items)
-      .filter(([id, r]) => BY_ID.has(id) && r.b < LONG_BOX)
+      .filter(([id, r]) => BY_ID.has(id) && !BY_ID.get(id).pic && r.b < LONG_BOX)
       .sort((a, b) => b[1].last - a[1].last)
       .slice(0, 10)
       .map(([id]) => ({ t: 'q', id, mode: 'practice' }));
   }
   const tasks = interleave(reviews, pickNew(cfg.nw, cfg.chk, DAILY_NEW));
-  if (cfg.read && tasks.length) {
-    const p = pickReading();
-    if (p) tasks.push(...p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })));
-  }
-  if (type === 'daily' && tasks.length) tasks.push(...pickSkill('d', 2), ...pickSkill('s', 2));
-  return tasks;
+  // 聽力排在預覽完之後、單字題之前：每輪一定做得到，也讓剛預覽的單字隔一段時間才考
+  const at = tasks.findIndex((x) => x.t === 'q');
+  tasks.splice(at < 0 ? tasks.length : at, 0, ...cfg.listen);
+  return [...tasks, ...cfg.tail];
 }
 
 /** 整句聽寫（d）和跟讀（s）：只用學過的內容，做得少的先出現。不影響單字本身的複習時間。 */
@@ -348,6 +422,7 @@ export function applySkill(k, id, right) {
   if (right) state.skill[k + ':' + id] = (state.skill[k + ':' + id] || 0) + 1;
 }
 
+const PICS = (it) => !!it.pic;
 export const CATS = [
   { id: 'travel', icon: '✈️', name: '旅遊英文', desc: '所有旅遊單字與句子', filter: (it) => it.tag === 'v' },
   { id: 'mice', icon: '🎪', name: '會展英文', desc: '攤位接待・現場溝通', filter: (it) => (it.kind === 'phrase' && it.scene === 'mice') || (it.kind === 'vocab' && it.tag === 'm') },
@@ -355,7 +430,7 @@ export const CATS = [
   { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' && !it.topic && !it.city && it.tag !== 'n' && it.tag !== 'd' },
   { id: 'life', icon: '🌱', name: '生活與時事', desc: '新聞、健康、自然、家庭', filter: (it) => it.tag === 'd' },
   { id: 'voa', icon: '🗞️', name: 'VOA 單字', desc: '科學・歷史・人物', filter: (it) => it.tag === 'n' },
-  { id: 'picture', icon: '🖼️', name: '看圖聽力', desc: 'Part 1 題型', filter: (it) => !!it.pic },
+  { id: 'picture', icon: '🖼️', name: '看圖聽力', desc: 'Part 1 題型', filter: PICS },
   { id: 'listening', icon: '🎧', name: '聽力 Part 2', desc: '聽問句，選回應', filter: (it) => it.kind === 'listening' && !it.pic },
   { id: 'grammar', icon: '🧩', name: '文法快問', desc: 'Part 5 題型', filter: (it) => it.kind === 'grammar' },
 ];
@@ -374,6 +449,7 @@ export function pickEasy(n, filter = ALL) {
  * easyFirst：新內容從 L1 開始挑（獨旅情境用）。
  */
 export function buildPractice(filter, size = 10, easyFirst = false) {
+  if (filter === PICS) return pickListen(size, 0);
   const due = dueList(filter).slice(0, size).map((id) => ({ t: 'q', id, mode: 'review' }));
   const room = size - due.length;
   const nNew = Math.min(room, 5);
