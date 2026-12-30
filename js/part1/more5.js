@@ -250,7 +250,7 @@ export default {
   ],
   b12: [
     { lv: 2, o: ["The front of the vehicle is damaged.", "The vehicle has a flat tire.", "The back of the vehicle is open.", "The vehicle is being driven up a hill."], a: 2,
-      zh: "車子後面的門往上打開了，所以是 The back of the vehicle is open。車頭完好，輪胎也沒有沒氣（flat tire）。" },
+      zh: "車子後面的門往上打開了，所以是 The back of the vehicle is open。看得到的車身都完好，輪胎也沒有沒氣（flat tire）。" },
     { lv: 3, o: ["There's a driver inside the vehicle.", "There's already a suitcase inside the vehicle.", "There's a bicycle on top of the vehicle.", "There's a dog inside the vehicle."], a: 1,
       zh: "車廂裡已經有一個行李箱，他正要放第二個。車頂沒有腳踏車，從車窗看進去也沒有人。" },
     { lv: 2, o: ["The man is lying under the vehicle.", "The man is climbing onto the vehicle.", "The man is sitting inside the vehicle.", "The man is standing behind the vehicle."], a: 3,
