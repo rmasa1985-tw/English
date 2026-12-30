@@ -83,7 +83,7 @@ export default [
       return K.indoor('#e3f0f3', '#cdd6dc') + rect(230, 40, 140, 6, C.woodD) + rect(250, 14, 14, 26, C.pink, 3) + rect(272, 18, 14, 22, C.yellow, 3) + rect(294, 12, 14, 28, C.green, 3) + rect(322, 24, 34, 16, '#fff', 3) + K.table(236, 256, 170, 50, '#a9b4c2') + shade(130, 257, 34) + dog + path('M166 162 L306 162 L294 208 L178 208z', '#f7fafc', `stroke="${C.grey}" stroke-width="2"`) + rect(160, 157, 152, 9, '#fff', 4, `stroke="${C.grey}" stroke-width="2"`) + p.svg + bubbles([[196, 138, 9], [210, 133, 10], [225, 131, 9], [240, 135, 10], [204, 150, 8], [220, 146, 9], [236, 150, 8], [250, 150, 8], [180, 157, 7], [268, 156, 8], [286, 158, 7], [214, 112, 4], [240, 108, 5], [226, 98, 3]]) + p.arm(0); },
     alt: '寵物店裡，一位店員在幫浴盆裡的狗洗澡',
     o: ["She's walking a dog on a leash.", "She's giving a dog a bath.", "She's feeding a dog a snack.", "She's buying a dog bed."], a: 1,
-    zh: '狗站在浴盆裡，身上都是泡泡，她正在幫牠洗澡：give a dog a bath。walk a dog 是「遛狗」，on a leash 是「繫著牽繩」；feed 是「餵食」，畫面裡都沒有。' },
+    zh: '狗站在浴盆裡，身上有泡泡，她正在幫牠洗澡：give a dog a bath。walk a dog 是「遛狗」，on a leash 是「繫著牽繩」；feed 是「餵食」，畫面裡都沒有。' },
 
   { id: 'c8', lv: 2,
     draw() { const p = Q({ hip: [140, 178], k: 1.25, lean: 6, hair: 'short', skin: 3, hairC: '#1f1b1f', top: C.orange, bottom: C.blue, legs: [[20, 6], [-14, -26]] }, [186, 148], null); const [x, y] = p.hands[0];

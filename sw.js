@@ -1,6 +1,6 @@
 // 離線快取：先用快取秒開（搭車沒訊號也能用）。新版整組重新下載好才換上去，下次打開就是新的，不會新舊檔案混在一起。
 // 修改任何檔案後，把 VERSION 加 1，手機才會確實換新。
-const VERSION = 'v25-b7d5155b';
+const VERSION = 'v26-46cdb633';
 const CACHE = 'eng-' + VERSION;
 const PICS = 'pics-v1'; // 看圖題的照片：看到哪張存哪張，換新版也留著，不用重新下載。換掉某張照片時，檔名要改
 const ASSETS = [

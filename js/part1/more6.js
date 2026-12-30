@@ -209,8 +209,8 @@ export default {
       zh: "鏡子下面的檯子上放著幾個瓶子。設計師（stylist）手上拿的是剪刀，不是瓶子。" },
   ],
   c7: [
-    { lv: 2, o: ["The dog is sleeping on a bed.", "The dog is running on the grass.", "The dog is covered with bubbles.", "The dog is covered with a towel."], a: 2,
-      zh: "狗的身上都是泡泡，bubble 是「泡泡」。蓋著毛巾那句的句型一樣，只換了最後的東西。" },
+    { lv: 2, o: ["The dog is sleeping on a bed.", "The dog is running on the grass.", "The dog has bubbles on its fur.", "The dog is covered with a towel."], a: 2,
+      zh: "狗的毛上有洗澡的泡泡，bubble 是「泡泡」，fur 是「動物的毛」。covered with a towel 是「蓋著毛巾」，但牠身上沒有毛巾。" },
     { lv: 2, o: ["She's putting up a shelf.", "Some bottles are on a shelf.", "Some bottles are in the tub.", "She's reaching for a bottle."], a: 1,
       zh: "牆上的層架放著幾個瓶子。她的手正在洗狗，沒有伸手去拿（reach for）瓶子。" },
     { lv: 2, o: ["She's cleaning an empty tub.", "She's sitting in a tub.", "She's standing beside a tub.", "She's standing on a table."], a: 2,
@@ -221,8 +221,8 @@ export default {
       zh: "牆上掛著一幅風景畫。take a picture 是「拍照」，hang a picture 是「掛畫」，他兩件事都沒做。" },
     { lv: 2, o: ["He's taking a break on the sofa.", "Nobody is sitting on the sofa.", "He's cleaning the sofa.", "Somebody is sleeping on the sofa."], a: 1,
       zh: "沙發是空的，nobody 是「沒有人」。他正在吸地毯，不是在清沙發。" },
-    { lv: 3, o: ["There's a tall lamp behind the man.", "There's a lamp lying on the rug.", "The man is changing a light bulb.", "The man is plugging in a lamp."], a: 0,
-      zh: "他背後立著一盞落地燈，也可以說 floor lamp。plug in 是「插上插頭」，light bulb 是「燈泡」。" },
+    { lv: 3, o: ["There's a tall lamp in the room.", "There's a lamp lying on the rug.", "The man is changing a light bulb.", "The man is plugging in a lamp."], a: 0,
+      zh: "客廳裡立著一盞落地燈，也可以說 floor lamp。plug in 是「插上插頭」，light bulb 是「燈泡」。" },
   ],
   c9: [
     { lv: 3, o: ["The clerk is leaning against a wall.", "The clerk is mopping the floor.", "The clerk is stocking the shelves.", "The clerk is standing behind a counter."], a: 3,
@@ -306,7 +306,7 @@ export default {
   ],
   c19: [
     { lv: 4, o: ["Umbrellas have been left on the chairs.", "An umbrella is being repaired by a worker.", "Umbrellas have been opened over the tables.", "Umbrellas are being handed out to customers."], a: 2,
-      zh: "每張桌子上方都撐開一把傘，have been opened 表示「已經打開」。hand out 是「發放」，但畫面裡沒有人。" },
+      zh: "桌子上方撐開了大陽傘，have been opened 表示「已經打開」。hand out 是「發放」，但畫面裡沒有人。" },
     { lv: 4, o: ["Chairs have been set up around the tables.", "Chairs have been placed on top of the tables.", "Chairs are being carried into the café.", "Chairs are being wiped with a cloth."], a: 0,
       zh: "桌子兩旁都擺好了椅子，set up 是「擺設好」。on top of the tables 是「倒放在桌上」，打烊後才會這樣。" },
     { lv: 4, o: ["A customer is holding the door open.", "The entrance is blocked by some boxes.", "The entrance door is closed.", "A sign is being attached to the door."], a: 2,
