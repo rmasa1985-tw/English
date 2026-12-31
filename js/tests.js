@@ -62,7 +62,7 @@ export function placement(opts = {}) {
     const doc = usedRead.size % 2 === 0; // 圖形閱讀和一般短文輪流
     for (const d of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
       const opts = [];
-      READING.filter((p) => !p.lines && !!p.doc === doc && p.lv === L + d).forEach((p) => p.qs.forEach((_, qi) => {
+      READING.filter((p) => !p.lines && p.kind !== 'doc2' && !!p.doc === doc && p.lv === L + d).forEach((p) => p.qs.forEach((_, qi) => {
         if (!usedRead.has(p.id + qi)) opts.push([p, qi, !state.reading[p.id]]);
       }));
       if (!opts.length) continue;
@@ -148,7 +148,7 @@ export function levelUpTasks(typing, sound = true) {
   const hear = shuffle(ITEMS.filter((it) => it.kind === 'listening' && it.lv === L));
   const p2 = [...hear.filter((it) => it.pic).slice(0, 1), ...hear.filter((it) => !it.pic).slice(0, 2)] // 看圖 1 題、選回應 2 題
     .map((it) => ({ t: 'q', id: it.id, mode: 'practice', kind: sound ? 'p2-audio' : 'p2-read' }));
-  const read = [true, false].flatMap((doc) => shuffle(READING.filter((p) => !p.lines && !!p.doc === doc && p.lv === L)).slice(0, 1))
+  const read = [true, false].flatMap((doc) => shuffle(READING.filter((p) => !p.lines && p.kind !== 'doc2' && !!p.doc === doc && p.lv === L)).slice(0, 1))
     .flatMap((p) => p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })));
   return [...shuffle([...main, ...gram, ...p2]), ...read];
 }
@@ -197,7 +197,7 @@ export function mock({ sound = true } = {}) {
     ] : []),
     ...one(5, shuffle([...pick(of((it) => it.kind === 'grammar'), 7, did), ...pick(of((it) => it.kind === 'vocab' && !it.topic && !it.city), 5, did)]), (it) => (it.kind === 'grammar' ? Q.grammarQ(it) : Q.make(it, 'test', { kind: 'cloze-mc', sound: false, typing: false }))),
     ...many(6, pick(sets((p) => p.kind === 'p6'), 1, read)),
-    ...many(7, [...pick(sets((p) => p.doc), 2, read), ...pick(sets((p) => !p.lines && !p.doc && p.kind !== 'p6' && p.kind !== 'multi'), 1, read), ...pick(sets((p) => p.kind === 'multi'), 1, read)]),
+    ...many(7, [...pick(sets((p) => p.kind === 'doc'), 2, read), ...pick(sets((p) => !p.lines && !p.doc && p.kind !== 'p6' && p.kind !== 'multi'), 1, read), ...pick(sets((p) => p.kind === 'multi' || p.kind === 'doc2'), 1, read)]),
   ];
   const hist = [];
   let pos = 0;

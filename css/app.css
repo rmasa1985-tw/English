@@ -493,4 +493,7 @@ h3.sec + .grid { margin-top: 8px; }
 /* 三、四個人的聊天：每個人一個顏色的圓圈 */
 .d-msg small i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #6b7a90; color: #fff; font: 700 .7rem/1 inherit; font-style: normal; } .d-msg.p1 small i { background: var(--ci); }
 .d-msg.p2 small i { background: #2f8f7a; } .d-msg.p2 p { background: #e0f3ee; } .d-msg.p3 small i { background: #8a5bb5; } .d-msg.p3 p { background: #f0e8f8; }
-.d-email .d-kv div { grid-template-columns: 64px 1fr; }
+.d-email .d-kv div { grid-template-columns: 80px 1fr; }
+/* 雙篇對照：兩份文件上下排，前面標 1、2 */
+.doc-no { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; font-weight: 700; font-size: .9rem; } .doc-no b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue, #2f6fde); color: #fff; }
+.d-tw .c4 { font-size: .82rem; } .d-tw .c4 th, .d-tw .c4 td { padding: 7px 5px; }

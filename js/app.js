@@ -282,7 +282,7 @@ function vPractice() {
       card('practice-talk', '', '🎙️', '短對話聽力', 'Part 3、4 題型', `${read((p) => p.lines)} 段聽過`),
       card('skill', 'data-k="d"', '✍️', '整句聽寫', '聽一句，打一句', `做過 ${did('di')} 句`),
       card('skill', 'data-k="s"', '🗣️', '跟讀', '跟著唸，練開口', `唸過 ${did('sh')} 句`)]],
-    ['📖 閱讀', 'green', [cat('grammar'), kind('p6', '🧷', '段落填空', 'Part 6 題型'), kind('doc', '🪧', '圖形閱讀', 'Part 7・廣告公告訊息'),
+    ['📖 閱讀', 'green', [cat('grammar'), kind('p6', '🧷', '段落填空', 'Part 6 題型'), kind('doc', '🪧', '圖形閱讀', 'Part 7・廣告公告訊息'), kind('doc2', '🔗', '雙篇對照', 'Part 7・兩份一起看'),
       card('practice-read', '', '📰', '短文閱讀', 'Part 7 題型', `${read((p) => !p.lines && !p.doc)} 篇讀過`), kind('multi', '🗂️', '多篇閱讀', 'Part 7 對照題')]],
     ['📘 單字', 'gold', [cat('vocab'), cat('life'), cat('voa'),
       card('mistakes', '', '📕', '錯題本', '答錯過的再練一次', `${mis} 個`, !mis),
