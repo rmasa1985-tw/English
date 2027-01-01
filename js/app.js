@@ -1,5 +1,5 @@
 import { svgOf } from './part1/scene-kit.js';
-import { PHOTOS } from './part1/photos.js';
+import { PHOTOS, picURL } from './part1/photos.js';
 import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, MAX_LEVEL, SCENES, TOPICS, TOPIC_BY_ID, CITIES, CITY_BY_ID, HOME, LAND, plain } from './content.js';
 import { state, save, today, logDay, dayLabel, exportJSON, importJSON, resetAll, DEFAULT_SETTINGS, addTime } from './store.js';
 import * as srs from './srs.js';
@@ -769,7 +769,7 @@ function sentHTML(s) {
 }
 
 /** 看圖題的圖：有照片就用照片。沒網路又沒看過的照片載不到，就換回程式畫的圖（見下面的 error 監聽）。 */
-const picHTML = (it) => `<div class="pic">${PHOTOS.has(it.shot) ? `<img class="photo" src="./pics/${it.shot}.webp" width="880" height="660" alt="題目圖片" data-shot="${esc(it.id)}">` : svgOf(it.pic())}</div>`;
+const picHTML = (it) => `<div class="pic">${PHOTOS.has(it.shot) ? `<img class="photo" src="${picURL(it.shot)}" width="880" height="660" alt="題目圖片" data-shot="${esc(it.id)}">` : svgOf(it.pic())}</div>`;
 app.addEventListener('error', (e) => {
   if (e.target?.dataset?.docpic) { e.target.remove(); return; }
   const it = BY_ID.get(e.target?.dataset?.shot);
@@ -1402,7 +1402,7 @@ if ('caches' in window) setTimeout(async () => {
   if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
   try {
     const c = await caches.open('pics-v1');
-    for (const id of PHOTOS) { const u = `./pics/${id}.webp`; if (!(await c.match(u))) await fetch(u); }
+    for (const id of PHOTOS) { const u = picURL(id); if (!(await c.match(u))) await fetch(u); }
   } catch (e) { /* 沒網路，下次再抓 */ }
 }, 8000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

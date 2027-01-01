@@ -30,7 +30,7 @@ export default {
     { lv: 2, o: ["The man is carrying a girl on his back.", "The man is reading a newspaper.", "The man is holding a paper bag.", "The man is sitting on the grass."], a: 2,
       zh: "男士手上拿著一個紙袋（paper bag）。newspaper 裡也有 paper，但他沒有在看報紙。" },
     { lv: 3, o: ["The girl is standing in front of the man.", "The girl is wading into the pond.", "The girl is hiding behind a tree.", "The girl is sitting beside the man."], a: 0,
-      zh: "女孩站在男士前面、靠近池塘的地方，所以是 in front of the man。wade 是「涉水」，她還站在草地上。" },
+      zh: "從我們這邊看，女孩站在男士前面，所以是 in front of the man。wade 是「涉水」，她還站在草地上。" },
   ],
   e5: [
     { lv: 2, o: ["There's a basket of clothes on the grass.", "There's a basket of fruit on a table.", "A basket is hanging from a fence.", "A basket is being carried into a house."], a: 0,
@@ -148,7 +148,7 @@ export default {
     { lv: 3, o: ["One of the campers is lying inside a tent.", "One of the campers is kneeling on the ground.", "One of the campers is climbing a tree.", "One of the campers is cooking over a fire."], a: 1,
       zh: "右邊的人單膝跪在地上，kneel 是「跪」，開頭的 k 不發音。後面有很多樹，但沒有人在爬。" },
     { lv: 4, o: ["Some logs are floating down a river.", "Some logs are burning in a fireplace.", "Some logs have been stacked on the grass.", "Some logs are being loaded into a truck."], a: 2,
-      zh: "右下角的圓木堆得整整齊齊，所以是 have been stacked（已經堆好）。log 是「圓木」，圖裡沒有火，也沒有卡車。" },
+      zh: "右下角的木頭堆得整整齊齊，所以是 have been stacked（已經堆好）。log 是「圓木、木柴」，圖裡沒有火，也沒有卡車。" },
     { lv: 3, o: ["One of the campers is jumping over a rope.", "One of the campers is pulling on a rope.", "One of the campers is putting on a backpack.", "One of the campers is pulling a wagon."], a: 1,
       zh: "左邊的人雙手拉著綁在帳篷上的繩子，所以是 pulling on a rope。pulling a wagon 動詞一樣，但拉的是推車，要聽到最後一個字。" },
   ],

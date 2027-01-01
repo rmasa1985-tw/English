@@ -65,8 +65,8 @@ export default {
       zh: "桌上的杯子放在杯碟上，saucer 是「杯碟」。has been placed 表示「已經放好」。" },
   ],
   f9: [
-    { lv: 2, o: ["A baker is cutting a cake.", "A baker is wearing a chef's hat.", "A baker is washing some trays.", "A baker is taking off his apron."], a: 1,
-      zh: "他頭上戴著廚師帽。wearing 是「穿戴著」的狀態，taking off 是「正在脫掉」的動作。" },
+    { lv: 2, o: ["A baker is cutting a cake.", "A baker is wearing a chef's hat.", "A baker is washing some trays.", "A baker is taking off her apron."], a: 1,
+      zh: "她頭上戴著廚師帽。wearing 是「穿戴著」的狀態，taking off 是「正在脫掉」的動作。" },
     { lv: 3, o: ["The door of the oven is being cleaned.", "The door of the oven is open.", "The door of the kitchen is being painted.", "The door of the oven has been removed."], a: 1,
       zh: "烤箱門往下打開著，所以是 open。四句的開頭都是 The door of the，要聽到後面才能判斷。" },
     { lv: 4, o: ["Some loaves have been placed on wall shelves.", "Some loaves are being arranged on wall shelves.", "The wall shelves have been cleared off.", "Some loaves have been put into paper bags."], a: 0,

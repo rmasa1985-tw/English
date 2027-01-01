@@ -176,7 +176,7 @@ export default [
     draw() { let b = ''; for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) b += rect(54 + i * 33, 24 + r * 32, 25, 21, (i * 3 + r) % 5 ? C.glass : '#d9eef6', 1);
       const row = (y, d, k, cs) => cs.map((c, i) => c ? carF(d[0] + i * d[1], y, c, k) : '').join('');
       return rect(0, 0, 400, 300, C.sky) + K.cloud(24, 30, 0.6) + rect(44, 12, 312, 162, '#c8b9a6') + rect(38, 8, 324, 8, '#a89883', 2) + b + rect(176, 144, 48, 30, '#8fb6c8') + rect(199, 144, 2, 30, '#fff') + rect(166, 138, 68, 7, C.dark, 2) + K.tree(20, 178, 0.75) + K.tree(380, 178, 0.75) + rect(0, 172, 400, 8, '#b7d39f') + rect(0, 180, 400, 120, C.road) + rect(0, 178, 400, 4, '#e3e5ea') + Array.from({ length: 8 }, (_, i) => line([[34 + i * 48, 184], [30 + i * 48.6, 218]], '#f4f4f0', 2.5)).join('') + row(213, [58, 48], 0.68, [C.red, C.white, C.blue, C.dark, C.yellow, C.white, C.teal]) + Array.from({ length: 6 }, (_, i) => line([[22 + i * 72, 240], [16 + i * 74, 292]], '#f4f4f0', 3)).join('') + row(284, [56, 73], 1.02, [C.teal, C.orange, C.dark, C.red, C.blue]); },
-    alt: '辦公大樓前面的停車場停滿兩排車，沒有人',
+    alt: '辦公大樓前面的停車場停滿好幾排車，沒有人',
     o: ["All of the parking spaces are unoccupied.", "An office building overlooks a parking area.", "Some vehicles are being towed out of a garage.", "A row of trees is being trimmed near a building."], a: 1,
     zh: '大樓就在停車場後面，窗戶正對著停車場，所以用 overlook（俯瞰、面向），主詞可以是建築物。unoccupied 是「沒人用的、空的」，但車位都停滿了。樹雖然在圖裡，可是沒有人在修剪（trim）；tow 是「拖吊」。' },
 
