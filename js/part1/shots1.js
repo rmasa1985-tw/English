@@ -1,0 +1,123 @@
+// 看圖聽力：只有照片、沒有程式插畫的場景（每張 4 題，第一題是主題）
+export default [
+  { id: 'g1', alt: "一位戴眼鏡的男士在文件上簽名，旁邊的女士指著文件", qs: [
+    { lv: 1, o: ["He's signing a document.", "He's reading a newspaper.", "He's putting on his glasses.", "He's closing a folder."], a: 0, zh: "他手上拿著筆在紙上寫，所以是 signing a document（簽文件）。眼鏡已經戴好了，putting on 是「正在戴上」的動作，不對。" },
+    { lv: 2, o: ["She's handing him a pen.", "She's pointing at a piece of paper.", "She's watering a plant.", "She's typing on a keyboard."], a: 1, zh: "她的手指著桌上的紙，point at 是「指著」。筆在男士手上，她沒有遞筆；植物在窗邊，但沒有人在澆水。" },
+    { lv: 3, o: ["They're walking into an office.", "They're standing next to a window.", "They're facing each other across a table.", "They're seated side by side at a desk."], a: 3, zh: "兩個人並排坐在桌子同一側，side by side 是「肩並肩」。面對面坐才會說 facing each other across a table。" },
+    { lv: 4, o: ["Some pens are scattered on the floor.", "Some folders are being put in a drawer.", "Some pens have been placed in a holder.", "A holder is being filled with pens."], a: 2, zh: "桌上有一個筆筒，筆已經放在裡面，所以用 have been placed。is being filled 是「正在被裝」，但沒有人在做這個動作。" },
+  ] },
+  { id: 'g2', alt: "一位女士站在講臺後面演講，觀眾背對我們坐著聽", qs: [
+    { lv: 1, o: ["She's giving a speech.", "She's sitting on the stage.", "She's handing out programs.", "She's cleaning a screen."], a: 0, zh: "她站在麥克風前面對大家說話，give a speech 是「演講」。hand out 是「發放」，她沒有在發東西。" },
+    { lv: 2, o: ["The woman is walking down an aisle.", "The woman is sitting at a table.", "The woman is standing behind a podium.", "The woman is stepping off the stage."], a: 2, zh: "podium 是演講用的講臺，她站在講臺後面。aisle 是「走道」，她沒有在走動。" },
+    { lv: 3, o: ["The audience members are standing up.", "Most of the seats are unoccupied.", "The audience is leaving the room.", "The audience is facing the stage."], a: 3, zh: "觀眾都坐著，面向舞臺，face 當動詞是「面向」。unoccupied 是「沒人坐的」，但座位幾乎都坐滿了。" },
+    { lv: 4, o: ["A screen is being lowered from the ceiling.", "A presentation is being delivered to an audience.", "Chairs are being arranged in a circle.", "A podium is being carried onto the stage."], a: 1, zh: "deliver a presentation 是「做簡報、發表演說」，這裡用被動 is being delivered，表示正在進行。螢幕和講臺都在圖裡，但沒有人在移動它們。" },
+  ] },
+  { id: 'g3', alt: "一位男士蹲在影印機前，把一疊紙放進拉開的紙匣", qs: [
+    { lv: 2, o: ["He's stapling some papers.", "He's plugging in a machine.", "He's throwing away a box.", "He's loading paper into a machine."], a: 3, zh: "他正把一疊紙放進機器，load A into B 是「把 A 裝進 B」。staple 是「用釘書機釘」，plug in 是「插上插頭」。" },
+    { lv: 2, o: ["He's leaning against a wall.", "He's sitting at his desk.", "He's crouching in front of a printer.", "He's lying on the floor."], a: 2, zh: "crouch 是「蹲下」，他蹲在印表機前面。lean against 是「靠著」，lie 是「躺」，姿勢都不對。" },
+    { lv: 3, o: ["A paper tray has been pulled out.", "The printer is lying on its side.", "A cabinet has been knocked over.", "A paper tray is leaning against a wall."], a: 0, zh: "最下面的紙匣被拉開了，pull out 是「拉出來」，has been 表示已經拉好。機器和櫃子都好好地立著。" },
+    { lv: 4, o: ["The man is feeding a document into a shredder.", "The man is refilling a copier with paper.", "The man is wrapping a stack of paper.", "The man is taking a copier apart."], a: 1, zh: "refill A with B 是「把 B 補進 A」。shredder 是「碎紙機」，take apart 是「拆開」，都跟補紙不同。地上的包裝紙已經拆開，不是正在包。" },
+  ] },
+  { id: 'g4', alt: "兩位搬家工人戴著手套，抬著灰色沙發經過打開的大門", qs: [
+    { lv: 1, o: ["They're sitting on a sofa.", "They're cleaning a carpet.", "They're painting a door.", "They're carrying a sofa."], a: 3, zh: "兩個人一前一後抬著沙發，carry 是「搬、抬」。雖然有沙發，但沒有人坐在上面。" },
+    { lv: 2, o: ["A man is climbing a ladder.", "A man is locking the door.", "The front door is open.", "A man is ringing the doorbell."], a: 2, zh: "大門開著，沙發才能通過。這裡的 open 是形容詞「開著的」。lock 是「上鎖」，ring the doorbell 是「按門鈴」。" },
+    { lv: 3, o: ["The men are wearing face masks.", "The men are wearing gloves.", "The men are taking off their gloves.", "The men are wearing helmets."], a: 1, zh: "兩個人手上都戴著手套，wear 表示「穿戴著」的狀態。take off 是「脫下」的動作，但他們正抬著沙發。" },
+    { lv: 4, o: ["A piece of furniture is being moved through a doorway.", "A piece of furniture is being assembled on a porch.", "A piece of furniture has been left on the sidewalk.", "A piece of furniture is being loaded into a van."], a: 0, zh: "四句都在講家具（furniture），要聽動作和地點。沙發正經過門口，所以是 moved through a doorway。assemble 是「組裝」，圖裡沒有貨車。" },
+  ] },
+  { id: 'g5', alt: "一位戴手套的女技師在修車廠，彎腰修理引擎蓋打開的汽車", qs: [
+    { lv: 2, o: ["She's parking a car.", "She's repairing a car.", "She's getting into a car.", "She's washing a car."], a: 1, zh: "她拿著工具在引擎上工作，repair 是「修理」。四句都有 car，關鍵是動詞。" },
+    { lv: 3, o: ["The windshield is being wiped.", "The car is being painted.", "The hood of the car is up.", "The car is being towed."], a: 2, zh: "hood 是汽車的「引擎蓋」，up 表示掀開著。tow 是「拖吊」，windshield 是「擋風玻璃」，沒有人在擦。" },
+    { lv: 3, o: ["She's leaning over an engine.", "She's reaching into a toolbox.", "She's hanging a tool on the wall.", "She's kneeling beside a tire."], a: 0, zh: "她站著往前彎，身體在引擎上方，lean over 是「俯身在……上方」。kneel 是「跪」。工具和輪胎都在後面，她沒有碰。" },
+    { lv: 4, o: ["A mechanic is pumping up a tire.", "A mechanic is polishing a headlight.", "A mechanic is driving out of a garage.", "A mechanic is working under a raised hood."], a: 3, zh: "mechanic 是「技師」，raised hood 是「掀起來的引擎蓋」。pump up 是「打氣」，polish 是「擦亮」。" },
+  ] },
+  { id: 'g6', alt: "一位男士跪在路邊，用扳手處理汽車的輪子，旁邊地上平放著一個輪胎", qs: [
+    { lv: 2, o: ["He's kneeling beside a car.", "He's sitting in the driver's seat.", "He's standing on a car.", "He's pushing a car."], a: 0, zh: "他單腳跪在車子旁邊，kneel 是「跪」，beside 是「在旁邊」。" },
+    { lv: 3, o: ["A tire is leaning against the car.", "A tire is being rolled across the road.", "A tire is hanging on a wall.", "A tire is lying on the ground."], a: 3, zh: "右下角的輪胎平放在地上，lie 可以用在物品，表示「平放著」。斜靠在車上才是 leaning against the car。" },
+    { lv: 3, o: ["The car is being driven through a tunnel.", "The car is parked in a garage.", "The car is parked on the side of the road.", "The car is stopped at a traffic light."], a: 2, zh: "on the side of the road 是「在路邊」。車子停著，旁邊是馬路和草地，沒有紅綠燈也沒有隧道。" },
+    { lv: 4, o: ["He's wiping the windows with a cloth.", "He's using a tool on one of the wheels.", "He's filling the car with gas.", "He's lifting a tire into the trunk."], a: 1, zh: "他兩手握著扳手在轉輪子上的螺絲，所以是 using a tool on one of the wheels。trunk 是「後車廂」，cloth 是「布」。" },
+  ] },
+  { id: 'g7', alt: "一位戴眼鏡的灰髮女士在用縫紉機車藍色的布，後面架子上有一排線", qs: [
+    { lv: 1, o: ["She's ironing some fabric.", "She's folding a blanket.", "She's using a sewing machine.", "She's washing some clothes."], a: 2, zh: "sewing machine 是「縫紉機」，她正在車布。iron 當動詞是「熨燙」，fold 是「摺」。" },
+    { lv: 2, o: ["She's wearing glasses.", "She's wearing a hat.", "She's cleaning her glasses.", "She's brushing her hair."], a: 0, zh: "她臉上戴著眼鏡，用 wearing。cleaning her glasses 是「正在擦眼鏡」，但她兩手都按著布。" },
+    { lv: 3, o: ["Spools of thread are being packed in a box.", "Spools of thread have fallen on the floor.", "Some books are lined up on a shelf.", "Spools of thread are lined up on a shelf."], a: 3, zh: "spool 是「線軸」，thread 是「線」，be lined up 是「排成一排」。架子上排的是線，不是書。" },
+    { lv: 4, o: ["Some fabric is hanging from a clothesline.", "Some fabric is spread across the table.", "Some fabric is being cut with scissors.", "Some fabric is being dyed."], a: 1, zh: "藍色的布鋪在桌上，spread 在這裡是過去分詞「攤開的」。dye 是「染色」，clothesline 是「曬衣繩」。" },
+  ] },
+  { id: 'g8', alt: "一位穿圍裙的陶藝家在轉盤上捏陶碗，後面的架子放著許多陶器", qs: [
+    { lv: 2, o: ["The potter is selling some cups.", "The potter is shaping a bowl.", "The potter is washing a bowl.", "The potter is painting a vase."], a: 1, zh: "potter 是「陶藝家」，shape 當動詞是「塑形」。雙手正在捏碗的邊緣，不是洗也不是上色。" },
+    { lv: 2, o: ["The potter is wearing an apron.", "The potter is wearing gloves.", "The potter is putting on a coat.", "The potter is hanging up an apron."], a: 0, zh: "身上已經穿著圍裙，apron 是「圍裙」。手上沾著陶土，沒有戴手套。" },
+    { lv: 3, o: ["Some shelves are being taken down.", "The shelves are empty.", "Some pottery is being wrapped in paper.", "Some pottery has been placed on the shelves."], a: 3, zh: "後面的架子擺著做好的陶器，pottery 是「陶器」的總稱，不可數。wrap 是「包起來」。" },
+    { lv: 4, o: ["A wheel is being attached to a cart.", "A bowl is being placed in a cupboard.", "A bowl is being formed on a spinning wheel.", "A bowl is being filled with soup."], a: 2, zh: "陶藝用的轉盤也叫 wheel，form 是「做成形」。碗正在被做出來，用 is being formed。attach 是「裝上」，這裡的 wheel 不是車輪。" },
+  ] },
+  { id: 'g9', alt: "一位戴黃色安全帽的電工在牆上的配電箱前接線，地上有工具袋", qs: [
+    { lv: 2, o: ["He's painting a wall.", "He's working on some wires.", "He's climbing a ladder.", "He's sweeping the floor."], a: 1, zh: "wire 是「電線」，work on 是「處理、修理」。他站在地上，圖裡沒有梯子。" },
+    { lv: 2, o: ["He's wearing a hard hat.", "He's carrying a bag.", "He's holding his hat in his hand.", "He's taking off his vest."], a: 0, zh: "hard hat 是工地的「安全帽」，戴在頭上。袋子放在地上，不是他提著。" },
+    { lv: 3, o: ["Some tools are being put away in a drawer.", "A bag of tools is being carried upstairs.", "A bag of tools is hanging from a hook.", "A bag of tools has been left on the floor."], a: 3, zh: "工具袋放在他腳邊的地上，has been left 是「被放在那裡」。put away 是「收起來」。" },
+    { lv: 5, o: ["An electrical panel is being delivered.", "Some cables are being buried in the ground.", "An electrical panel is being serviced.", "An elevator is being repaired."], a: 2, zh: "electrical panel 是「配電箱」，service 當動詞是「檢修、保養」，多益很愛考。deliver 是「運送」，bury 是「埋」。" },
+  ] },
+  { id: 'g10', alt: "一位穿圍裙的女士用膠帶封紙箱，牆邊靠著一疊壓平的紙箱", qs: [
+    { lv: 1, o: ["She's holding a broom.", "She's sitting on a box.", "She's wearing a hat.", "She's wearing an apron."], a: 3, zh: "她穿著深藍色的圍裙（apron）。她站著，手上拿的是膠帶臺，不是掃把（broom）。" },
+    { lv: 2, o: ["She's opening a box with a knife.", "She's writing on a box.", "She's sealing a box with tape.", "She's stacking boxes on a shelf."], a: 2, zh: "seal 是「封起來」，with tape 是「用膠帶」。opening 剛好相反，是打開。" },
+    { lv: 3, o: ["Some flattened boxes are leaning against the wall.", "Some flattened boxes are being tied with string.", "Some boxes are piled up on a cart.", "Some flattened boxes are being loaded onto a truck."], a: 0, zh: "flattened 是「壓平的」，這疊紙箱還沒組起來，斜靠在牆上。圖裡沒有推車，也沒有人在搬它們。" },
+    { lv: 4, o: ["A package is being unwrapped.", "A package is being prepared for shipping.", "A package is being weighed on a scale.", "A package is being delivered to a house."], a: 1, zh: "封好紙箱是為了寄出，所以是 prepared for shipping（準備出貨）。這句沒有直接講膠帶，要會換個說法。unwrap 是「拆開包裝」。" },
+  ] },
+  { id: 'g11', alt: "從街上看服飾店的櫥窗，裡面有三個穿好衣服的假人，沒有人", qs: [
+    { lv: 2, o: ["Some clothes are displayed in a window.", "A shopper is trying on a coat.", "Some clothes are hanging on a clothesline.", "The window is covered with a curtain."], a: 0, zh: "display 是「展示」，in a window 在這裡是「在櫥窗裡」。圖裡沒有真人，所以 trying on（試穿）不對。" },
+    { lv: 3, o: ["The mannequins are being dressed by a clerk.", "The mannequins are standing in a row.", "The mannequins are lying on the floor.", "The mannequins are facing a mirror."], a: 1, zh: "mannequin 是「假人模特兒」，in a row 是「排成一列」。衣服已經穿好了，旁邊沒有店員。" },
+    { lv: 4, o: ["Some mannequins are being loaded into a van.", "Some mannequins are being wrapped in plastic.", "Three mannequins have been dressed in outfits.", "Three mannequins have been placed on the sidewalk."], a: 2, zh: "outfit 是「一套衣服」，have been dressed 表示已經穿好。假人在玻璃裡面，不在人行道（sidewalk）上。" },
+    { lv: 5, o: ["Merchandise is spread out on the pavement.", "Merchandise is being unpacked from crates.", "The storefront is being renovated.", "Merchandise is visible from the street."], a: 3, zh: "merchandise 是「商品」，visible from the street 是「從街上看得到」。storefront 是「店面」，renovate 是「翻修」，但沒有人在施工。" },
+  ] },
+  { id: 'g12', alt: "沒有人的大講堂，一排排座位面向舞臺，上方掛著大螢幕", qs: [
+    { lv: 2, o: ["People are entering the room.", "Students are taking notes.", "The seats are being cleaned.", "The seats are empty."], a: 3, zh: "教室裡沒有人，所以座位是 empty（空的）。沒有人的圖，聽到 students、people 就可以先刪掉。" },
+    { lv: 3, o: ["A large screen is being rolled up.", "A large screen is hanging above the stage.", "A large screen has been placed on the floor.", "A large screen is leaning against a window."], a: 1, zh: "螢幕掛在舞臺上方，above 是「在上方」。roll up 是「捲起來」，但它是放下來的，也沒有人在操作。" },
+    { lv: 4, o: ["Rows of seats are being installed.", "The seats are arranged around a table.", "Rows of seats face the stage.", "Some seats have been stacked in a corner."], a: 2, zh: "face 當動詞是「面向」，物品也能當主詞。install 是「安裝」，is being 表示正在做，可是沒有人。" },
+    { lv: 5, o: ["The auditorium is unoccupied.", "The auditorium is filled to capacity.", "The auditorium is being decorated.", "The auditorium is under construction."], a: 0, zh: "auditorium 是「講堂、禮堂」，unoccupied 是「沒有人使用的」。filled to capacity 是「坐滿」，under construction 是「施工中」。" },
+  ] },
+  { id: 'g13', alt: "港口裡堆得高高的彩色貨櫃，旁邊有一臺大型起重機，沒有人", qs: [
+    { lv: 3, o: ["Containers are being loaded onto a train.", "Containers are being painted.", "Containers are stacked on top of each other.", "Containers are floating in the water."], a: 2, zh: "container 在這裡是「貨櫃」，stack 是「堆疊」。貨櫃一個疊一個放在地上，不在水裡，也沒有火車。" },
+    { lv: 3, o: ["All of the containers are white.", "The containers have been covered with sheets.", "The containers are being emptied.", "The containers are different colors."], a: 3, zh: "有紅、藍、橘、綠各種顏色，所以是 different colors。empty 當動詞是「清空」，sheet 是「大片的布」。" },
+    { lv: 4, o: ["A large crane stands next to some containers.", "A crane is being transported by truck.", "A crane is lifting a car.", "A crane is lying on its side."], a: 0, zh: "crane 是「起重機」，stand 可以用在高大的物品，表示「矗立」。它立得好好的，也沒有吊車子。" },
+    { lv: 5, o: ["Cargo is being unloaded by hand.", "Cargo has been stored at a port.", "Cargo is being inspected by officials.", "A cargo ship is leaving the harbor."], a: 1, zh: "cargo 是「貨物」，port 是「港口」，store 當動詞是「存放」。圖裡沒有人也沒有船，所以檢查、卸貨和離港都不對。" },
+  ] },
+  { id: 'g14', alt: "走廊上一長排藍色置物櫃，只有一個門開著，裡面掛著外套，沒有人", qs: [
+    { lv: 2, o: ["One of the lockers is open.", "All of the lockers are open.", "Someone is closing a locker.", "A locker is being painted."], a: 0, zh: "locker 是「置物櫃」，只有一個開著，所以是 one of the lockers。聽到 all of 要看是不是真的全部都是。" },
+    { lv: 3, o: ["A jacket is hanging on a chair.", "A jacket is hanging inside a locker.", "A jacket is being folded.", "A jacket is lying on the floor."], a: 1, zh: "打開的櫃子裡掛著一件深色外套。四句都有 jacket，要聽地點：inside a locker。" },
+    { lv: 3, o: ["The hallway is being mopped.", "The hallway is crowded with students.", "The hallway is blocked by boxes.", "The hallway is empty."], a: 3, zh: "hallway 是「走廊」，沒有人也沒有東西擋住。be crowded with 是「擠滿」，mop 是「拖地」。" },
+    { lv: 4, o: ["A row of benches lines the hallway.", "Lockers have been arranged in a circle.", "A row of lockers lines the hallway.", "Lockers are being moved on a cart."], a: 2, zh: "line 當動詞是「沿著……排列」，這是 Part 1 常見的用法。排在走廊邊的是置物櫃，不是長椅（bench）。" },
+  ] },
+  { id: 'g15', alt: "郵局櫃檯，男店員把包裹放在秤上，一位女士在對面等", qs: [
+    { lv: 2, o: ["A clerk is putting on a jacket.", "A clerk is handling a package.", "A clerk is talking on the phone.", "A clerk is counting money."], a: 1, zh: "clerk 是「店員、櫃檯人員」，handle 是「處理、用手拿」。他兩手扶著包裹。" },
+    { lv: 3, o: ["The woman is opening a package.", "The woman is standing on a scale.", "The woman is waiting at the counter.", "The woman is carrying some boxes."], a: 2, zh: "女士站在櫃檯（counter）前等候。包裹在店員手上，不在她手上；scale 是「秤」，放在上面的是包裹。" },
+    { lv: 3, o: ["Some boxes are being stacked by a customer.", "The shelves behind the counter are bare.", "Some boxes are blocking the entrance.", "Some boxes are on the shelves behind the counter."], a: 3, zh: "後面的架子放著好幾個箱子。bare 是「空空的」，剛好相反。" },
+    { lv: 4, o: ["A parcel is being weighed.", "A parcel is being placed in a mailbox.", "A parcel is being unwrapped.", "A parcel is being left outside a door."], a: 0, zh: "parcel 是「包裹」，weigh 是「秤重」。包裹正放在檯面的秤上，所以用 is being weighed。" },
+  ] },
+  { id: 'g16', alt: "機場安檢處，一位男士把背包放進灰色托盤，女安檢人員站在機器旁", qs: [
+    { lv: 2, o: ["He's putting a bag in a tray.", "He's taking off his shoes.", "He's putting a bag over his shoulder.", "He's showing his passport."], a: 0, zh: "背包正放進灰色托盤，tray 是「托盤」。機場安檢也會脫鞋、看護照，但圖裡的動作只有放背包。" },
+    { lv: 3, o: ["An officer is checking a passport.", "An officer is sitting behind a desk.", "An officer is standing beside a machine.", "An officer is opening a suitcase."], a: 2, zh: "穿制服的安檢人員站在 X 光機旁邊。她站著看，手上沒有護照也沒有行李箱。" },
+    { lv: 4, o: ["Some trays are being washed.", "Some trays have been placed on a conveyor.", "Some trays are stacked on the floor.", "Some trays are being carried by an officer."], a: 1, zh: "conveyor 是「輸送帶」，三個托盤已經放在上面。四句都有 trays，要聽位置和動作。" },
+    { lv: 4, o: ["A traveler is collecting luggage from a carousel.", "A traveler is exchanging money at a counter.", "A traveler is boarding an aircraft.", "A traveler is going through a security checkpoint."], a: 3, zh: "security checkpoint 是「安檢處」，go through 是「通過」。carousel 是「行李轉盤」，board 是「登機」。" },
+  ] },
+  { id: 'g17', alt: "飛機上，一位女士站在走道，把袋子放進打開的置物櫃，其他人坐著", qs: [
+    { lv: 2, o: ["She's walking up some stairs.", "She's lying across the seats.", "She's standing in the aisle.", "She's kneeling on the floor."], a: 2, zh: "aisle 是「走道」，s 不發音，唸起來像 I'll。她站在兩排座位中間。" },
+    { lv: 3, o: ["She's serving drinks to passengers.", "She's fastening her seat belt.", "She's taking off her sweater.", "She's putting a bag in an overhead compartment."], a: 3, zh: "overhead compartment 是飛機座位上方的「置物櫃」，搭飛機常聽到。fasten 是「繫好」，t 不發音。" },
+    { lv: 3, o: ["Some passengers are waiting at a gate.", "Some passengers are seated.", "All of the passengers are standing.", "Some passengers are getting off a plane."], a: 1, zh: "be seated 是「坐著」的狀態。站著的只有一位，所以 all of the passengers 不對。" },
+    { lv: 4, o: ["One of the overhead compartments is open.", "Some luggage is blocking the aisle.", "An overhead compartment is being repaired.", "All of the overhead compartments are closed."], a: 0, zh: "她面前的置物櫃開著，其他都關著。block 是「擋住」，走道上沒有行李。" },
+  ] },
+  { id: 'g18', alt: "公車裡，兩位乘客站著拉吊環，其他乘客坐著", qs: [
+    { lv: 2, o: ["Everyone is getting off the bus.", "People are waiting at a bus stop.", "All of the passengers are seated.", "Some people are standing on the bus."], a: 3, zh: "有兩個人站著，其他人坐著，所以用 some people。all 和 everyone 說的是全部，這裡都不符合。" },
+    { lv: 3, o: ["Two passengers are holding on to straps.", "Two passengers are looking at a map.", "Two passengers are putting on their coats.", "Two passengers are showing their tickets."], a: 0, zh: "strap 是公車的「吊環、拉環」，hold on to 是「抓住」。外套已經穿在身上，不是正在穿。" },
+    { lv: 3, o: ["One of the passengers is carrying a bicycle.", "One of the passengers is reading a book.", "One of the passengers is opening a window.", "One of the passengers is eating a sandwich."], a: 1, zh: "右邊坐著的女士低頭看書。人很多的圖，one of 可能在講旁邊的小細節，要看仔細。" },
+    { lv: 5, o: ["Luggage has been stored on an overhead rack.", "Curtains are hanging over the windows.", "Straps are suspended from a rail overhead.", "Some straps are being replaced."], a: 2, zh: "be suspended from 是「懸掛在」，跟 hang from 意思一樣，但比較難。overhead 是「在頭頂上」，rail 是「橫桿」。" },
+  ] },
+  { id: 'g19', alt: "一位男士站在人行道旁扶著計程車的門，一位提包包的女士正要上車", qs: [
+    { lv: 2, o: ["A woman is paying a driver.", "A woman is driving a taxi.", "A woman is waving at a taxi.", "A woman is getting into a taxi."], a: 3, zh: "get into 用在汽車和計程車，是「坐進去」。公車、火車、飛機要用 get on。" },
+    { lv: 2, o: ["He's washing a car.", "He's holding a door open.", "He's changing a tire.", "He's putting a suitcase in the trunk."], a: 1, zh: "hold a door open 是「扶著門，讓門開著」。圖裡沒有行李箱，suitcase 可以刪掉。" },
+    { lv: 3, o: ["She's carrying a handbag.", "She's putting on her coat.", "She's wearing a hat.", "She's pulling a suitcase."], a: 0, zh: "她手臂上掛著黑色包包，carry 也可以表示「帶著、提著」。大衣已經穿好了，putting on 是正在穿的動作。" },
+    { lv: 4, o: ["A vehicle is blocking an intersection.", "A vehicle is being towed away.", "A vehicle has stopped next to the curb.", "Vehicles are lined up at a toll booth."], a: 2, zh: "curb 是「路緣」，就是人行道的邊邊。intersection 是「路口」，toll booth 是「收費站」。" },
+  ] },
+  { id: 'g20', alt: "空的火車月臺，中間有一排座椅，兩邊是鐵軌，沒有人也沒有火車", qs: [
+    { lv: 2, o: ["A train is arriving.", "Someone is buying a ticket.", "People are boarding a train.", "The platform is empty."], a: 3, zh: "platform 是「月臺」，沒有人也沒有火車，所以是 empty。聽到 train 不要急著選，要看圖裡有沒有。" },
+    { lv: 3, o: ["A train is stopped on the tracks.", "There are tracks on both sides of the platform.", "The tracks are covered with snow.", "Workers are repairing the tracks."], a: 1, zh: "track 是「鐵軌」，左右兩邊都有，on both sides 是「在兩側」。" },
+    { lv: 3, o: ["Some seats are in the middle of the platform.", "Some seats are being removed.", "Some travelers are sitting on the seats.", "Some luggage has been left on the seats."], a: 0, zh: "座椅在月臺中間排成一列，上面沒有人，也沒有行李。remove 是「移走」。" },
+    { lv: 5, o: ["A roof is being repaired.", "A roof has collapsed onto the tracks.", "A roof extends over the platform.", "A tent has been put up on the platform."], a: 2, zh: "extend over 是「延伸、遮蓋在上方」，屋頂沿著整個月臺。collapse 是「倒塌」，put up a tent 是「搭帳篷」。" },
+  ] },
+];

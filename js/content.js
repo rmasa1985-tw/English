@@ -17,6 +17,10 @@ import SCENES6 from './part1/scenes6.js';
 import MORE4 from './part1/more4.js';
 import MORE5 from './part1/more5.js';
 import MORE6 from './part1/more6.js';
+import SHOTS1 from './part1/shots1.js';
+import SHOTS2 from './part1/shots2.js';
+import SHOTS3 from './part1/shots3.js';
+import { noPhoto } from './part1/scene-kit.js';
 import { DOCS } from './data-docs.js';
 import { docText } from './docs.js';
 import { VOA_WORDS, VOA_READING } from './data-voa.js';
@@ -94,6 +98,10 @@ for (const { id, lv, draw, alt, o, a, zh } of [...SCENES1, ...SCENES2, ...SCENES
   // 同一張圖有好幾題（shot 是圖的編號），看過圖也不能靠記答案
   const more = MORE4[id] || MORE5[id] || MORE6[id] || [];
   [{ o, a, zh, lv }, ...more].forEach((x, i) => add({ id: 'pic:' + id + (i ? '.' + (i + 1) : ''), kind: 'listening', pic: draw, shot: id, alt, q: x.o[x.a], o: x.o, a: x.a, zh: x.zh, lv: x.lv, tag: 'l' }));
+}
+// 只有照片的場景：沒有插畫，照片載不到時顯示說明卡
+for (const { id, alt, qs } of [...SHOTS1, ...SHOTS2, ...SHOTS3]) {
+  qs.forEach((x, i) => add({ id: 'pic:' + id + (i ? '.' + (i + 1) : ''), kind: 'listening', pic: () => noPhoto(alt), shot: id, alt, q: x.o[x.a], o: x.o, a: x.a, zh: x.zh, lv: x.lv, tag: 'l' }));
 }
 // 世界旅程：每個城市一關
 export const CITIES = RAW_CITIES;

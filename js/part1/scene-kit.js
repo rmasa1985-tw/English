@@ -86,3 +86,7 @@ export const lamp = (x, y, h = 130) => rect(x - 2.5, y - h, 5, h, C.dark) + rect
 export const board = (x, y, w = 130, h = 75) => rect(x - w / 2, y, w, h, C.dark, 3) + rect(x - w / 2 + 4, y + 4, w - 8, h - 8, '#fff');                                     // 白板或布告欄
 export const counter = (x, y, w = 160, h = 58, c = '#d8b98f') => rect(x - w / 2, y - h, w, h, c) + rect(x - w / 2 - 4, y - h - 5, w + 8, 7, C.woodD, 2);
 export const svgOf = (inner) => `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`;
+/** 照片載不到、又沒有插畫時的說明卡（中文場景說明，一行 16 字）。 */
+export const noPhoto = (alt) => rect(0, 0, 400, 300, '#eef3f7') + rect(168, 44, 64, 46, '#b9c8d6', 7) + circ(200, 68, 13, '#eef3f7') + circ(200, 68, 7, '#b9c8d6') + rect(182, 37, 20, 9, '#b9c8d6', 2)
+  + `<text x="200" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="${C.ink}">照片還沒下載好，連上網路就會出現</text>`
+  + (alt.match(/.{1,20}/gu) || []).map((s, i) => `<text x="200" y="${158 + i * 26}" text-anchor="middle" font-size="16" fill="${C.dark}">${s}</text>`).join('');

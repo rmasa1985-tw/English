@@ -1,0 +1,123 @@
+// 看圖聽力：只有照片、沒有程式插畫的場景（每張 4 題，第一題是主題）
+export default [
+  { id: 'h1', alt: "一位爸爸和女兒站在草坡上放紅色風箏", qs: [
+    { lv: 1, o: ["They're flying a kite.", "They're riding bicycles.", "They're picking flowers.", "They're playing with a ball."], a: 0, zh: "fly a kite 是「放風箏」。女孩手上拿著線軸，風箏在天上。" },
+    { lv: 2, o: ["The girl is holding an umbrella.", "The girl is looking up.", "The girl is running down a hill.", "The girl is sitting on the grass."], a: 1, zh: "女孩抬頭往上看，look up 是「往上看」。她站著，沒有在跑也沒有坐下。" },
+    { lv: 3, o: ["They're walking through a forest.", "They're climbing over a fence.", "They're standing on a grassy hill.", "They're standing on a sandy beach."], a: 2, zh: "grassy 是「長滿草的」，他們站在草坡上。sandy beach 是「沙灘」，只有前面一樣，要聽到最後。" },
+    { lv: 4, o: ["A kite is being folded up.", "A kite is lying on the ground.", "A kite is caught in a tree.", "A kite is in the air above a field."], a: 3, zh: "四句都在講風箏，要聽位置。它在空中，所以是 in the air。be caught in 是「卡在……裡」。" },
+  ] },
+  { id: 'h2', alt: "公園裡，兩位年長的男士隔著石桌下西洋棋", qs: [
+    { lv: 1, o: ["They're playing chess.", "They're playing cards.", "They're reading newspapers.", "They're eating lunch."], a: 0, zh: "桌上有棋盤和棋子，play chess 是「下西洋棋」。playing 後面換一個字，答案就不一樣。" },
+    { lv: 2, o: ["They're walking side by side.", "They're sitting on the grass.", "They're standing under a tree.", "They're sitting across from each other."], a: 3, zh: "across from each other 是「面對面、隔著桌子」。side by side 是「並排」，他們沒有在走路。" },
+    { lv: 3, o: ["One of the men is standing up.", "One of the men is pointing at a tree.", "One of the men is moving a chess piece.", "One of the men is putting the pieces in a box."], a: 2, zh: "右邊的男士手裡捏著一顆棋子，chess piece 是「棋子」。棋子還在棋盤上，沒有在收。" },
+    { lv: 4, o: ["One of the men is resting his feet on the table.", "One of the men is resting his chin on his hand.", "One of the men is shaking hands with the other.", "One of the men is crossing his arms."], a: 1, zh: "左邊的男士用手撐著下巴，rest A on B 是「把 A 靠在 B 上」，chin 是「下巴」。cross one's arms 是「雙手抱胸」。" },
+  ] },
+  { id: 'h3', alt: "兩位女士在戶外球場打網球，中間隔著球網", qs: [
+    { lv: 1, o: ["They're playing tennis.", "They're sitting on a bench.", "They're playing volleyball.", "They're cleaning the court."], a: 0, zh: "手上拿著球拍，中間有網子，是網球。排球（volleyball）也有網子，但不用球拍。" },
+    { lv: 2, o: ["One of the women is kicking a ball.", "One of the women is hitting a ball.", "One of the women is picking up a ball.", "One of the women is catching a ball."], a: 1, zh: "近的那位揮拍打球，hit 是「打」。四句都有 ball，要聽動詞：撿、踢、接都不對。" },
+    { lv: 3, o: ["The players are shaking hands.", "The players are standing on the same side of the net.", "There's a net between the players.", "The net is being taken down."], a: 2, zh: "between 是「在兩者之間」。take down 是「拆下」，但網子好好地架著，兩個人在網子的兩邊。" },
+    { lv: 5, o: ["Spectators are gathered around the court.", "The court is being resurfaced.", "The court is covered with leaves.", "The court is enclosed by a fence."], a: 3, zh: "be enclosed by 是「被……圍住」，球場四周有鐵絲網圍欄。resurface 是「重鋪地面」，spectator 是「觀眾」。" },
+  ] },
+  { id: 'h4', alt: "室內游泳池，三位戴泳帽的人在不同的水道游泳", qs: [
+    { lv: 1, o: ["They're washing a pool.", "They're swimming in a pool.", "They're sitting by a pool.", "They're jumping into the ocean."], a: 1, zh: "三個人都在游泳池裡游泳。sitting by a pool 是「坐在泳池邊」，地方有點像，動作不對。" },
+    { lv: 2, o: ["The swimmers are climbing out of the water.", "The swimmers are putting on their caps.", "The swimmers are wearing caps.", "The swimmers are holding towels."], a: 2, zh: "cap 在這裡是「泳帽」，已經戴在頭上，用 wearing。putting on 是「正在戴上」，很常拿來當陷阱。" },
+    { lv: 3, o: ["The swimmers are lined up at the edge of the pool.", "The swimmers are talking with a coach.", "The swimmers are all in the same lane.", "Each swimmer is in a separate lane."], a: 3, zh: "lane 是「水道」，separate 是「分開的」，一人一條。edge 是「邊緣」，coach 是「教練」，圖裡沒有。" },
+    { lv: 5, o: ["The pool has been divided into lanes.", "The pool is being cleaned with a net.", "A cover is being placed over the pool.", "The pool has been drained."], a: 0, zh: "divide A into B 是「把 A 分成 B」，水面上有浮繩隔開。drain 是「把水放掉」，但池子裡是滿的。" },
+  ] },
+  { id: 'h5', alt: "公園裡，一位男士在幫小男孩推鞦韆", qs: [
+    { lv: 1, o: ["A boy is on a swing.", "A boy is going down a slide.", "A boy is riding a bicycle.", "A boy is climbing a tree."], a: 0, zh: "swing 是「鞦韆」，slide 是「溜滑梯」。兩個都是遊樂場常見的字，一起記。" },
+    { lv: 2, o: ["The man is sitting on a bench with a child.", "The man is pushing a child on a swing.", "The man is repairing a swing.", "The man is carrying a child on his back."], a: 1, zh: "男士用手推著鞦韆上的小孩，push 是「推」。小孩坐在鞦韆上，不在他背上。" },
+    { lv: 3, o: ["The boy is waving to a friend.", "The boy is jumping off a swing.", "The boy is holding on to the chains.", "The boy is tying his shoes."], a: 2, zh: "hold on to 是「抓緊」，chain 是「鐵鍊」。他兩隻手都抓著，所以不可能在揮手或綁鞋帶。" },
+    { lv: 4, o: ["The ground is being raked.", "The ground is covered with snow.", "The ground is being paved.", "The ground is covered with wood chips."], a: 3, zh: "wood chips 是「木屑、碎木片」，鋪在遊樂場可以防止受傷。rake 是「用耙子耙」，pave 是「鋪路面」。" },
+  ] },
+  { id: 'h6', alt: "兩個戴頭盔的人騎著馬，沿著木圍欄旁邊的小路走", qs: [
+    { lv: 1, o: ["They're feeding some horses.", "They're washing some horses.", "They're brushing some horses.", "They're riding horses."], a: 3, zh: "兩個人坐在馬背上，ride 是「騎」。四句都有 horses，只有動詞不同。" },
+    { lv: 2, o: ["Both riders are wearing helmets.", "Both riders are taking off their helmets.", "Both riders are carrying backpacks.", "Both riders are wearing sunglasses."], a: 0, zh: "both 是「兩個都」，兩個人頭上都戴著頭盔。taking off 是「正在脫下」，他們的手都拿著韁繩。" },
+    { lv: 3, o: ["The horses are standing in a stable.", "The horses are walking along a path.", "The horses are eating some grass.", "The horses are jumping over a fence."], a: 1, zh: "along 是「沿著」，path 是「小路」。圍欄在旁邊，馬沒有跳過去；stable 是「馬廄」。" },
+    { lv: 4, o: ["A wooden fence is being built.", "A wooden fence has fallen across the path.", "A wooden fence runs alongside the path.", "A horse has been tied to a wooden fence."], a: 2, zh: "run 用在圍欄、道路時是「延伸」，不是跑。alongside 是「沿著旁邊」。圍欄好好的，馬也沒有綁在上面。" },
+  ] },
+  { id: 'h7', alt: "一位戴帽子的農夫開著綠色拖拉機在田裡耕地", qs: [
+    { lv: 1, o: ["He's washing a tractor.", "He's climbing down from a tractor.", "He's driving a tractor.", "He's buying a tractor."], a: 2, zh: "tractor 是「拖拉機」，他坐在上面握著方向盤。climb down 是「爬下來」。" },
+    { lv: 2, o: ["He's parking in a garage.", "He's driving through a town.", "He's crossing a bridge.", "He's working in a field."], a: 3, zh: "field 是「田地」，四周都是土。開車的圖，記得聽地點。" },
+    { lv: 3, o: ["The man is wearing a safety vest.", "The man is wearing a cap.", "The man is holding his hat in his hand.", "The man is putting on his boots."], a: 1, zh: "他頭上戴著深色帽子。他兩手握著方向盤，所以沒有拿著帽子，也沒有在穿靴子。" },
+    { lv: 4, o: ["A field is being plowed.", "Crops are being loaded onto a truck.", "A field is being watered.", "A field is covered with flowers."], a: 0, zh: "plow 是「犁田」，ow 唸起來像 now。拖拉機後面拉著農具翻土，所以用被動 is being plowed。crop 是「農作物」。" },
+  ] },
+  { id: 'h8', alt: "果園裡，一位女士一腳踩在梯子上摘蘋果，梯子上掛著籃子", qs: [
+    { lv: 1, o: ["She's washing some apples.", "She's picking apples.", "She's planting a tree.", "She's eating an apple."], a: 1, zh: "pick 在這裡是「摘」。她一手伸向樹上的蘋果，另一手拿著剛摘的。" },
+    { lv: 2, o: ["She's watering a tree.", "She's sitting under a tree.", "She's reaching up into a tree.", "She's cutting down a tree."], a: 2, zh: "reach up 是「往上伸手」。四句都有 tree，要聽她對樹做了什麼。" },
+    { lv: 3, o: ["A basket is lying on its side.", "A basket is being carried into a house.", "The basket is empty.", "A basket is hanging on a ladder."], a: 3, zh: "籃子掛在梯子旁邊，裡面有蘋果，所以不是 empty。lying on its side 是「側倒著」。" },
+    { lv: 4, o: ["The woman has one foot on the ladder.", "The woman is sitting on top of a ladder.", "The woman is folding up a ladder.", "The woman is carrying a ladder."], a: 0, zh: "她一隻腳踩在梯子上，另一隻腳在地上。這種句子很細，要看清楚姿勢。fold up 是「收摺起來」。" },
+  ] },
+  { id: 'h9', alt: "一群羊在綠色山坡上吃草，後面有一道石牆，沒有人", qs: [
+    { lv: 2, o: ["Some sheep are crossing a road.", "Some sheep are sleeping in a barn.", "Some sheep are eating grass.", "Some sheep are being fed by hand."], a: 2, zh: "很多羊低著頭吃草。sheep 單數和複數都一樣，不加 s。barn 是「穀倉」。" },
+    { lv: 2, o: ["A farmer is standing next to the sheep.", "There's a stone wall behind the sheep.", "The sheep are jumping over a wall.", "There's a lake behind the sheep."], a: 1, zh: "羊的後面是一道石頭牆，stone 是「石頭」。圖裡沒有人，所以 farmer 可以刪掉。" },
+    { lv: 4, o: ["Animals are being loaded into a trailer.", "Animals are being led through a gate.", "Animals are drinking from a stream.", "Animals are grazing on a hillside."], a: 3, zh: "graze 是「（動物）吃草」，hillside 是「山坡」。這句把 sheep 換成 animals，是多益常用的換字法。" },
+    { lv: 5, o: ["A stone wall extends across the hillside.", "A stone wall is being torn down.", "A stone wall is being painted.", "Some stones have been piled in a cart."], a: 0, zh: "extend across 是「橫跨、延伸過」。tear down 是「拆掉」，過去分詞是 torn。圖裡沒有人在施工。" },
+  ] },
+  { id: 'h10', alt: "一位男士在車道上用海綿洗銀色汽車，地上有水桶和水管", qs: [
+    { lv: 1, o: ["He's washing a car.", "He's buying a car.", "He's driving a car.", "He's painting a car."], a: 0, zh: "他拿著有泡沫的海綿擦車門，wash a car 是「洗車」。" },
+    { lv: 2, o: ["He's carrying a bucket.", "He's wearing gloves.", "He's holding a sponge.", "He's holding a hose."], a: 2, zh: "sponge 是「海綿」。水管（hose）和水桶（bucket）圖裡都有，但都放在地上，不在他手上。" },
+    { lv: 3, o: ["A bucket is hanging from a hook.", "There's a bucket near the man's feet.", "There's a bucket on top of the car.", "The man is emptying a bucket."], a: 1, zh: "水桶在他腳邊，near one's feet。empty 當動詞是「倒空」，桶子裡還有肥皂水。" },
+    { lv: 4, o: ["A hose is being rolled up.", "A lawn is being sprayed with water.", "A hose is hanging on a fence.", "A hose is lying on the driveway."], a: 3, zh: "driveway 是家門口的「車道」，綠色水管放在地上。roll up 是「捲起來」，但沒有人在碰它。" },
+  ] },
+  { id: 'h11', alt: "兩位園丁戴著手套，用大剪刀修剪高高的樹籬，地上有剪下的枝葉", qs: [
+    { lv: 2, o: ["They're climbing a tree.", "They're planting some flowers.", "They're watering the lawn.", "They're trimming a hedge."], a: 3, zh: "trim 是「修剪」，hedge 是「樹籬」，就是種成一排當圍牆的灌木。lawn 是「草坪」。" },
+    { lv: 2, o: ["They're both sitting on the grass.", "They're both wearing gloves.", "They're both wearing hats.", "They're both taking off their gloves."], a: 1, zh: "兩個人都戴著手套拿剪刀，頭上沒有帽子。taking off 是「脫下」，正在工作不會脫。" },
+    { lv: 3, o: ["Some branches are being loaded into a truck.", "Some branches are being tied together.", "Some cut branches are on the ground.", "Some leaves are floating on a pond."], a: 2, zh: "cut 在這裡是過去分詞「剪下來的」，branch 是「樹枝」。float 是「漂浮」，圖裡沒有池塘。" },
+    { lv: 4, o: ["The hedge is taller than the gardeners.", "The gardeners are taller than the hedge.", "The hedge has been removed.", "The hedge is being covered with a net."], a: 0, zh: "taller than 是「比……高」。前兩句只是把主詞對調，要聽清楚誰比誰高。" },
+  ] },
+  { id: 'h12', alt: "一位穿背心的男士在湖邊用腳架上的相機拍照，遠處有山", qs: [
+    { lv: 2, o: ["He's putting a camera in a bag.", "He's swimming in a lake.", "He's setting up a tent.", "He's looking through a camera."], a: 3, zh: "他的眼睛靠在相機上，look through 是「透過……看」。set up 是「架設」。" },
+    { lv: 2, o: ["He's walking up a mountain.", "He's standing near the water.", "He's sitting in a boat.", "He's standing on a bridge."], a: 1, zh: "他站在湖邊，near the water 是「靠近水邊」。山在很遠的地方，他沒有在爬。" },
+    { lv: 3, o: ["A camera has been set on a tripod.", "A tripod is being folded up.", "A camera is hanging around his neck.", "A tripod is lying on the ground."], a: 0, zh: "tripod 是「三腳架」，tri- 是「三」。相機固定在腳架上，不是掛在脖子上。" },
+    { lv: 4, o: ["Some boats are racing across the lake.", "There are houses along the shore of the lake.", "There are mountains on the far side of the lake.", "The lake is covered with ice."], a: 2, zh: "the far side 是「另一邊、對岸」。shore 是「岸邊」，附近看不到房子，水面也沒有結冰。" },
+  ] },
+  { id: 'h13', alt: "沒有人的兒童遊樂場，有藍色溜滑梯和兩個鞦韆，周圍有樹", qs: [
+    { lv: 2, o: ["Children are playing on a slide.", "A child is sitting on a swing.", "The playground is empty.", "Some children are climbing a tree."], a: 2, zh: "playground 是「遊樂場」，沒有人在玩。沒有人的圖，聽到 children 就可以刪。" },
+    { lv: 3, o: ["The slide is being painted.", "The swings are being repaired.", "The slide leads into a pool.", "There's a slide near the swings."], a: 3, zh: "溜滑梯在鞦韆旁邊。being painted、being repaired 都要有人在做才對。lead into 是「通往」。" },
+    { lv: 3, o: ["There are trees around the playground.", "The playground is covered with snow.", "Trees are being cut down near the playground.", "There are tall buildings around the playground."], a: 0, zh: "around 是「在周圍」，四周都是大樹。cut down 是「砍倒」，沒有人在砍。" },
+    { lv: 4, o: ["Two swings are lying on the ground.", "Two swings are hanging from a frame.", "Two swings have been tied together.", "Two swings are being taken down."], a: 1, zh: "hang from 是「從……垂掛下來」，frame 是「架子」。四句都有 two swings，要聽狀態。" },
+  ] },
+  { id: 'h14', alt: "戶外市場的攤位，木箱裡擺滿番茄、甜椒和萵苣，上面有遮雨棚，沒有人", qs: [
+    { lv: 2, o: ["Some vegetables are on display.", "Some vegetables are being cooked.", "Some vegetables are being washed.", "Some vegetables are growing in a garden."], a: 0, zh: "on display 是「陳列著、展示中」。蔬菜已經放在攤位上，沒有人在洗或煮。" },
+    { lv: 3, o: ["The vegetables are in a shopping cart.", "The vegetables are in plastic bags.", "The vegetables are in wooden boxes.", "The vegetables have been spilled on the ground."], a: 2, zh: "wooden 是「木頭的」。spill 是「灑出來」，箱子裡的蔬菜放得很整齊。" },
+    { lv: 4, o: ["The crates have been loaded onto a truck.", "The crates are being nailed shut.", "The crates are empty.", "The crates have been arranged in rows."], a: 3, zh: "crate 是「木條箱」，arrange in rows 是「排成一列一列」。nail shut 是「用釘子釘起來」。" },
+    { lv: 5, o: ["A vendor is weighing some produce.", "An awning covers the market stall.", "Customers are lined up at a market stall.", "An awning is being rolled up."], a: 1, zh: "awning 是「遮雨棚」，stall 是「攤位」。produce 當名詞是「農產品」，重音在前面；vendor 是「攤販」，但圖裡沒有人。" },
+  ] },
+  { id: 'h15', alt: "三個熱氣球飄在田野上方的天空", qs: [
+    { lv: 1, o: ["Some balloons are flying in the sky.", "Some birds are flying over a field.", "Some airplanes are flying in the sky.", "Some balloons are lying on the ground."], a: 0, zh: "天上飄的是熱氣球（hot air balloon）。最後一句也有 balloons，但位置不對。" },
+    { lv: 2, o: ["Some balloons are being given to children.", "Three balloons are floating above the fields.", "Three balloons are tied to a fence.", "Two balloons are floating above a city."], a: 1, zh: "float 是「飄浮」，下面是田野（fields）。要同時聽數量和地點：不是兩個，也不在城市上方。" },
+    { lv: 3, o: ["People are climbing into a basket.", "Baskets are being filled with fruit.", "Baskets are hanging below the balloons.", "Baskets are stacked on the ground."], a: 2, zh: "熱氣球下面吊著籃子，below 是「在下方」。籃子在天上，所以 on the ground 不對。" },
+    { lv: 4, o: ["The balloons are floating over the ocean.", "The balloons are being folded up.", "The balloons have landed in a field.", "The balloons are floating over the countryside."], a: 3, zh: "countryside 是「鄉間」。land 當動詞是「降落」，have landed 表示已經落地，但它們還在天上。" },
+  ] },
+  { id: 'h16', alt: "森林裡，一座木橋跨過小溪，沒有人", qs: [
+    { lv: 2, o: ["A boat is passing under the bridge.", "There's a bridge over the stream.", "The bridge is covered with snow.", "People are crossing the bridge."], a: 1, zh: "stream 是「小溪」，over 是「跨過上方」。圖裡沒有人也沒有船。" },
+    { lv: 3, o: ["The bridge is being painted.", "The bridge is made of stone.", "The bridge has fallen into the water.", "The bridge is made of wood."], a: 3, zh: "be made of 是「由……做成」，橋是木頭的。溪裡有石頭，所以聽到 stone 要小心。" },
+    { lv: 4, o: ["A stream runs beneath the bridge.", "Trash is floating in the stream.", "The stream has frozen over.", "Cars are lined up on the bridge."], a: 0, zh: "run 用在水時是「流」，beneath 是「在下面」。freeze over 是「整個結冰」，溪水還在流。" },
+    { lv: 5, o: ["The footbridge has been closed off with tape.", "Railings are being attached to the footbridge.", "The footbridge has railings on both sides.", "The footbridge leads to a parking area."], a: 2, zh: "footbridge 是「人行小橋」，railing 是「欄杆、扶手」。attach 是「裝上」，close off 是「封閉」。" },
+  ] },
+  { id: 'h17', alt: "一艘渡輪在碼頭旁邊的水面上行駛，上層甲板站著許多乘客", qs: [
+    { lv: 2, o: ["Some people are swimming near a boat.", "Some people are standing on a boat.", "Some people are fishing from a boat.", "Some people are getting off a bus."], a: 1, zh: "上層有很多人站著。boat 和 bus 聽起來有點像，要注意母音。" },
+    { lv: 3, o: ["A boat has been pulled onto the beach.", "A boat is being carried by a truck.", "A boat is in the water near a dock.", "A boat is being painted."], a: 2, zh: "dock 是「碼頭」，船在碼頭旁的水面上。pull onto the beach 是「拉上沙灘」。" },
+    { lv: 3, o: ["Passengers are waiting on the dock.", "Passengers are lying on deck chairs.", "Passengers are getting into small boats.", "Passengers are on the upper deck."], a: 3, zh: "deck 是「甲板」，dock 是「碼頭」，只差一個母音。人在船的上層，碼頭上沒有人。" },
+    { lv: 5, o: ["A vessel is moving through the water.", "A vessel is being unloaded.", "A vessel has been tied to the dock.", "Several sailboats are anchored in a harbor."], a: 0, zh: "vessel 是「船」，比較正式的說法。船頭有水花，表示正在前進；anchor 是「下錨停泊」，unload 是「卸貨」。" },
+  ] },
+  { id: 'h18', alt: "一位穿橘色背心的清潔人員把垃圾桶倒進有輪子的大垃圾桶", qs: [
+    { lv: 2, o: ["He's painting a trash can.", "He's climbing into a truck.", "He's sweeping the street.", "He's emptying a trash can."], a: 3, zh: "empty 當動詞是「倒空、清空」。sweep 是「掃」，他手上沒有掃把。" },
+    { lv: 2, o: ["He's wearing an orange vest.", "He's wearing a helmet.", "He's taking off his gloves.", "He's wearing a raincoat."], a: 0, zh: "vest 是「背心」，橘色反光背心是清潔和工地人員常穿的。手套還戴著，沒有在脫。" },
+    { lv: 3, o: ["The bins are lined up inside a garage.", "One of the bins has wheels.", "One of the bins is on top of a car.", "One of the bins is lying on its side."], a: 1, zh: "bin 是「垃圾桶」，右邊那個大的底下有輪子（wheels）。這種細節題，要把圖看完整。" },
+    { lv: 4, o: ["A container is being lifted by a crane.", "Trash is scattered across the street.", "Trash is being dumped into a larger container.", "Garbage bags are piled up next to a tree."], a: 2, zh: "dump 是「倒掉」，container 在這裡是「容器、大桶」。scattered 是「散落各處」，街道很乾淨。" },
+  ] },
+  { id: 'h19', alt: "建築物前，一位女記者拿麥克風訪問穿西裝的男士，旁邊有攝影師", qs: [
+    { lv: 2, o: ["She's holding a microphone.", "She's reading a newspaper.", "She's holding a camera.", "She's writing on a notepad."], a: 0, zh: "microphone 是「麥克風」，在她手上。攝影機在旁邊的男士手上，不要搞混是誰拿著。" },
+    { lv: 3, o: ["One of the men is writing a note.", "One of the men is operating a camera.", "The men are shaking hands.", "One of the men is carrying a ladder."], a: 1, zh: "operate 是「操作」，左邊的男士扛著攝影機拍攝。圖裡有兩位男士，所以用 one of the men。" },
+    { lv: 3, o: ["They're walking down some steps.", "They're standing inside an elevator.", "They're standing in front of a building.", "They're sitting on some steps."], a: 2, zh: "in front of 是「在……前面」。後面有臺階（steps），但三個人都站在平地上。" },
+    { lv: 4, o: ["A man is being given an award.", "A man is being helped into a car.", "A man is being photographed in a studio.", "A man is being interviewed."], a: 3, zh: "interview 是「訪問」，穿西裝的男士是被訪問的人，所以用被動。他們在戶外，不在攝影棚（studio）。" },
+  ] },
+  { id: 'h20', alt: "兩位戴安全帽的工人在貨車引擎蓋上攤開設計圖討論", qs: [
+    { lv: 2, o: ["They're getting into a truck.", "They're looking at some drawings.", "They're eating lunch.", "They're digging a hole."], a: 1, zh: "drawings 在這裡是「設計圖」。兩個人都低頭看圖。dig 是「挖」。" },
+    { lv: 2, o: ["The workers are washing their hands.", "The workers are putting on their boots.", "The workers are wearing hard hats.", "The workers are hanging up their hard hats."], a: 2, zh: "hard hat 是「安全帽」，一黃一白，都戴在頭上。hang up 是「掛起來」。" },
+    { lv: 3, o: ["One of the workers is pointing at the paper.", "One of the workers is tearing the paper.", "One of the workers is writing on the paper.", "One of the workers is rolling up the paper."], a: 0, zh: "左邊的工人用手指著圖。紙的兩端是捲的，但沒有人正在捲，roll up 不對。tear 是「撕」。" },
+    { lv: 4, o: ["A blueprint has been posted on a fence.", "A blueprint is being folded.", "Building materials are being unloaded from a vehicle.", "A blueprint has been spread out on a vehicle."], a: 3, zh: "blueprint 是「設計圖、藍圖」，spread out 是「攤開」，就放在車子的引擎蓋上。post 是「張貼」。" },
+  ] },
+];
