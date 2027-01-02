@@ -1,0 +1,123 @@
+// 看圖聽力：只有照片、沒有程式插畫的場景（每張 4 題，第一題是主題）
+export default [
+  { id: 'l1', alt: "一位女士坐在門廊的木臺階上，幫一隻黃色長毛狗梳毛", qs: [
+    { lv: 1, o: ["She's walking a dog.", "She's washing a dog.", "She's feeding a dog.", "She's brushing a dog."], a: 3, zh: "她拿著刷子幫狗梳毛，brush 當動詞是「刷、梳」。圖裡沒有水，也沒有飼料。" },
+    { lv: 2, o: ["She's lying on a porch.", "She's opening a door.", "She's sitting on the steps.", "She's standing on the grass."], a: 2, zh: "steps 是「臺階」，她坐在上面。porch 是「門廊」，她不是躺著的。" },
+    { lv: 3, o: ["The dog is running across the yard.", "The dog is sitting beside the woman.", "The dog is standing behind a fence.", "The dog is sleeping under a chair."], a: 1, zh: "狗坐在她旁邊，beside 是「在旁邊」。狗的眼睛是張開的，也沒有在跑。" },
+    { lv: 4, o: ["There are wooden railings on both sides of the steps.", "The steps have been covered with a carpet.", "The railings are being painted white.", "The steps are being repaired with new boards."], a: 0, zh: "臺階兩邊都有木頭扶手（railing）。沒有人在修臺階，也沒有人在油漆。" },
+  ] },
+  { id: 'l2', alt: "廚房裡，一位穿圍裙的男士用擀麵棍擀麵團", qs: [
+    { lv: 1, o: ["He's opening a refrigerator.", "He's making something with dough.", "He's washing some vegetables.", "He's eating at a table."], a: 1, zh: "dough 是「麵團」，他正在擀麵團。圖裡沒有蔬菜。" },
+    { lv: 2, o: ["He's turning on a faucet.", "He's using a knife.", "He's using a rolling pin.", "He's tying his apron."], a: 2, zh: "rolling pin 是「擀麵棍」，他兩手各握著一邊。圍裙已經綁好了，tying 不對。" },
+    { lv: 3, o: ["Some dough has been placed in an oven.", "Some bread is cooling on a rack.", "Some flour is being poured into a bag.", "Some flour has been sprinkled on the counter."], a: 3, zh: "flour 是「麵粉」，檯面上撒了一些，sprinkle 是「撒」。麵團還在檯面上，沒有進烤箱。" },
+    { lv: 4, o: ["The dough is being rolled flat.", "The dough is being wrapped in plastic.", "The dough is being mixed in a bowl.", "The dough is being cut into pieces."], a: 0, zh: "roll flat 是「擀平」。麵團還是完整的一塊，沒有切，也不在碗裡。" },
+  ] },
+  { id: 'l3', alt: "餐桌旁，小女孩正要吹生日蛋糕上的蠟燭，爸爸媽媽在兩旁看著", qs: [
+    { lv: 1, o: ["The girl is opening a present.", "The girl is blowing out some candles.", "The girl is drinking some juice.", "The girl is cutting a cake."], a: 1, zh: "blow out 是「吹熄」，蛋糕上的蠟燭還亮著。蛋糕還沒有切。" },
+    { lv: 2, o: ["The family is washing the dishes.", "The family is posing in front of a house.", "The family is gathered around a cake.", "The family is cooking in the kitchen."], a: 2, zh: "be gathered around 是「圍著」，三個人圍著蛋糕。" },
+    { lv: 3, o: ["The parents are watching their daughter.", "The parents are facing away from the table.", "The parents are leaving the room.", "The parents are lighting the candles."], a: 0, zh: "爸爸媽媽都看著女兒。蠟燭已經點好了，light 當動詞是「點燃」，不對。" },
+    { lv: 4, o: ["Slices of cake have been served on plates.", "The table is being wiped with a cloth.", "Some plates are being put away in a cabinet.", "Some plates have been set on the table."], a: 3, zh: "桌上已經擺好盤子，用 have been set。蛋糕還是完整的，盤子上是空的。" },
+  ] },
+  { id: 'l4', alt: "一位女士坐在桌前用包裝紙包禮物，旁邊有緞帶、膠帶和剪刀", qs: [
+    { lv: 1, o: ["She's mailing a package.", "She's wrapping a gift.", "She's reading a magazine.", "She's opening a letter."], a: 1, zh: "wrap 是「包」，她用包裝紙包禮物。她在家裡，不是在郵局寄包裹。" },
+    { lv: 2, o: ["She's standing at a counter.", "She's shopping for ribbon.", "She's kneeling on a rug.", "She's sitting at a table."], a: 3, zh: "她坐在桌子前面。ribbon 是「緞帶」，已經在桌上了，她不是在買。" },
+    { lv: 3, o: ["A pair of scissors is lying on the table.", "The woman is putting tape in a drawer.", "A pair of scissors is hanging on the wall.", "The woman is cutting some paper."], a: 0, zh: "a pair of scissors 是「一把剪刀」，它放在桌上，沒有人在用。" },
+    { lv: 4, o: ["A box is being filled with books.", "A box has been crushed flat.", "A box has been covered with patterned paper.", "A box is being carried to a car."], a: 2, zh: "patterned 是「有花樣的」，盒子已經用花紋紙包起來。crush flat 是「壓扁」，不對。" },
+  ] },
+  { id: 'l5', alt: "客廳裡，一位男士把飼料撒進有許多魚的大魚缸", qs: [
+    { lv: 1, o: ["He's catching some fish.", "He's feeding some fish.", "He's buying some fish.", "He's cooking some fish."], a: 1, zh: "feed 是「餵」，他把飼料撒進魚缸。四個句子都有 fish，要聽清楚前面的動詞。" },
+    { lv: 2, o: ["He's sitting next to a fish tank.", "He's cleaning the glass of a fish tank.", "He's lifting a fish tank off the floor.", "He's standing next to a fish tank."], a: 3, zh: "fish tank 是「魚缸」，他站在旁邊。他沒有拿抹布，所以不是在擦玻璃。" },
+    { lv: 3, o: ["The lid of the tank is open.", "The tank has no water in it.", "The tank is being filled with a hose.", "The tank has been covered with a cloth."], a: 0, zh: "lid 是「蓋子」，魚缸上面的蓋子掀開了。裡面有水，也有魚和水草。" },
+    { lv: 4, o: ["Fish are being moved to another tank.", "Plants are being taken out of the tank.", "Fish are swimming among some plants.", "Rocks are being added to the tank."], a: 2, zh: "among 是「在…之中」，魚在水草中間游。他只是在撒飼料，沒有放石頭進去。" },
+  ] },
+  { id: 'l6', alt: "浴室裡，穿條紋睡衣的小男孩站在洗手臺前照鏡子刷牙", qs: [
+    { lv: 1, o: ["He's washing his face.", "He's brushing his teeth.", "He's brushing his hair.", "He's taking a bath."], a: 1, zh: "他手上拿著牙刷。brush 可以是刷牙，也可以是梳頭，要聽後面的字：teeth 是「牙齒」。" },
+    { lv: 2, o: ["He's standing in front of a sink.", "He's drying his hands.", "He's sitting on a stool.", "He's turning off a light."], a: 0, zh: "sink 是「洗手臺」。後面有一張小木凳（stool），但他沒有坐。" },
+    { lv: 3, o: ["He's wearing a school uniform.", "He's putting on his shoes.", "He's wearing striped pajamas.", "He's hanging up a towel."], a: 2, zh: "striped 是「有條紋的」，pajamas 是「睡衣」。毛巾已經掛在牆上了。" },
+    { lv: 4, o: ["Water is overflowing from the sink.", "The mirror has been taken off the wall.", "A bottle has fallen into the sink.", "The boy's face is reflected in a mirror."], a: 3, zh: "reflect 是「反射、映出」，鏡子裡看得到他的臉。overflow 是「滿出來」，洗手臺沒有滿水。" },
+  ] },
+  { id: 'l7', alt: "鞋店裡，一位女客人坐著試鞋，男店員跪在她前面幫忙，地上有打開的鞋盒", qs: [
+    { lv: 1, o: ["The woman is cleaning her shoes.", "The woman is trying on shoes.", "The woman is paying for shoes.", "The woman is looking for her keys."], a: 1, zh: "try on 是「試穿」，她坐著試鞋。這裡沒有收銀檯，還沒有付錢。" },
+    { lv: 2, o: ["The man is stacking shoes on a shelf.", "The man is sitting on a bench.", "The man is carrying some boxes.", "The man is helping the customer."], a: 3, zh: "店員跪在客人前面幫忙。坐在長凳上的是女客人，不是他。" },
+    { lv: 3, o: ["Shoes are being thrown away.", "The shelves are completely empty.", "Shoes are displayed on the shelves.", "The shelves are being moved outside."], a: 2, zh: "display 是「陳列、展示」，架子上擺了很多鞋子。" },
+    { lv: 4, o: ["A box has been opened on the floor.", "A mirror is being hung on the wall.", "The floor is being vacuumed.", "Boxes are being carried up a ladder."], a: 0, zh: "地上有打開的鞋盒，用 has been opened。鏡子立在地上，沒有人在掛。" },
+  ] },
+  { id: 'l8', alt: "裁縫店裡，戴眼鏡的裁縫用皮尺量一位男士的肩膀，旁邊掛著一排西裝外套", qs: [
+    { lv: 1, o: ["A man is shaking hands with a customer.", "A man is taking a photograph of a customer.", "A man is measuring another man.", "A man is cutting another man's hair."], a: 2, zh: "戴眼鏡的裁縫用皮尺量客人，measure 是「測量」。" },
+    { lv: 2, o: ["The customer is walking out of the shop.", "The customer is sitting in a chair.", "The customer is holding a measuring tape.", "The customer is standing still."], a: 3, zh: "stand still 是「站著不動」，這樣才量得準。皮尺（measuring tape）在裁縫手上。" },
+    { lv: 3, o: ["One of the men is using a measuring tape.", "One of the men is using a sewing machine.", "One of the men is ironing a shirt.", "One of the men is folding a jacket."], a: 0, zh: "裁縫正在用皮尺。後面有縫紉機，但沒有人在用。" },
+    { lv: 4, o: ["Jackets have been piled on a table.", "Jackets are hanging in a row.", "Jackets are being removed from a washing machine.", "Jackets are being packed into boxes."], a: 1, zh: "右邊的外套排成一排掛著，in a row 是「成一排」。沒有堆在桌上。" },
+  ] },
+  { id: 'l9', alt: "診間裡，一位穿藍色制服的護理師幫坐著的年長男士量血壓", qs: [
+    { lv: 1, o: ["The nurse is checking the man's blood pressure.", "The nurse is giving the man some medicine.", "The nurse is checking the man's eyes.", "The nurse is pushing the man in a wheelchair."], a: 0, zh: "blood pressure 是「血壓」，她把壓脈帶綁在他手臂上。" },
+    { lv: 2, o: ["The man is standing by a window.", "The man is lying on a bed.", "The man is sitting in a chair.", "The man is rolling down his sleeve."], a: 2, zh: "他坐在椅子上，袖子已經捲高。roll down 是「把袖子放下來」，不對。" },
+    { lv: 3, o: ["The man is holding a cup of water.", "The man's arm is wrapped in a bandage.", "The man is shaking the nurse's hand.", "The man's arm is resting on a support."], a: 3, zh: "他的手臂放在扶手墊上，rest on 是「靠放在」。手臂上的是壓脈帶，不是繃帶（bandage）。" },
+    { lv: 4, o: ["A patient is being carried on a stretcher.", "A patient is being examined.", "A patient is leaving a hospital.", "A patient is filling out a form."], a: 1, zh: "examine 是「檢查」，用被動 is being examined。stretcher 是「擔架」，圖裡沒有。" },
+  ] },
+  { id: 'l10', alt: "健身房裡，一位男士在跑步機上跑步，旁邊的女士站著舉啞鈴", qs: [
+    { lv: 1, o: ["They're shopping at a mall.", "They're swimming in a pool.", "They're dancing on a stage.", "They're exercising at a gym."], a: 3, zh: "gym 是「健身房」，兩個人都在運動。" },
+    { lv: 2, o: ["The man is lifting weights.", "The man is running on a machine.", "The man is sitting on the floor.", "The man is repairing a machine."], a: 1, zh: "他在跑步機上跑步。lift weights 是「舉重」，那是旁邊的女士在做的事。" },
+    { lv: 3, o: ["The woman is holding weights in both hands.", "The woman is stretching her legs.", "The woman is putting weights on a rack.", "The woman is stepping onto a treadmill."], a: 0, zh: "weight 在這裡是「啞鈴」，她兩手各拿一個。treadmill 是「跑步機」，她沒有要上去。" },
+    { lv: 4, o: ["Some weights are scattered by the door.", "The gym is being cleaned by the staff.", "Some weights are stored on a rack.", "The exercise machines are being delivered."], a: 2, zh: "後面的架子上放著一排啞鈴，store 當動詞是「存放」。scattered 是「散落」，不對。" },
+  ] },
+  { id: 'l11', alt: "電影院裡，一位男士和一位女士並排坐著看前方，中間有一桶爆米花", qs: [
+    { lv: 1, o: ["They're cooking in a kitchen.", "They're sitting in a theater.", "They're buying some tickets.", "They're standing in a line."], a: 1, zh: "theater 是「電影院、劇院」，他們坐在紅色座椅上。已經在裡面了，不是在買票。" },
+    { lv: 2, o: ["The woman is throwing away some popcorn.", "The woman is putting on a coat.", "The woman is taking some popcorn.", "The woman is looking at her phone."], a: 2, zh: "她的手伸進爆米花桶，popcorn 是「爆米花」。她看著前面，沒有在看手機。" },
+    { lv: 3, o: ["They're looking in the same direction.", "They're getting up from their seats.", "They're looking at each other.", "They're reading a program together."], a: 0, zh: "兩個人都看著前面的銀幕，in the same direction 是「朝同一個方向」。" },
+    { lv: 4, o: ["Some people are standing in the aisle.", "The seats are being cleaned.", "Every seat in the theater is taken.", "The seats behind them are empty."], a: 3, zh: "後面的座位都沒有人。a seat is taken 是「座位有人坐」，意思相反。" },
+  ] },
+  { id: 'l12', alt: "三位穿黑衣的音樂家坐在椅子上演奏，兩位拉小提琴，中間一位拉大提琴", qs: [
+    { lv: 1, o: ["They're listening to a speech.", "They're singing on a stage.", "They're playing instruments.", "They're repairing a piano."], a: 2, zh: "instrument 在這裡是「樂器」，三個人都在演奏。後面有鋼琴，但沒有人在碰。" },
+    { lv: 2, o: ["They're dressed in white.", "They're putting their violins into cases.", "They're standing in a row.", "They're dressed in black."], a: 3, zh: "be dressed in black 是「穿黑色衣服」。他們都坐著，樂器也還在手上。" },
+    { lv: 3, o: ["There's a table in front of each musician.", "There's a music stand in front of each musician.", "There's a computer in front of each musician.", "There's a microphone in front of each musician."], a: 1, zh: "music stand 是「樂譜架」，每個人前面都有一個。" },
+    { lv: 4, o: ["A cello is being played by the man in the middle.", "The sheet music has fallen on the floor.", "A cello has been left on a chair.", "A violin is being handed to a student."], a: 0, zh: "cello 是「大提琴」，中間那位男士在拉。sheet music 是「樂譜」，都還在譜架上。" },
+  ] },
+  { id: 'l13', alt: "一位戴白帽子的女士用擠花袋在白色蛋糕上擠奶油", qs: [
+    { lv: 1, o: ["She's eating a cake.", "She's decorating a cake.", "She's buying a cake.", "She's slicing a cake."], a: 1, zh: "decorate 是「裝飾」，她在蛋糕上擠奶油。slice 是「切片」，蛋糕還是完整的。" },
+    { lv: 2, o: ["She's wearing a white hat.", "She's opening an oven.", "She's taking off her apron.", "She's washing a bowl."], a: 0, zh: "她戴著白色的帽子。圍裙還穿在身上，沒有要脫。" },
+    { lv: 3, o: ["The cake is being taken out of an oven.", "The cake has been put into a box.", "The cake has been placed on a stand.", "The cake has been cut into pieces."], a: 2, zh: "stand 在這裡是「蛋糕轉臺」，蛋糕放在上面。" },
+    { lv: 4, o: ["Fruit is being arranged on the cake.", "Chocolate is being poured over the cake.", "Candles are being placed on the cake.", "Cream is being squeezed onto the cake."], a: 3, zh: "squeeze 是「擠」，奶油從袋子裡被擠出來。蛋糕上沒有蠟燭，也沒有水果。" },
+  ] },
+  { id: 'l14', alt: "一位穿白圍裙的男士用長柄鏟把披薩送進燒著柴火的磚窯", qs: [
+    { lv: 1, o: ["He's eating a pizza.", "He's ordering a pizza.", "He's delivering a pizza.", "He's cooking a pizza."], a: 3, zh: "他把披薩送進烤窯裡烤。deliver 是「外送」，order 是「點餐」，都不對。" },
+    { lv: 2, o: ["He's sitting in front of a fireplace.", "He's standing in front of an oven.", "He's cleaning out an oven.", "He's chopping some wood."], a: 1, zh: "oven 是「烤爐、窯」，他站在前面。下面有木柴，但他沒有在劈柴。" },
+    { lv: 3, o: ["Smoke is filling the kitchen.", "The fire is being put out with water.", "A fire is burning inside the oven.", "The oven is being built with bricks."], a: 2, zh: "窯裡有火在燒。put out 是「撲滅」，沒有人在澆水。" },
+    { lv: 4, o: ["Firewood has been stored under the oven.", "Knives are being sharpened on a stone.", "The bricks are being painted.", "Firewood is being carried into the kitchen."], a: 0, zh: "firewood 是「柴火」，放在窯的下面。刀子掛在牆上，沒有人在磨。" },
+  ] },
+  { id: 'l15', alt: "超市裡，一位手臂掛著籃子的女士打開冷藏櫃的門，伸手拿牛奶", qs: [
+    { lv: 1, o: ["She's reaching for some milk.", "She's pouring some milk.", "She's drinking some milk.", "She's paying for some milk."], a: 0, zh: "reach for 是「伸手去拿」。四個句子都有 milk，要聽清楚動詞。" },
+    { lv: 2, o: ["She's waiting at a bus stop.", "She's eating in a restaurant.", "She's working in an office.", "She's shopping in a supermarket."], a: 3, zh: "這裡有冷藏櫃和商品架，她提著購物籃，所以是在超市買東西。" },
+    { lv: 3, o: ["She's pushing a shopping cart.", "A shopping basket is hanging from her arm.", "She's putting a basket on a shelf.", "A shopping basket has been left on the floor."], a: 1, zh: "籃子掛在她的手臂上。cart 是「推車」，她用的是籃子。" },
+    { lv: 4, o: ["The shelves in the case have been emptied.", "The glass door is being cleaned.", "The door of a refrigerated case is open.", "The refrigerated cases are being repaired."], a: 2, zh: "refrigerated case 是「冷藏櫃」，她打開了門。架上還有很多牛奶，沒有清空。" },
+  ] },
+  { id: 'l16', alt: "自助洗衣店裡，一位男士蹲在洗衣機前把衣服放進去，地上有洗衣籃", qs: [
+    { lv: 1, o: ["He's folding a map.", "He's shopping for clothes.", "He's doing his laundry.", "He's packing a suitcase."], a: 2, zh: "do laundry 是「洗衣服」，他在洗衣機前面。" },
+    { lv: 2, o: ["He's crouching in front of a washing machine.", "He's leaning against a washing machine.", "He's fixing a washing machine with a tool.", "He's standing on a washing machine."], a: 0, zh: "crouch 是「蹲」。他手上拿的是衣服，不是工具，所以不是在修理。" },
+    { lv: 3, o: ["A laundry basket is completely empty.", "A laundry basket is on the floor.", "A laundry basket is on top of a machine.", "A laundry basket is being carried outside."], a: 1, zh: "洗衣籃放在地上，裡面還有衣服，所以 completely empty（全空）不對。" },
+    { lv: 4, o: ["Washing machines are being unloaded from a truck.", "All of the machine doors have been left open.", "Clothes have been hung up to dry on a line.", "Washing machines are lined up along the wall."], a: 3, zh: "洗衣機沿著牆排成一排，be lined up 是「排成一排」。只有一臺的門開著，不是 all。" },
+  ] },
+  { id: 'l17', alt: "書店裡，一位女士和一位男士站在展示桌兩邊，各自翻看一本書", qs: [
+    { lv: 1, o: ["They're selling books.", "They're carrying boxes of books.", "They're sitting on the floor.", "They're looking at books."], a: 3, zh: "兩個人手上各有一本打開的書。他們都站著，沒有坐在地上。" },
+    { lv: 2, o: ["They're standing on a stage.", "They're standing near a table.", "They're standing at a cash register.", "They're standing outside a store."], a: 1, zh: "桌子在兩個人中間，near 是「在附近」。cash register 是「收銀機」，圖裡沒有。" },
+    { lv: 3, o: ["The bookshelves are being built.", "The bookshelves are empty.", "Books are on display in the store.", "Books are being put into bags."], a: 2, zh: "on display 是「展示中」，桌上和架上都擺了很多書。" },
+    { lv: 4, o: ["Each of the customers is holding an open book.", "One of the customers is reaching for a high shelf.", "One of the customers is paying at the counter.", "The customers are sharing one book."], a: 0, zh: "each of 是「每一個」，兩個人各拿一本。share one book 是「一起看一本」，不對。" },
+  ] },
+  { id: 'l18', alt: "儲藏室的木架上擺滿裝著乾糧的玻璃罐，地上有一籃馬鈴薯，沒有人", qs: [
+    { lv: 1, o: ["There are many shoes on the shelves.", "There are many jars on the shelves.", "There are many hats on the shelves.", "There are many books on the shelves."], a: 1, zh: "jar 是「玻璃罐」，三層架子都擺滿了。" },
+    { lv: 2, o: ["There's a cat sleeping on the floor.", "There's a basket of flowers on the floor.", "There's a basket of potatoes on the floor.", "There's a bag of rice on a chair."], a: 2, zh: "a basket of potatoes 是「一籃馬鈴薯」，放在架子旁邊的地上。" },
+    { lv: 3, o: ["The jars have been arranged in rows.", "The jars are being washed in a sink.", "The jars have been packed in boxes.", "The jars have been broken."], a: 0, zh: "in rows 是「一排一排」，罐子整齊排在架上，每個都好好的。" },
+    { lv: 4, o: ["The jars are being labeled by a worker.", "The shelves are being taken apart.", "The basket is hanging from a hook.", "The jars are filled with dried food."], a: 3, zh: "be filled with 是「裝滿」，裡面是米、豆子和義大利麵等乾的食物。沒有人在工作。" },
+  ] },
+  { id: 'l19', alt: "整齊的小孩房間，床鋪好了，枕頭旁有三隻絨毛玩具，床尾地上有木箱，沒有人", qs: [
+    { lv: 1, o: ["There are clothes all over the bed.", "There are stuffed animals on the bed.", "There's a cat sleeping on the bed.", "There are children jumping on the bed."], a: 1, zh: "stuffed animal 是「絨毛玩具」，有三隻坐在床上。圖裡沒有人，也沒有貓。" },
+    { lv: 2, o: ["The bed has been made.", "The bed is being moved.", "Someone is making the bed.", "Someone is sleeping in the bed."], a: 0, zh: "make the bed 是「鋪床」，床已經鋪好了，用 has been made。沒有人，所以不是正在鋪。" },
+    { lv: 3, o: ["There's a television across from the bed.", "There's a wooden ladder next to the bed.", "There's a wooden chest at the foot of the bed.", "There's a desk at the foot of the bed."], a: 2, zh: "chest 在這裡是「大木箱」，at the foot of the bed 是「在床尾」。" },
+    { lv: 4, o: ["The rug is being rolled up.", "Some pictures are being drawn on the wall.", "The curtains have been taken down.", "Some pictures have been hung on the wall."], a: 3, zh: "牆上掛了兩張畫，用 have been hung。窗簾還掛著，地毯也還鋪在地上。" },
+  ] },
+  { id: 'l20', alt: "廚房檯面上有一碗水果、一個茶壺和兩個杯子，窗臺上有盆栽，沒有人", qs: [
+    { lv: 1, o: ["There's some fruit in a bowl.", "There's some bread in a basket.", "There's some fruit on the floor.", "There's some soup in a bowl."], a: 0, zh: "碗裡有蘋果、香蕉和柳橙。bowl 是「碗」。" },
+    { lv: 2, o: ["There are two cups inside a cabinet.", "There are two cups beside a teapot.", "There are two cups on the windowsill.", "There are two cups hanging from hooks."], a: 1, zh: "teapot 是「茶壺」，旁邊有兩個杯子。窗臺上放的是盆栽，不是杯子。" },
+    { lv: 3, o: ["A plant has fallen into the sink.", "A plant is growing in the bowl of fruit.", "A plant has been placed by the window.", "A plant is being watered by a woman."], a: 2, zh: "盆栽放在窗邊，by the window 是「在窗戶旁邊」。沒有人，所以不是正在澆水。" },
+    { lv: 4, o: ["The window is being covered with paper.", "The kitchen counter is being installed.", "Tea is being poured into the cups.", "Sunlight is coming in through the window."], a: 3, zh: "陽光從窗戶照進來，檯面上有光和影子。沒有人，所以說「正在被倒、被裝」的都不對。" },
+  ] },
+];

@@ -1,0 +1,123 @@
+// 看圖聽力：只有照片、沒有程式插畫的場景（每張 4 題，第一題是主題）
+export default [
+  { id: 'j1', alt: "一位穿西裝的男士對著牆上的鏡子，雙手調整領帶", qs: [
+    { lv: 1, o: ["He's hanging up a mirror.", "He's shaving his face.", "He's taking off his jacket.", "He's adjusting his tie."], a: 3, zh: "他兩隻手都在領帶上，adjust 是「調整」。外套還穿在身上，沒有要脫；鏡子已經掛好了，他沒有在掛。" },
+    { lv: 2, o: ["He's looking at himself in a mirror.", "He's looking out of a window.", "He's looking at a picture on the wall.", "He's looking for a tie in a drawer."], a: 0, zh: "他看著鏡子裡的自己，looking at himself 是「看自己」。look for 是「找」，領帶已經在他脖子上。" },
+    { lv: 3, o: ["A mirror is lying on a desk.", "A mirror is leaning against a chair.", "A mirror is mounted on the wall.", "A mirror is being wiped with a cloth."], a: 2, zh: "mount 是「固定、裝上」，鏡子已經裝在牆上，所以用 is mounted。is being wiped 是「正在被擦」，但沒有人在擦。" },
+    { lv: 4, o: ["Some clothes have been laid out on a bed.", "A small tray has been left on top of the furniture.", "The drawers have all been pulled open.", "A curtain is being replaced."], a: 1, zh: "櫃子上有一個小托盤，have been left 是「被放在那裡」。抽屜都關著，也沒有人在換窗簾。" },
+  ] },
+  { id: 'j2', alt: "一位女士在茶水間用飲水機裝水，旁邊的檯面上放著許多馬克杯", qs: [
+    { lv: 1, o: ["She's closing a window.", "She's washing some dishes.", "She's making a phone call.", "She's getting some water."], a: 3, zh: "她拿著杯子在飲水機前裝水，get some water 是「裝水、拿水」。水槽在後面，她沒有在洗碗。" },
+    { lv: 2, o: ["She's lifting a bottle onto a machine.", "She's putting a glass in a cupboard.", "She's holding a glass under a water dispenser.", "She's drinking from a mug."], a: 2, zh: "water dispenser 是「飲水機」，她把杯子放在出水口下面。大水桶已經裝在機器上，她沒有在搬。" },
+    { lv: 3, o: ["Some mugs have been left in a sink.", "Some mugs have been set out on a counter.", "Some mugs are hanging from hooks.", "Some mugs are being dried with a towel."], a: 1, zh: "檯面上放著一群馬克杯，set out 是「擺出來」。它們不是掛著的，也不在水槽裡。" },
+    { lv: 4, o: ["There are cabinets above and below the counter.", "The cabinet doors have been left open.", "There are plants lined up along the windowsill.", "A coffee maker is being unpacked."], a: 0, zh: "右邊檯面的上面和下面都有櫃子，門都關著。咖啡機已經放好了，沒有人在拆封。" },
+  ] },
+  { id: 'j3', alt: "一位男士站在會議桌旁，雙手調整投影機", qs: [
+    { lv: 1, o: ["He's cleaning a whiteboard.", "He's adjusting a projector.", "He's sitting at the table.", "He's opening the blinds."], a: 1, zh: "他兩手放在投影機（projector）上調整。他是站著的，不是 sitting。" },
+    { lv: 2, o: ["He's standing beside a conference table.", "He's standing in front of a screen.", "He's moving a chair into the corner.", "He's leaning against a window."], a: 0, zh: "他站在會議桌的旁邊，beside 是「在旁邊」。大螢幕在另一頭的牆上，他不在螢幕前面。" },
+    { lv: 3, o: ["The chairs have been stacked by the door.", "All of the chairs are being used.", "The chairs around the table are unoccupied.", "Some chairs are being delivered."], a: 2, zh: "unoccupied 是「沒有人坐的」。椅子排在桌子周圍，沒有疊起來。" },
+    { lv: 4, o: ["A notepad is being passed across the table.", "Some documents are being projected onto the wall.", "Some pens have fallen on the floor.", "A notepad and a pen have been left on the table."], a: 3, zh: "桌上放著一本筆記本和一支筆。螢幕是空白的，沒有投影任何文件。" },
+  ] },
+  { id: 'j4', alt: "兩位女士站在高桌旁一起看筆電，其中一位指著螢幕", qs: [
+    { lv: 1, o: ["The women are eating lunch.", "The women are shaking hands.", "The women are putting on jackets.", "The women are looking at a laptop."], a: 3, zh: "兩個人都看著筆電螢幕。外套已經穿好了，putting on 是「正在穿上」的動作，不對。" },
+    { lv: 2, o: ["One of the women is pointing at the screen.", "One of the women is closing the laptop.", "One of the women is drinking from a cup.", "One of the women is writing in a notebook."], a: 0, zh: "右邊那位用手指著螢幕。筆記本和筆放在桌上，沒有人在寫；杯子也沒有人拿。" },
+    { lv: 3, o: ["They're sitting across from each other.", "They're standing side by side at a desk.", "They're walking through a doorway.", "They're standing back to back."], a: 1, zh: "side by side 是「肩並肩」。across from each other 是「面對面」，back to back 是「背對背」，都不對。" },
+    { lv: 4, o: ["A notebook is being handed to a coworker.", "A laptop has been packed into a bag.", "A pen has been placed on top of a notebook.", "A mug is being filled with coffee."], a: 2, zh: "筆已經放在筆記本上，用 has been placed。杯子在筆電後面，但沒有人在倒咖啡。" },
+  ] },
+  { id: 'j5', alt: "客服中心裡，一位戴耳機麥克風的女士在打字，後面有兩位同事也戴著耳機", qs: [
+    { lv: 1, o: ["She's typing on a keyboard.", "She's talking on a cell phone.", "She's taking off her headset.", "She's reading a book."], a: 0, zh: "她兩隻手都在鍵盤上打字。她戴著耳機麥克風（headset），沒有拿手機，也沒有要把耳機拿下來。" },
+    { lv: 2, o: ["The workers are gathered around one computer.", "The workers are wearing hard hats.", "The workers are standing in line.", "The workers are wearing headsets."], a: 3, zh: "三個人都戴著 headset。他們各自坐在自己的位子上，沒有圍在同一臺電腦旁。" },
+    { lv: 3, o: ["Some people are leaving the office.", "Some people are working at their own desks.", "Some people are rearranging the office furniture.", "Some people are seated on a sofa."], a: 1, zh: "三個人各坐在自己的桌子前工作。rearrange 是「重新擺放」，沒有人在搬家具。" },
+    { lv: 4, o: ["The computers have been covered with cloths.", "The work areas are being repainted.", "The work areas are separated by low partitions.", "A partition is being taken down."], a: 2, zh: "partition 是「隔板」，座位之間有矮隔板。is being taken down 是「正在被拆掉」，沒有人在拆。" },
+  ] },
+  { id: 'j6', alt: "辦公室裡，一位男士把紙放進碎紙機", qs: [
+    { lv: 1, o: ["He's sitting at his desk.", "He's writing on a piece of paper.", "He's carrying a box of paper.", "He's putting paper into a machine."], a: 3, zh: "他把紙放進機器裡。他是站著的，也沒有拿筆。" },
+    { lv: 2, o: ["He's mailing a document.", "He's shredding a document.", "He's stapling a document.", "He's folding a document."], a: 1, zh: "shred 是「切碎」，這臺是碎紙機，透明窗裡看得到碎紙。staple 是「用釘書機釘」，fold 是「摺」。" },
+    { lv: 3, o: ["The man is standing next to a shredder.", "The man is repairing a shredder.", "The man is emptying a shredder.", "The man is moving a shredder across the room."], a: 0, zh: "他站在碎紙機旁邊使用它。empty 當動詞是「清空」，他沒有在倒碎紙。" },
+    { lv: 4, o: ["The window blinds are being lowered.", "A machine is being wheeled through a doorway.", "A machine has been positioned near a window.", "Some desks are covered with stacks of paper."], a: 2, zh: "碎紙機放在窗戶附近，position 當動詞是「放在某位置」。桌面上很乾淨，沒有一疊疊的紙。" },
+  ] },
+  { id: 'j7', alt: "圖書館裡，一位女士在兩排書架中間推著裝滿書的推車", qs: [
+    { lv: 1, o: ["She's climbing a ladder.", "She's pushing a cart.", "She's sitting on the floor.", "She's reading a book."], a: 1, zh: "她雙手推著推車往前走，push a cart 是「推推車」。" },
+    { lv: 2, o: ["She's taking a book off a high shelf.", "She's checking out some books at a counter.", "She's packing books into a box.", "She's walking between rows of bookshelves."], a: 3, zh: "書架在她的左右兩邊，between rows of 是「在一排排…之間」。check out 是「借出」，這裡沒有櫃檯。" },
+    { lv: 3, o: ["The cart is loaded with books.", "The cart is being folded up.", "The cart is full of groceries.", "The cart has been left unattended."], a: 0, zh: "be loaded with 是「裝滿」，推車三層都有書。unattended 是「沒有人看著」，但她正在推。" },
+    { lv: 4, o: ["The shelves are being assembled.", "Books are being thrown into a bin.", "Books have been arranged on the shelves.", "The shelves have been emptied."], a: 2, zh: "書整齊排在架上，用 have been arranged。最下面有幾格是空的，但整體的書架並沒有清空。" },
+  ] },
+  { id: 'j8', alt: "會議室裡，一位戴黃色手套的女士用藍色抹布擦長桌，桌上有噴霧瓶", qs: [
+    { lv: 1, o: ["She's wiping a table.", "She's sweeping the floor.", "She's washing a window.", "She's setting the table for dinner."], a: 0, zh: "她用抹布擦桌子，wipe 是「擦」。sweep 是「掃」，她手上沒有掃把。" },
+    { lv: 2, o: ["She's holding a spray bottle.", "She's wearing gloves.", "She's taking off her gloves.", "She's folding a cloth."], a: 1, zh: "她戴著黃色手套，wearing 是「戴著」的狀態；taking off 是「正在脫」。噴霧瓶放在桌上，她沒有拿著。" },
+    { lv: 3, o: ["She's moving a table against the wall.", "She's lying under a table.", "She's leaning over a long table.", "She's sitting at the head of the table."], a: 2, zh: "lean over 是「彎身靠過去」，她彎腰擦桌子。head of the table 是「主位」，她沒有坐下。" },
+    { lv: 4, o: ["Chairs have been stacked in a corner.", "Chairs are being carried into the room.", "There are no chairs in the room.", "Chairs are lined up along both sides of the table."], a: 3, zh: "椅子沿著桌子兩邊排好，be lined up 是「排成一排」。沒有人在搬椅子。" },
+  ] },
+  { id: 'j9', alt: "一位穿制服的警衛坐在桌前看著許多螢幕，旁邊有一個杯子", qs: [
+    { lv: 1, o: ["He's putting on a uniform.", "He's sitting in front of some monitors.", "He's standing at a gate.", "He's fixing a broken chair."], a: 1, zh: "他坐在一排螢幕前面。制服已經穿好了，putting on 是「正在穿上」，不對。" },
+    { lv: 2, o: ["He's talking on the telephone.", "He's wearing a helmet.", "He's wearing a uniform.", "He's drinking some coffee."], a: 2, zh: "他穿著制服（uniform）。杯子和電話都在桌上，但他沒有拿起來。" },
+    { lv: 3, o: ["Several screens are being watched by a guard.", "Several screens have been turned off.", "Several screens are being carried out of the room.", "Several screens are being installed on a wall."], a: 0, zh: "警衛正在看螢幕，這裡用被動 are being watched。螢幕都亮著，也已經裝好了。" },
+    { lv: 4, o: ["A mug is being washed in a sink.", "Some cables are being connected to a phone.", "A keyboard has been put away in a drawer.", "A mug has been set down near a computer mouse."], a: 3, zh: "杯子放在滑鼠旁邊，set down 是「放下」。鍵盤還在桌上，沒有收進抽屜。" },
+  ] },
+  { id: 'j10', alt: "倉庫裡，一位穿反光背心的男士用透明膠膜包住棧板上的一大疊紙箱", qs: [
+    { lv: 1, o: ["He's driving a truck.", "He's sitting on a box.", "He's opening some boxes.", "He's wrapping some boxes."], a: 3, zh: "他拿著一捲膠膜把紙箱包起來，wrap 是「包」。箱子都封得好好的，沒有打開。" },
+    { lv: 2, o: ["He's sweeping a warehouse floor.", "He's holding a clipboard.", "He's holding a roll of plastic film.", "He's loading boxes onto a truck."], a: 2, zh: "a roll of 是「一捲」，plastic film 是「塑膠膜」。這裡沒有卡車，箱子也沒有被搬動。" },
+    { lv: 3, o: ["Boxes have been stacked on a wooden pallet.", "Boxes have been scattered across the floor.", "Boxes are being emptied onto a table.", "Boxes are being lifted by a crane."], a: 0, zh: "pallet 是「棧板」，箱子整齊疊在上面。scattered 是「散落」，crane 是「起重機」，都不對。" },
+    { lv: 4, o: ["The boxes are being labeled with stickers.", "The boxes are being secured with plastic wrap.", "The boxes are being taped shut.", "The boxes are being placed on high shelves."], a: 1, zh: "secure 當動詞是「固定」，用膠膜把箱子固定住。他沒有在貼貼紙，也沒有用膠帶封箱。" },
+  ] },
+  { id: 'j11', alt: "兩位戴安全帽的工人一前一後扛著長梯子，走在建築物旁的人行道上", qs: [
+    { lv: 1, o: ["They're climbing a ladder.", "They're digging a hole.", "They're carrying a ladder.", "They're painting a wall."], a: 2, zh: "兩個人一起扛著梯子走，carry 是「搬、扛」。climb 是「爬」，沒有人在梯子上。" },
+    { lv: 2, o: ["They're wearing safety vests.", "They're taking off their hard hats.", "They're waiting for a bus.", "They're resting on the curb."], a: 0, zh: "safety vest 是「安全背心」，兩個人都穿著。curb 是「路邊石」，他們在走路，沒有坐下休息。" },
+    { lv: 3, o: ["The workers are standing on a roof.", "The workers are walking past a building.", "The workers are entering a building.", "The workers are facing each other."], a: 1, zh: "walk past 是「走過、經過」。他們朝同一個方向走，所以不是 facing each other（面對面）。" },
+    { lv: 4, o: ["A ladder has been leaned against a wall.", "A ladder has been left on the ground.", "A ladder is being folded up by a man.", "A ladder is being transported by two workers."], a: 3, zh: "transport 是「搬運」，梯子正在被兩個人搬，所以用 is being transported。它沒有靠牆，也沒有放在地上。" },
+  ] },
+  { id: 'j12', alt: "木工坊裡，一位戴口罩和護目鏡的男士用砂光機磨木椅", qs: [
+    { lv: 1, o: ["He's carrying a chair outside.", "He's sitting on a wooden chair.", "He's working on a wooden chair.", "He's painting a chair white."], a: 2, zh: "work on 是「處理、加工」，他在磨椅子。他是站著的，沒有坐在椅子上。" },
+    { lv: 2, o: ["He's putting his tools into a box.", "He's cutting a board with a saw.", "He's hammering a nail into the wall.", "He's wearing a mask and safety glasses."], a: 3, zh: "他戴著口罩和護目鏡，避免吸到木屑。saw 是「鋸子」，hammer 是「用鐵鎚敲」，都不對。" },
+    { lv: 3, o: ["A chair is being sanded on a workbench.", "A chair has been placed beside a dining table.", "A chair is being sold to a customer.", "A chair is being wrapped in paper."], a: 0, zh: "sand 當動詞是「用砂紙磨」，workbench 是「工作檯」。" },
+    { lv: 4, o: ["Tools have been spread out on the floor.", "Tools are hanging on the wall of the workshop.", "The workshop windows are being replaced.", "Wooden boards are being loaded onto a cart."], a: 1, zh: "牆上掛著很多工具，hanging 表示掛著的狀態。木板靠在牆邊，沒有人在搬。" },
+  ] },
+  { id: 'j13', alt: "工地裡，一位戴安全帽的工人一手拿鏝刀、一手放磚頭，正在砌磚牆", qs: [
+    { lv: 1, o: ["He's building a brick wall.", "He's knocking down a wall.", "He's painting a fence.", "He's climbing over a wall."], a: 0, zh: "他一塊一塊把磚頭砌上去，build a brick wall 是「砌磚牆」。knock down 是「拆掉」，意思相反。" },
+    { lv: 2, o: ["He's stacking bricks on a shelf.", "He's carrying bricks up a ladder.", "He's throwing bricks into a truck.", "He's laying a brick on top of the wall."], a: 3, zh: "lay 是「放、鋪」，他把磚頭放到牆上。圖裡沒有卡車，也沒有梯子要爬。" },
+    { lv: 3, o: ["He's using a brush to clean the bricks.", "He's using a shovel to dig a trench.", "He's using a trowel to spread some cement.", "He's using a hose to wash the wall."], a: 2, zh: "trowel 是「鏝刀」，用來抹水泥。shovel 是「鏟子」，hose 是「水管」，他都沒有用。" },
+    { lv: 4, o: ["A container is being emptied into a mixer.", "A container of cement has been placed near the wall.", "The wall has been covered with a sheet.", "The bricks are being unloaded from a truck."], a: 1, zh: "牆旁邊有一盒水泥，用 has been placed 表示已經放好。沒有人在倒水泥，也沒有卡車。" },
+  ] },
+  { id: 'j14', alt: "一位男士跪在地上鋪地磚，旁邊有一疊地磚和一把橡皮槌", qs: [
+    { lv: 1, o: ["He's leaning against a door.", "He's lying on a sofa.", "He's kneeling on the floor.", "He's standing on a chair."], a: 2, zh: "kneel 是「跪」，他兩個膝蓋都在地上。" },
+    { lv: 2, o: ["He's laying tiles on a floor.", "He's rolling up a carpet.", "He's hanging tiles on a wall.", "He's mopping a floor."], a: 0, zh: "tile 是「磁磚、地磚」，lay tiles 是「鋪地磚」。mop 是「拖地」，地上也沒有地毯。" },
+    { lv: 3, o: ["Some tiles are being cut with a machine.", "Some tiles are being washed in a sink.", "Some tiles have been loaded into a van.", "Some tiles have been stacked beside the man."], a: 3, zh: "他旁邊有一疊地磚，用 have been stacked。現在沒有人在切磚，也沒有在洗。" },
+    { lv: 4, o: ["The tools have all been put away.", "Part of the floor has already been tiled.", "The floor is being covered with newspapers.", "The entire room has been carpeted."], a: 1, zh: "右邊的地板已經鋪好地磚，左邊還沒，所以說 part of the floor。工具還放在地上，沒有收起來。" },
+  ] },
+  { id: 'j15', alt: "一位灰髮男士戴著放大鏡片，在工作桌前用小工具修手錶", qs: [
+    { lv: 1, o: ["He's repairing a watch.", "He's buying a watch.", "He's setting a table.", "He's turning off a lamp."], a: 0, zh: "他用小工具修手錶，repair 是「修理」。桌上的燈還亮著，他沒有要關。" },
+    { lv: 2, o: ["He's typing a letter.", "He's stretching his arms.", "He's putting on an apron.", "He's working with small tools."], a: 3, zh: "他兩手各拿一支細小的工具。圍裙（apron）已經穿在身上，putting on 是「正在穿上」，不對。" },
+    { lv: 3, o: ["He's organizing papers in a folder.", "He's bent over his work at a desk.", "He's helping a customer at a counter.", "He's looking out of the window."], a: 1, zh: "bent over his work 是「低頭彎身工作」。他看著手錶，不是看窗外；圖裡也沒有客人。" },
+    { lv: 4, o: ["A lamp is hanging from the ceiling.", "A lamp has been knocked over.", "A lamp is shining on the work area.", "A lamp is being plugged into an outlet."], a: 2, zh: "桌燈亮著，照著工作的地方，shine on 是「照在…上」。它立在桌上，不是從天花板掛下來。" },
+  ] },
+  { id: 'j16', alt: "腳踏車修理店裡，一位穿圍裙的女士在修架高的腳踏車，牆上掛著工具", qs: [
+    { lv: 1, o: ["She's fixing a bicycle.", "She's locking a bicycle.", "She's riding a bicycle.", "She's washing a bicycle."], a: 0, zh: "她站在腳踏車旁修理，fix 是「修理」。腳踏車架在架子上，她沒有在騎。" },
+    { lv: 2, o: ["She's tying her hair.", "She's wearing a helmet.", "She's wearing an apron.", "She's sitting on a stool."], a: 2, zh: "她穿著圍裙。頭髮已經綁好了，tying 是「正在綁」，不對；她是站著的。" },
+    { lv: 3, o: ["A bicycle is lying on the floor.", "A bicycle is being lifted onto a car.", "A bicycle has been chained to a fence.", "A bicycle is held up by a stand."], a: 3, zh: "stand 在這裡是「架子」，腳踏車被架高，輪子沒有碰到地。" },
+    { lv: 4, o: ["Wheels are being removed from a shelf.", "Tools have been hung up in rows on the wall.", "Tools have been packed into a suitcase.", "The wall is being covered with wallpaper."], a: 1, zh: "工具一排一排掛在牆上，in rows 是「成排」。輪子也掛在牆上，但沒有人在拿。" },
+  ] },
+  { id: 'j17', alt: "辦公室門口，衣帽架上掛著外套，旁邊的桶子裡插著幾把收好的雨傘，沒有人", qs: [
+    { lv: 1, o: ["Some coats are lying on the floor.", "Some coats are being sold at a market.", "Some coats are hanging on a rack.", "Some coats are being tried on."], a: 2, zh: "rack 在這裡是「衣帽架」，外套都掛在上面。沒有人，所以不會有人在試穿。" },
+    { lv: 2, o: ["Some umbrellas are being handed out.", "Some umbrellas are leaning against a car.", "Some umbrellas have been opened.", "Some umbrellas have been put in a stand."], a: 3, zh: "雨傘放在傘桶裡，umbrella stand 是「傘架、傘桶」。每把傘都是收起來的。" },
+    { lv: 3, o: ["A coat rack is standing near an entrance.", "A coat rack is blocking the doorway.", "A coat rack has fallen over.", "A coat rack is being assembled by a worker."], a: 0, zh: "entrance 是「入口」，衣帽架在門的附近。它沒有擋住門，blocking 不對。" },
+    { lv: 4, o: ["The doors have been propped open.", "A mat has been placed in front of the doors.", "A mat is being rolled up.", "The floor is being swept by a cleaner."], a: 1, zh: "門前有一塊踏墊（mat）。門是關著的，prop open 是「撐開」，不對。" },
+  ] },
+  { id: 'j18', alt: "倉庫外牆旁，疊得高高的一堆空木棧板，沒有人", qs: [
+    { lv: 1, o: ["There's a tall pile of snow.", "There's a tall stack of wooden pallets.", "There's a truck full of wood.", "There's a row of wooden doors."], a: 1, zh: "pallet 是「棧板」，a stack of 是「一疊」。圖裡沒有卡車，也沒有雪。" },
+    { lv: 2, o: ["The pallets are holding cardboard boxes.", "The pallets are being repaired.", "The pallets are being moved by a forklift.", "The pallets have been left outdoors."], a: 3, zh: "棧板放在戶外，outdoors 是「在戶外」。沒有堆高機（forklift），棧板上也沒有紙箱。" },
+    { lv: 3, o: ["The pallets are piled up next to a building.", "The pallets are leaning against a fence.", "The pallets are spread out across a field.", "The pallets are floating on the water."], a: 0, zh: "pile up 是「堆起來」。它們一層一層平放，不是斜靠著，lean 不對。" },
+    { lv: 4, o: ["A driver is unloading some materials.", "Workers are taking a break by the wall.", "No one is working in the area.", "A man is climbing onto the pallets."], a: 2, zh: "圖裡一個人也沒有，所以任何說「有人在做什麼」的句子都不對。" },
+  ] },
+  { id: 'j19', alt: "旅館櫃檯，女接待人員把房卡交給拉著行李箱的男客人，兩人都在微笑", qs: [
+    { lv: 1, o: ["She's carrying a guest's suitcase.", "She's handing something to a guest.", "She's talking on the phone.", "She's watering the flowers."], a: 1, zh: "她把房卡遞給客人，hand something to 是「把東西遞給…」。行李箱在客人手上。" },
+    { lv: 2, o: ["The man is sitting in the lobby.", "The man is opening his suitcase.", "The man is getting into an elevator.", "The man is standing at a front desk."], a: 3, zh: "front desk 是旅館的「櫃檯」。行李箱是關著的，他沒有在開。" },
+    { lv: 3, o: ["The people are bowing to each other.", "The people are looking at a map.", "The people are smiling at each other.", "The people are walking side by side."], a: 2, zh: "兩個人看著對方微笑，smile at 是「對…微笑」。bow 是「鞠躬」，他們站得直直的。" },
+    { lv: 4, o: ["A guest is being assisted at a counter.", "A painting is being hung in the lobby.", "Luggage is being loaded into a taxi.", "A guest is being shown to a table."], a: 0, zh: "assist 是「協助」，客人正在櫃檯接受服務。畫已經掛在牆上，沒有人在掛。" },
+  ] },
+  { id: 'j20', alt: "空的旅館大廳，沙發和椅子圍著一張矮桌，周圍有大盆栽，沒有人", qs: [
+    { lv: 1, o: ["Some sofas are arranged around a table.", "Some people are sitting on the sofas.", "Some sofas have been stacked up.", "Some sofas are being carried upstairs."], a: 0, zh: "沙發圍著桌子擺放，be arranged around 是「圍著…擺」。大廳裡沒有人。" },
+    { lv: 2, o: ["Flowers are being sold in the lobby.", "The plants are being watered.", "The plants have been lined up outside.", "Potted plants decorate the lobby."], a: 3, zh: "potted plant 是「盆栽」，decorate 是「裝飾」。沒有人，所以沒有人在澆水。" },
+    { lv: 3, o: ["The lobby is crowded with guests.", "The lobby floor is being polished.", "The seats in the lobby are empty.", "Guests are checking in at a counter."], a: 2, zh: "座位都是空的。be crowded with 是「擠滿」，意思相反。" },
+    { lv: 4, o: ["A bowl is being filled with fruit.", "A bowl has been placed on a low table.", "The table has been set for a meal.", "The table is being moved closer to a window."], a: 1, zh: "矮桌上有一個碗和幾本書。set for a meal 是「擺好餐具」，但桌上沒有餐具。" },
+  ] },
+];

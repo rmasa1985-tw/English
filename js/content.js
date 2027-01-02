@@ -20,6 +20,9 @@ import MORE6 from './part1/more6.js';
 import SHOTS1 from './part1/shots1.js';
 import SHOTS2 from './part1/shots2.js';
 import SHOTS3 from './part1/shots3.js';
+import SHOTS4 from './part1/shots4.js';
+import SHOTS5 from './part1/shots5.js';
+import SHOTS6 from './part1/shots6.js';
 import { noPhoto } from './part1/scene-kit.js';
 import { DOCS } from './data-docs.js';
 import { docText } from './docs.js';
@@ -100,7 +103,7 @@ for (const { id, lv, draw, alt, o, a, zh } of [...SCENES1, ...SCENES2, ...SCENES
   [{ o, a, zh, lv }, ...more].forEach((x, i) => add({ id: 'pic:' + id + (i ? '.' + (i + 1) : ''), kind: 'listening', pic: draw, shot: id, alt, q: x.o[x.a], o: x.o, a: x.a, zh: x.zh, lv: x.lv, tag: 'l' }));
 }
 // 只有照片的場景：沒有插畫，照片載不到時顯示說明卡
-for (const { id, alt, qs } of [...SHOTS1, ...SHOTS2, ...SHOTS3]) {
+for (const { id, alt, qs } of [...SHOTS1, ...SHOTS2, ...SHOTS3, ...SHOTS4, ...SHOTS5, ...SHOTS6]) {
   qs.forEach((x, i) => add({ id: 'pic:' + id + (i ? '.' + (i + 1) : ''), kind: 'listening', pic: () => noPhoto(alt), shot: id, alt, q: x.o[x.a], o: x.o, a: x.a, zh: x.zh, lv: x.lv, tag: 'l' }));
 }
 // 世界旅程：每個城市一關
